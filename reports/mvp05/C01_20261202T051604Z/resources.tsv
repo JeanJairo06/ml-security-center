@@ -1,0 +1,11 @@
+timestamp_utc	container	cpu	memory	memory_pct	pids
+2026-12-02T05:16:07,808483245+00:00	ml-security-center-web-1	34.80%	71.47MiB / 9.712GiB	0.72%	2
+2026-12-02T05:16:07,808483245+00:00	ml-security-center-inference-1	17.02%	104.9MiB / 9.712GiB	1.05%	2
+2026-12-02T05:16:10,862923224+00:00	ml-security-center-web-1	64.90%	71.93MiB / 9.712GiB	0.72%	2
+2026-12-02T05:16:10,862923224+00:00	ml-security-center-inference-1	26.72%	105.8MiB / 9.712GiB	1.06%	2
+2026-12-02T05:16:13,903088992+00:00	ml-security-center-web-1	63.80%	72.21MiB / 9.712GiB	0.73%	2
+2026-12-02T05:16:13,903088992+00:00	ml-security-center-inference-1	77.97%	114.1MiB / 9.712GiB	1.15%	3
+2026-12-02T05:16:16,941537382+00:00	ml-security-center-web-1	65.30%	72.04MiB / 9.712GiB	0.72%	2
+2026-12-02T05:16:16,941537382+00:00	ml-security-center-inference-1	38.23%	106MiB / 9.712GiB	1.07%	2
+2026-12-02T05:16:19,999809174+00:00	ml-security-center-web-1	69.73%	72.46MiB / 9.712GiB	0.73%	2
+2026-12-02T05:16:19,999809174+00:00	ml-security-center-inference-1	18.06%	104.1MiB / 9.712GiB	1.05%	2

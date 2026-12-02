@@ -1,0 +1,25 @@
+{
+  "started_utc": "2026-12-02T06:24:54,060583285+00:00",
+  "ended_utc": "2026-12-02T06:25:06,063031256+00:00",
+  "historical_windows": 8,
+  "historical_manifest_sha256": "41b5b5785cc81486440e802478808fac7aa82324ce60aaa1051b66297a4c965a",
+  "environment_sha256": "095e06ee64195e4c892ce65bb483a72530bfd926a3d6960f1b1e7d6b956cef30",
+  "monitoring": {
+    "Windows": {
+      "samples": 7,
+      "max_gap_s": 1.680533
+    },
+    "WSL": {
+      "samples": 12,
+      "max_gap_s": 1.0
+    },
+    "ml-security-center-web-1": {
+      "samples": 3,
+      "max_gap_s": 3.84941
+    },
+    "ml-security-center-inference-1": {
+      "samples": 3,
+      "max_gap_s": 3.84941
+    }
+  }
+}

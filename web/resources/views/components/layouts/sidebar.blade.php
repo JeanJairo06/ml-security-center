@@ -31,7 +31,10 @@
     </div>
 
     <nav aria-label="Secciones" class="app-sidebar-scroll min-h-0 flex-1 space-y-1 overflow-x-hidden overflow-y-auto px-2 py-4">
-        <x-layouts.sidebar-link :href="url('/')" :active="request()->is('/')" icon="house" label="Inicio" />
+        <x-layouts.sidebar-link :href="url('/')" :active="request()->route()?->uri() === '/'" icon="house" label="Inicio" />
+        <x-layouts.sidebar-link :href="route('model.index')"
+                                :active="request()->routeIs('model.index')"
+                                icon="info" label="Modelo" />
         <x-layouts.sidebar-link :href="route('laboratory.index')"
                                 :active="request()->routeIs('laboratory.index')"
                                 icon="flask-conical" label="Laboratorio HTTP" />

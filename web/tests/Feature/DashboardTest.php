@@ -13,17 +13,38 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Validación interna')
             ->assertSee('99,48 %')
-            ->assertSee('8 924')
-            ->assertSee('9 036')
-            ->assertSee('14 976')
-            ->assertSee('3 195')
+            ->assertSee('Casos clasificados · Cobertura')
+            ->assertSee('100 %')
             ->assertSee('27 207')
+            ->assertSee('Omisiones estrictas')
             ->assertSee('0,6136 %')
+            ->assertSee('Falsas alarmas')
+            ->assertSee('0,3350 %')
             ->assertSee('326 960')
             ->assertSee('379,24')
             ->assertSee('0,7900')
             ->assertSee('pendiente de cotejo')
-            ->assertSee(route('laboratory.index'));
+            ->assertSee(route('laboratory.index'))
+            ->assertSee(route('model.index'))
+            ->assertSee('Ver ficha del modelo')
+            ->assertDontSee('Rendimiento por clase')
+            ->assertDontSee('Matriz de confusión')
+            ->assertDontSee('Indicadores globales e intervalos de confianza');
+    }
+
+    public function test_primary_navigation_marks_the_current_destination(): void
+    {
+        foreach ([
+            ['/', 'Inicio'],
+            [route('model.index'), 'Modelo'],
+            [route('laboratory.index'), 'Laboratorio HTTP'],
+        ] as [$path, $label]) {
+            $response = $this->get($path)->assertOk();
+            preg_match_all('/<a\b(?=[^>]*aria-current="page")[^>]*>(.*?)<\/a>/s', $response->getContent(), $activeLinks);
+
+            $this->assertCount(1, $activeLinks[1]);
+            $this->assertStringContainsString($label, strip_tags($activeLinks[1][0]));
+        }
     }
 
     public function test_home_handles_missing_and_invalid_snapshots(): void
@@ -47,6 +68,7 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Los indicadores históricos no están disponibles.')
             ->assertSee(route('laboratory.index'))
+            ->assertSee(route('model.index'))
             ->assertDontSee('326 960');
     }
 }

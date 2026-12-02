@@ -1,16 +1,6 @@
 @php
-    $labels = ['benign' => 'Benigno', 'sqli' => 'SQLi', 'xss' => 'XSS', 'abstained' => 'Abstención', 'error' => 'Error'];
-    $series = ['precision' => 'Precisión', 'recall' => 'Recall', 'f1' => 'F1'];
     $rates = $predictive['rates'];
     $counts = $predictive['counts'];
-    $chart = [];
-    foreach ($predictive['rows'] as $class) {
-        foreach ($series as $key => $label) {
-            $value = $rates[$class.'.'.$key]['value'] ?? null;
-            $chart[$labels[$class]][$key] = $value === null ? null : (float) $value * 100;
-        }
-    }
-    $support = array_column($predictive['classes'], 'support');
     $attackCases = $predictive['classes']['sqli']['support'] + $predictive['classes']['xss']['support'];
     $benignCases = $predictive['classes']['benign']['support'];
 @endphp
@@ -28,97 +18,118 @@
         <x-ui.stat-card :label="'Falsas alarmas · '.$number($counts['false_alarms']).'/'.$number($benignCases)" :value="$percent($rates['far']['value'], 4)" />
     </div>
 
-    <div @class(['grid min-w-0 gap-3', 'xl:grid-cols-[2fr_1fr]' => ! ($modelPage ?? false)])>
+    @if ($modelPage ?? false)
+        @php
+            $labels = ['benign' => 'Benigno', 'sqli' => 'SQLi', 'xss' => 'XSS', 'abstained' => 'Abstención', 'error' => 'Error'];
+            $series = ['precision' => 'Precisión', 'recall' => 'Recall', 'f1' => 'F1'];
+            $chart = [];
+            foreach ($predictive['rows'] as $class) {
+                foreach ($series as $key => $label) {
+                    $value = $rates[$class.'.'.$key]['value'] ?? null;
+                    $chart[$labels[$class]][$key] = $value === null ? null : (float) $value * 100;
+                }
+            }
+            $support = array_column($predictive['classes'], 'support');
+        @endphp
+
+        <div class="grid min-w-0 gap-3 xl:grid-cols-[2fr_1fr]">
+            <x-ui.panel>
+                <x-slot:heading><h3>Rendimiento por clase</h3></x-slot:heading>
+                <x-ui.bar-chart title="Precisión, recall y F1" :groups="$chart" :series="$series" :max="100" unit="%" />
+                <x-ui.table-scroll label="Métricas por clase e intervalos de confianza" class="mt-4">
+                    <thead><tr><th scope="col">Clase</th><th scope="col">Soporte real</th><th scope="col">Predichos</th>
+                        @foreach ($series as $label)
+                            <th scope="col">{{ $label }} · IC95 %</th>
+                        @endforeach
+                    </tr></thead>
+                    <tbody>
+                        @foreach ($predictive['rows'] as $class)
+                            <tr>
+                                <th scope="row">{{ $labels[$class] }}</th>
+                                <td>{{ $number($predictive['classes'][$class]['support']) }}</td>
+                                <td>{{ $number($predictive['classes'][$class]['predicted']) }}</td>
+                                @foreach ($series as $key => $label)
+                                    @php($metric = $rates[$class.'.'.$key])
+                                    <td>
+                                        <span class="block font-medium">{{ $percent($metric['value']) }}</span>
+                                        <span class="whitespace-nowrap text-xs text-ui-muted">{{ $percent($metric['ci95'][0]) }} – {{ $percent($metric['ci95'][1]) }}</span>
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </x-ui.table-scroll>
+                <p class="mt-2 text-xs text-ui-muted">Precisión: predichos de la clase. Recall: soporte real. F1: media armónica de precisión y recall.</p>
+            </x-ui.panel>
+
+            @include('dashboard.model-details')
+        </div>
+
         <x-ui.panel>
-            <x-slot:heading><h3>Rendimiento por clase</h3></x-slot:heading>
-            <x-ui.bar-chart title="Precisión, recall y F1" :groups="$chart" :series="$series" :max="100" unit="%" />
-            <x-ui.table-scroll label="Métricas por clase e intervalos de confianza" class="mt-4">
-                <thead><tr><th scope="col">Clase</th><th scope="col">Soporte real</th><th scope="col">Predichos</th>
-                    @foreach ($series as $label)
-                        <th scope="col">{{ $label }} · IC95 %</th>
+            <x-slot:heading><h3>Matriz de confusión</h3></x-slot:heading>
+            <x-ui.table-scroll label="Matriz de confusión, real por predicho">
+                <thead><tr><th scope="col">Real / predicho</th>
+                    @foreach ($predictive['columns'] as $class)
+                        <th scope="col">{{ $labels[$class] }}</th>
                     @endforeach
-                </tr></thead>
+                    <th scope="col">Soporte</th></tr></thead>
                 <tbody>
-                    @foreach ($predictive['rows'] as $class)
+                    @foreach ($predictive['rows'] as $i => $class)
                         <tr>
                             <th scope="row">{{ $labels[$class] }}</th>
-                            <td>{{ $number($predictive['classes'][$class]['support']) }}</td>
-                            <td>{{ $number($predictive['classes'][$class]['predicted']) }}</td>
-                            @foreach ($series as $key => $label)
-                                @php($metric = $rates[$class.'.'.$key])
-                                <td>
-                                    <span class="block font-medium">{{ $percent($metric['value']) }}</span>
-                                    <span class="whitespace-nowrap text-xs text-ui-muted">{{ $percent($metric['ci95'][0]) }} – {{ $percent($metric['ci95'][1]) }}</span>
-                                </td>
+                            @foreach ($predictive['matrix'][$i] as $j => $cell)
+                                <td @class(['bg-ui-info-surface font-semibold' => $i === $j])>{{ $number($cell) }}</td>
                             @endforeach
+                            <td>{{ $number($support[$i]) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
-            </x-ui.table-scroll>
-            <p class="mt-2 text-xs text-ui-muted">Precisión: predichos de la clase. Recall: soporte real. F1: media armónica de precisión y recall.</p>
-        </x-ui.panel>
-
-        @unless ($modelPage ?? false)
-            @include('dashboard.model-details')
-        @endunless
-    </div>
-
-    <x-ui.panel>
-        <x-slot:heading><h3>Matriz de confusión</h3></x-slot:heading>
-        <x-ui.table-scroll label="Matriz de confusión, real por predicho">
-            <thead><tr><th scope="col">Real / predicho</th>
-                @foreach ($predictive['columns'] as $class)
-                    <th scope="col">{{ $labels[$class] }}</th>
-                @endforeach
-                <th scope="col">Soporte</th></tr></thead>
-            <tbody>
-                @foreach ($predictive['rows'] as $i => $class)
-                    <tr>
-                        <th scope="row">{{ $labels[$class] }}</th>
-                        @foreach ($predictive['matrix'][$i] as $j => $cell)
-                            <td @class(['bg-ui-info-surface font-semibold' => $i === $j])>{{ $number($cell) }}</td>
-                        @endforeach
-                        <td>{{ $number($support[$i]) }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-            <tfoot><tr><th scope="row">Total</th>
-                @foreach ($predictive['columns'] as $j => $class)
-                    <td>{{ $number(array_sum(array_column($predictive['matrix'], $j))) }}</td>
-                @endforeach
-                <td>{{ $number($counts['total']) }}</td>
-            </tr></tfoot>
-        </x-ui.table-scroll>
-
-        <details class="mt-4 border-t border-ui-divider pt-3">
-            <summary class="cursor-pointer text-sm font-semibold">Indicadores globales e intervalos de confianza</summary>
-            <x-ui.table-scroll label="Indicadores globales" class="mt-3">
-                <thead><tr><th scope="col">Indicador</th><th scope="col">Estimación</th><th scope="col">IC95 %</th><th scope="col">Denominador o base</th></tr></thead>
-                <tbody>
-                    @foreach ([
-                        'accuracy' => ['Exactitud', $number($counts['correct']).'/'.$number($counts['total'])],
-                        'macro_f1' => ['Macro-F1', 'Media de las tres clases'],
-                        'macro_precision' => ['Precisión macro', 'Media de las tres clases'],
-                        'macro_recall' => ['Recall macro', 'Media de las tres clases'],
-                        'weighted_f1' => ['F1 ponderado', 'Ponderado por soporte de clase'],
-                        'balanced_accuracy' => ['Exactitud balanceada', 'Recall medio por clase'],
-                        'coverage' => ['Cobertura', $number($counts['classified']).'/'.$number($counts['total'])],
-                        'omission_strict' => ['Omisión estricta', $number($counts['missed_strict']).'/'.$number($attackCases)],
-                        'omission_effective' => ['Omisión efectiva', $number($counts['missed_effective']).'/'.$number($attackCases)],
-                        'far' => ['Falsas alarmas', $number($counts['false_alarms']).'/'.$number($benignCases)],
-                        'abstention_rate' => ['Abstención', $number($counts['abstentions']).'/'.$number($counts['total'])],
-                        'error_rate' => ['Error', $number($counts['errors']).'/'.$number($counts['total'])],
-                    ] as $key => [$label, $basis])
-                        <tr><th scope="row">{{ $label }}</th><td>{{ $percent($rates[$key]['value'], 4) }}</td>
-                            <td class="whitespace-nowrap">{{ $percent($rates[$key]['ci95'][0], 4) }} – {{ $percent($rates[$key]['ci95'][1], 4) }}</td><td>{{ $basis }}</td></tr>
+                <tfoot><tr><th scope="row">Total</th>
+                    @foreach ($predictive['columns'] as $j => $class)
+                        <td>{{ $number(array_sum(array_column($predictive['matrix'], $j))) }}</td>
                     @endforeach
-                </tbody>
+                    <td>{{ $number($counts['total']) }}</td>
+                </tr></tfoot>
             </x-ui.table-scroll>
-            <p class="mt-2 text-xs text-ui-muted">Intervalos con {{ $number($rates['macro_f1']['replicates']) }} réplicas válidas.</p>
-        </details>
-        <p class="mt-3 break-words text-xs text-ui-muted">
-            <a class="text-ui-link underline" href="{{ $predictive['source']['url'] }}">OE5 V0.4</a>
-            · {{ $predictive['source']['experiment_id'] }}
-        </p>
-    </x-ui.panel>
+
+            <details class="mt-4 border-t border-ui-divider pt-3">
+                <summary class="cursor-pointer text-sm font-semibold">Indicadores globales e intervalos de confianza</summary>
+                <x-ui.table-scroll label="Indicadores globales" class="mt-3">
+                    <thead><tr><th scope="col">Indicador</th><th scope="col">Estimación</th><th scope="col">IC95 %</th><th scope="col">Denominador o base</th></tr></thead>
+                    <tbody>
+                        @foreach ([
+                            'accuracy' => ['Exactitud', $number($counts['correct']).'/'.$number($counts['total'])],
+                            'macro_f1' => ['Macro-F1', 'Media de las tres clases'],
+                            'macro_precision' => ['Precisión macro', 'Media de las tres clases'],
+                            'macro_recall' => ['Recall macro', 'Media de las tres clases'],
+                            'weighted_f1' => ['F1 ponderado', 'Ponderado por soporte de clase'],
+                            'balanced_accuracy' => ['Exactitud balanceada', 'Recall medio por clase'],
+                            'coverage' => ['Cobertura', $number($counts['classified']).'/'.$number($counts['total'])],
+                            'omission_strict' => ['Omisión estricta', $number($counts['missed_strict']).'/'.$number($attackCases)],
+                            'omission_effective' => ['Omisión efectiva', $number($counts['missed_effective']).'/'.$number($attackCases)],
+                            'far' => ['Falsas alarmas', $number($counts['false_alarms']).'/'.$number($benignCases)],
+                            'abstention_rate' => ['Abstención', $number($counts['abstentions']).'/'.$number($counts['total'])],
+                            'error_rate' => ['Error', $number($counts['errors']).'/'.$number($counts['total'])],
+                        ] as $key => [$label, $basis])
+                            <tr><th scope="row">{{ $label }}</th><td>{{ $percent($rates[$key]['value'], 4) }}</td>
+                                <td class="whitespace-nowrap">{{ $percent($rates[$key]['ci95'][0], 4) }} – {{ $percent($rates[$key]['ci95'][1], 4) }}</td><td>{{ $basis }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </x-ui.table-scroll>
+                <p class="mt-2 text-xs text-ui-muted">Intervalos con {{ $number($rates['macro_f1']['replicates']) }} réplicas válidas.</p>
+            </details>
+            <p class="mt-3 break-words text-xs text-ui-muted">
+                <a class="text-ui-link underline" href="{{ $predictive['source']['url'] }}">OE5 V0.4</a>
+                · {{ $predictive['source']['experiment_id'] }}
+            </p>
+        </x-ui.panel>
+    @else
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-ui-divider bg-ui-surface p-3">
+            <div>
+                <p class="text-sm font-medium">Validación interna con FI07 / DS05 · {{ $number($counts['total']) }} solicitudes</p>
+                <p class="mt-1 text-xs text-ui-muted">Registro de ejecución única: {{ $predictive['execution_lock']['value'] ?? 'pendiente de cotejo' }}.</p>
+            </div>
+            <a href="{{ route('model.index') }}" class="btn btn-outline btn-sm">Ver ficha del modelo</a>
+        </div>
+    @endif
 </section>

@@ -39,6 +39,9 @@ FROM backend AS runtime
 
 COPY --from=frontend /app/public/build /app/public/build
 
+RUN printf '%s\n' '# Entorno de pruebas sin secretos' \
+    > /app/.env.testing
+
 RUN chown -R www-data:www-data /app
 
 USER www-data

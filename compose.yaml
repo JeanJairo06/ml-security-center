@@ -1,0 +1,36 @@
+name: ml-security-center
+
+services:
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+
+    image: ml-security-center-web:dev
+
+    env_file:
+      - ./web/.env
+
+    environment:
+      APP_ENV: local
+      APP_URL: http://localhost:8080
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+
+    ports:
+      - "127.0.0.1:8080:8000"
+
+    networks:
+      - internal
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+networks:
+  internal:
+    driver: bridge

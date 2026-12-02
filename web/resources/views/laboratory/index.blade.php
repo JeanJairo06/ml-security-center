@@ -1,31 +1,19 @@
-
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>Laboratorio HTTP | ML Security Center</title>
-
-    @fonts
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-
-<body class="min-h-screen bg-slate-950 text-slate-100">
+<x-layouts.app title="Laboratorio HTTP">
+<div class="ui-on-primary flex-1 bg-slate-950 text-slate-100">
 
     <header class="border-b border-slate-800 bg-slate-900">
-        <div class="max-w-7xl mx-auto px-6 py-5 flex
+        <div class="max-w-7xl mx-auto px-6 py-5 flex flex-wrap gap-4
                     items-center justify-between">
             <div>
-                <h1 class="text-xl font-bold">
+                <p class="text-xl font-bold">
                     ML Security Center
-                </h1>
+                </p>
                 <p class="text-sm text-slate-400">
                     HTTP Threat Detection
                 </p>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="flex flex-wrap items-center gap-3">
 
                 <span id="engine-status"
                       role="status"
@@ -49,12 +37,12 @@
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-6 py-8 space-y-6">
+    <div class="max-w-7xl mx-auto px-4 py-8 space-y-6 sm:px-6">
 
         <div>
-            <h2 class="text-3xl font-bold">
+            <h1 class="text-3xl font-bold">
                 Laboratorio HTTP
-            </h2>
+            </h1>
             <p class="mt-2 text-slate-400">
                 Clasifica solicitudes sintéticas utilizando
                 el modelo definitivo.
@@ -250,7 +238,7 @@
 
             </section>
         </div>
-    </main>
+    </div>
 
     <script>
         const element = id => document.getElementById(id);
@@ -588,5 +576,5 @@
 
         syncFields();
     </script>
-</body>
-</html>
+</div>
+</x-layouts.app>

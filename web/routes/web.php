@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', DashboardController::class);
 
+Route::get('/modelo', [DashboardController::class, 'model'])->name('model.index');
+
 Route::get('/laboratorio', [
     LaboratoryController::class,
     'index',

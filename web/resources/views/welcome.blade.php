@@ -17,14 +17,6 @@
         </header>
 
         @if ($dashboard)
-            @php
-                $number = static fn ($value, int $decimals = 0) => $value === null
-                    ? '—'
-                    : number_format((float) $value, $decimals, ',', ' ');
-                $percent = static fn ($value, int $decimals = 2) => $value === null
-                    ? '—'
-                    : $number((float) $value * 100, $decimals).' %';
-            @endphp
             @include('dashboard.predictive', ['predictive' => $dashboard['predictive'], 'model' => $dashboard['model']])
             @include('dashboard.performance', ['benchmark' => $dashboard['mvp0504'], 'fi06' => $dashboard['fi06']])
         @else

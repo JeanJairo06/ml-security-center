@@ -28,7 +28,7 @@
         <x-ui.stat-card :label="'Falsas alarmas · '.$number($counts['false_alarms']).'/'.$number($benignCases)" :value="$percent($rates['far']['value'], 4)" />
     </div>
 
-    <div class="grid min-w-0 gap-3 xl:grid-cols-[2fr_1fr]">
+    <div @class(['grid min-w-0 gap-3', 'xl:grid-cols-[2fr_1fr]' => ! ($modelPage ?? false)])>
         <x-ui.panel>
             <x-slot:heading><h3>Rendimiento por clase</h3></x-slot:heading>
             <x-ui.bar-chart title="Precisión, recall y F1" :groups="$chart" :series="$series" :max="100" unit="%" />
@@ -58,22 +58,9 @@
             <p class="mt-2 text-xs text-ui-muted">Precisión: predichos de la clase. Recall: soporte real. F1: media armónica de precisión y recall.</p>
         </x-ui.panel>
 
-        <x-ui.panel>
-            <x-slot:heading><h3>Modelo de referencia</h3></x-slot:heading>
-            <dl class="grid grid-cols-2 gap-3">
-                <x-ui.data-item label="Paquete" :value="$model['candidate_id'].' v'.$model['bundle_version']" />
-                <x-ui.data-item label="Representación" :value="$model['representation_id']" />
-                <x-ui.data-item label="Modelo" :value="$model['model_id'].' · C='.$number($model['regularization_c'])" />
-                <x-ui.data-item label="Entrenamiento" :value="$model['dataset_role']" />
-                <x-ui.data-item label="Características" :value="$number($model['n_features'])" />
-                <x-ui.data-item label="Contrato" :value="$model['contract_version']" />
-            </dl>
-            <p class="mt-4 break-words text-xs text-ui-muted">Fuente: {{ $model['source']['path'] }}</p>
-            <p class="mt-2 text-xs text-ui-muted">DS05 corresponde a validación interna. La evaluación externa queda pendiente.</p>
-            <x-ui.alert tone="warning" class="mt-3">
-                Registro de ejecución única: {{ $predictive['execution_lock']['value'] ?? 'pendiente de cotejo' }}.
-            </x-ui.alert>
-        </x-ui.panel>
+        @unless ($modelPage ?? false)
+            @include('dashboard.model-details')
+        @endunless
     </div>
 
     <x-ui.panel>

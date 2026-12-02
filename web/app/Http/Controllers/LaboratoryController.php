@@ -66,4 +66,18 @@ class LaboratoryController extends Controller
             ], 503);
         }
     }
+
+    public function status(InferenceService $inference)
+    {
+        try {
+            $ready = $inference->isReady();
+        } catch (ConnectionException $exception) {
+            $ready = false;
+        }
+
+        return response()->json([
+            'status' => $ready ? 'ready' : 'unavailable',
+        ], $ready ? 200 : 503)
+            ->header('Cache-Control', 'no-store');
+    }
 }

@@ -156,4 +156,40 @@ class LaboratoryTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    public function test_estado_motor_disponible(): void
+    {
+        Http::fake([
+            'http://inference:8000/ready'
+                => Http::response(['status' => 'ready'], 200),
+        ]);
+
+        $this->getJson('/laboratorio/estado')
+            ->assertOk()
+            ->assertJsonPath('status', 'ready');
+    }
+
+    public function test_estado_motor_indisponible(): void
+    {
+        Http::fake([
+            'http://inference:8000/ready'
+                => Http::response([], 503),
+        ]);
+
+        $this->getJson('/laboratorio/estado')
+            ->assertStatus(503)
+            ->assertJsonPath('status', 'unavailable');
+    }
+
+    public function test_estado_sin_conexion(): void
+    {
+        Http::fake([
+            'http://inference:8000/ready'
+                => Http::failedConnection(),
+        ]);
+
+        $this->getJson('/laboratorio/estado')
+            ->assertStatus(503)
+            ->assertJsonPath('status', 'unavailable');
+    }
 }

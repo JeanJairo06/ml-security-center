@@ -24,10 +24,27 @@
                 </p>
             </div>
 
-            <span class="rounded-full bg-slate-800
+            <div class="flex items-center gap-4">
+
+                <span id="engine-status"
+                      role="status"
+                      class="text-sm text-slate-400">
+                    Comprobando disponibilidad...
+                </span>
+
+                <button type="button"
+                        id="refresh-status"
+                        class="text-sm border border-slate-700
+                               rounded-lg px-3 py-2">
+                    Actualizar
+                </button>
+
+                <span class="rounded-full bg-slate-800
                          px-4 py-2 text-sm">
-                F03 v1.2
-            </span>
+                    F03 v1.2
+                </span>
+
+            </div>
         </div>
     </header>
 
@@ -253,6 +270,19 @@
             encoder.encode(value ?? '').length;
 
         let busy = false;
+        let revision = 0;
+
+        function invalidateResult() {
+            revision++;
+
+            element('result').hidden = true;
+            element('placeholder').hidden = false;
+            element('error').textContent = '';
+
+            element('status').textContent = busy
+                ? 'Solicitud modificada'
+                : 'Sin analizar';
+        }
 
         function observation(field) {
             const state = element(field + '-state').value;
@@ -337,8 +367,55 @@
             validate();
         }
 
-        form.addEventListener('input', validate);
-        form.addEventListener('change', syncFields);
+        form.addEventListener('input', () => {
+            invalidateResult();
+            validate();
+        });
+
+        form.addEventListener('change', () => {
+            invalidateResult();
+        async function checkEngineStatus() {
+            const indicator = element('engine-status');
+            const button = element('refresh-status');
+
+            button.disabled = true;
+            indicator.textContent = 'Comprobando...';
+            indicator.className = 'text-sm text-slate-400';
+
+            try {
+                const response = await fetch(
+                    @json(route('laboratory.status', [], false)),
+                    {
+                        cache: 'no-store',
+                        signal: AbortSignal.timeout(3000)
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || data.status !== 'ready') {
+                    throw new Error('Motor no disponible');
+                }
+
+                indicator.textContent = 'Motor disponible';
+                indicator.className = 'text-sm text-emerald-400';
+
+            } catch {
+                indicator.textContent = 'Motor no disponible';
+                indicator.className = 'text-sm text-red-400';
+
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        element('refresh-status')
+            .addEventListener('click', checkEngineStatus);
+
+        checkEngineStatus();
+
+        syncFields();
+        });
 
         form.addEventListener('submit', async event => {
             event.preventDefault();
@@ -346,6 +423,7 @@
             if (busy || !validate()) return;
 
             busy = true;
+            const submittedRevision = revision;
             submit.disabled = true;
             reset.disabled = true;
 
@@ -381,6 +459,10 @@
 
                 const data = await response.json();
                 const elapsed = performance.now() - started;
+
+                if (submittedRevision !== revision) {
+                    return;
+                }
 
                 if (!response.ok) {
                     throw new Error(
@@ -434,6 +516,10 @@
                 element('result').hidden = false;
 
             } catch (error) {
+                if (submittedRevision !== revision) {
+                    return;
+                }
+
                 element('status').textContent = 'Error';
 
                 element('error').textContent =
@@ -450,6 +536,7 @@
         });
 
         form.addEventListener('reset', () => {
+            revision++;
             element('result').hidden = true;
             element('placeholder').hidden = false;
             element('error').textContent = '';
@@ -457,6 +544,46 @@
 
             setTimeout(syncFields, 0);
         });
+
+        async function checkEngineStatus() {
+            const indicator = element('engine-status');
+            const button = element('refresh-status');
+
+            button.disabled = true;
+            indicator.textContent = 'Comprobando...';
+            indicator.className = 'text-sm text-slate-400';
+
+            try {
+                const response = await fetch(
+                    @json(route('laboratory.status', [], false)),
+                    {
+                        cache: 'no-store',
+                        signal: AbortSignal.timeout(3000)
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || data.status !== 'ready') {
+                    throw new Error('Motor no disponible');
+                }
+
+                indicator.textContent = 'Motor disponible';
+                indicator.className = 'text-sm text-emerald-400';
+
+            } catch {
+                indicator.textContent = 'Motor no disponible';
+                indicator.className = 'text-sm text-red-400';
+
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        element('refresh-status')
+            .addEventListener('click', checkEngineStatus);
+
+        checkEngineStatus();
 
         syncFields();
     </script>

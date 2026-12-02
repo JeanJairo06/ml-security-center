@@ -16,3 +16,8 @@ Route::post('/laboratorio/clasificar', [
     LaboratoryController::class,
     'classify',
 ])->name('laboratory.classify');
+
+Route::get('/laboratorio/estado', [
+    LaboratoryController::class,
+    'status',
+])->name('laboratory.status');

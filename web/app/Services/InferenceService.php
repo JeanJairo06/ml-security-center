@@ -26,4 +26,16 @@ class InferenceService
             'service_roundtrip_ms' => round($elapsed, 4),
         ];
     }
+
+    public function isReady(): bool
+    {
+        $response = Http::acceptJson()
+            ->connectTimeout(config('ml.connect_timeout'))
+            ->timeout(2)
+            ->withOptions(['allow_redirects' => false])
+            ->get(config('ml.url') . '/ready');
+
+        return $response->successful()
+            && $response->json('status') === 'ready';
+    }
 }

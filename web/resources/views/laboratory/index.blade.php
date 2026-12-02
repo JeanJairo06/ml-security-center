@@ -7,6 +7,7 @@
           content="width=device-width, initial-scale=1.0">
     <title>Laboratorio HTTP | ML Security Center</title>
 
+    @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 

@@ -1,9 +1,142 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 
+@source '../views';
+@source '../js';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@theme {
+@plugin 'daisyui' {
+    themes: false;
+    include: alert, badge, button, card, dropdown, input, loading, modal, select, textarea;
+    logs: false;
+}
+
+@theme static {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+    --color-ui-primary: #103b49;
+    --color-ui-primary-hover: #0b2d38;
+    --color-ui-link: #00788b;
+    --color-ui-highlight: #56d8ea;
+    --color-ui-canvas: #f3f6f8;
+    --color-ui-surface: #ffffff;
+    --color-ui-text: #142b35;
+    --color-ui-muted: #506572;
+    --color-ui-control: #708591;
+    --color-ui-divider: #d8e2e7;
+    --color-ui-info: var(--color-ui-link);
+    --color-ui-info-surface: #e3f7fb;
+    --color-ui-success: #1a6647;
+    --color-ui-success-surface: #e8f5ee;
+    --color-ui-warning: #854b07;
+    --color-ui-warning-surface: #fff3dd;
+    --color-ui-error: #a12839;
+    --color-ui-error-surface: #fdecef;
+}
+
+@plugin 'daisyui/theme' {
+    name: 'ml-security-center';
+    color-scheme: light;
+    --color-base-100: var(--color-ui-surface);
+    --color-base-200: var(--color-ui-canvas);
+    --color-base-300: var(--color-ui-divider);
+    --color-base-content: var(--color-ui-text);
+    --color-primary: var(--color-ui-primary);
+    --color-primary-content: var(--color-ui-surface);
+    --color-secondary: var(--color-ui-link);
+    --color-secondary-content: var(--color-ui-surface);
+    --color-accent: var(--color-ui-highlight);
+    --color-accent-content: var(--color-ui-primary);
+    --color-neutral: var(--color-ui-muted);
+    --color-neutral-content: var(--color-ui-surface);
+    --color-info: var(--color-ui-info);
+    --color-info-content: var(--color-ui-surface);
+    --color-success: var(--color-ui-success);
+    --color-success-content: var(--color-ui-surface);
+    --color-warning: var(--color-ui-warning);
+    --color-warning-content: var(--color-ui-surface);
+    --color-error: var(--color-ui-error);
+    --color-error-content: var(--color-ui-surface);
+    --radius-selector: 0.75rem;
+    --radius-field: 0.375rem;
+    --radius-box: 0.5rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+}
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    [data-theme='ml-security-center'] {
+        --ui-focus: var(--color-ui-link);
+    }
+
+    .ui-on-primary {
+        --ui-focus: var(--color-ui-highlight);
+    }
+}
+
+@layer utilities {
+    :where([data-theme='ml-security-center']) :focus-visible {
+        outline: 2px solid var(--ui-focus);
+        outline-offset: 2px;
+    }
+
+    :where([data-theme='ml-security-center']) :where(.input, .select, .textarea) {
+        border-color: var(--color-ui-control);
+    }
+
+    :where([data-theme='ml-security-center']) :is(.input, .select, .textarea)[aria-invalid='true'] {
+        border-color: var(--color-ui-error);
+    }
+
+    :where([data-theme='ml-security-center']) .btn-primary:not(.btn-outline, .btn-soft, .btn-ghost, .btn-dash, .btn-link, .btn-disabled, :disabled, [aria-disabled='true']):active {
+        --btn-bg: var(--color-ui-primary-hover);
+    }
+
+    @media (hover: hover) {
+        :where([data-theme='ml-security-center']) .btn-primary:not(.btn-outline, .btn-soft, .btn-ghost, .btn-dash, .btn-link, .btn-disabled, :disabled, [aria-disabled='true']):hover {
+            --btn-bg: var(--color-ui-primary-hover);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :where([data-theme='ml-security-center']) :is(.btn, .dropdown-content, .modal, .modal-box) {
+            transition-duration: 0s;
+        }
+    }
+}
+
+@utility ui-panel {
+    border: 1px solid var(--color-ui-divider);
+    border-radius: var(--radius-box);
+    background-color: var(--color-ui-surface);
+    color: var(--color-ui-text);
+}
+
+@utility ui-status-info {
+    background-color: var(--color-ui-info-surface);
+    color: var(--color-ui-info);
+}
+
+@utility ui-status-success {
+    background-color: var(--color-ui-success-surface);
+    color: var(--color-ui-success);
+}
+
+@utility ui-status-warning {
+    background-color: var(--color-ui-warning-surface);
+    color: var(--color-ui-warning);
+}
+
+@utility ui-status-error {
+    background-color: var(--color-ui-error-surface);
+    color: var(--color-ui-error);
 }

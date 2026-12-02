@@ -874,6 +874,40 @@ class FinalTrainingConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class ExperimentalFinalConfig:
+    """Full development fit using the T1 recipe, without a holdout."""
+
+    dataset_role: str
+    candidate_id: str = "E06-T1-FINAL"
+    representation_id: str = "R0-D"
+    model_id: str = "M02"
+    regularization_c: float = 1.0
+    treatment: str = "T1"
+
+    def __post_init__(self):
+        if (
+            self.dataset_role not in ("synthetic", "DS03")
+            or self.candidate_id != (
+                "T1-EXP-01" if self.dataset_role == "DS03" else "E06-T1-FINAL"
+            )
+            or self.representation_id != "R0-D"
+            or self.model_id != "M02"
+            or type(self.regularization_c) not in (int, float)
+            or self.regularization_c != 1.0
+            or self.treatment != "T1"
+        ):
+            raise ValueError("Unsupported experimental final configuration")
+
+    @property
+    def include_method(self) -> bool:
+        return False
+
+    @property
+    def experiment_id(self) -> str:
+        return f"{self.candidate_id}-M02-R0-D-C1-{self.dataset_role}-FULL"
+
+
+@dataclass(frozen=True, slots=True)
 class FinalTrainingResult:
     config: FinalTrainingConfig
     vectorizer: TextVectorizer

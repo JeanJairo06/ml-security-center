@@ -6,6 +6,7 @@ from .estimator import BaseEstimator
 from .representation import TextVectorizer
 from .training import (
     ExperimentConfig,
+    ExperimentalFinalConfig,
     TuningConfig,
     FinalTrainingConfig,
     ESTIMATORS,
@@ -26,11 +27,12 @@ from importlib.metadata import version
 BUNDLE_VERSION = "1.0"
 TUNING_BUNDLE_VERSION = "1.1"
 FINAL_BUNDLE_VERSION = "1.2"
+EXPERIMENTAL_FINAL_VERSION = "1.4"
 
 
 @dataclass(frozen=True, slots=True)
 class ModelBundle:
-    config: ExperimentConfig | TuningConfig | FinalTrainingConfig
+    config: ExperimentConfig | TuningConfig | FinalTrainingConfig | ExperimentalFinalConfig
     vectorizer: TextVectorizer
     estimator: BaseEstimator
     bundle_version: str = BUNDLE_VERSION
@@ -45,6 +47,7 @@ class ModelBundle:
             BUNDLE_VERSION,
             TUNING_BUNDLE_VERSION,
             FINAL_BUNDLE_VERSION,
+            EXPERIMENTAL_FINAL_VERSION,
         ):
             raise ValueError("Unsupported bundle version")
 
@@ -53,16 +56,18 @@ class ModelBundle:
 
         if not isinstance(
             self.config,
-            (ExperimentConfig, TuningConfig, FinalTrainingConfig),
+            (ExperimentConfig, TuningConfig, FinalTrainingConfig, ExperimentalFinalConfig),
         ):
             raise ValueError("Invalid experiment configuration")
 
         is_tuning = isinstance(self.config, TuningConfig)
 
-        is_final = isinstance(self.config, FinalTrainingConfig)
+        is_experimental = isinstance(self.config, ExperimentalFinalConfig)
+        is_final = isinstance(self.config, FinalTrainingConfig) or is_experimental
 
         expected_version = (
-            FINAL_BUNDLE_VERSION if is_final
+            EXPERIMENTAL_FINAL_VERSION if is_experimental
+            else FINAL_BUNDLE_VERSION if is_final
             else TUNING_BUNDLE_VERSION if is_tuning
             else BUNDLE_VERSION
         )
@@ -221,7 +226,8 @@ def _build_manifest(
 
     return {
         "manifest_version": (
-            FINAL_MANIFEST_VERSION if is_final
+            EXPERIMENTAL_FINAL_VERSION if isinstance(bundle.config, ExperimentalFinalConfig)
+            else FINAL_MANIFEST_VERSION if is_final
             else TUNING_MANIFEST_VERSION if is_tuning
             else MANIFEST_VERSION
         ),
@@ -299,6 +305,7 @@ def verify_bundle_bytes(
         MANIFEST_VERSION,
         TUNING_MANIFEST_VERSION,
         FINAL_MANIFEST_VERSION,
+        EXPERIMENTAL_FINAL_VERSION,
     ):
         raise ValueError("Unsupported manifest version")
 
@@ -344,11 +351,13 @@ def validate_manifest(manifest: dict) -> None:
         MANIFEST_VERSION,
         TUNING_MANIFEST_VERSION,
         FINAL_MANIFEST_VERSION,
+        EXPERIMENTAL_FINAL_VERSION,
     ):
         raise ValueError("Unsupported manifest version")
 
     expected_bundle_version = (
-        FINAL_BUNDLE_VERSION if manifest_version == FINAL_MANIFEST_VERSION
+        EXPERIMENTAL_FINAL_VERSION if manifest_version == EXPERIMENTAL_FINAL_VERSION
+        else FINAL_BUNDLE_VERSION if manifest_version == FINAL_MANIFEST_VERSION
         else TUNING_BUNDLE_VERSION if manifest_version == TUNING_MANIFEST_VERSION
         else BUNDLE_VERSION
     )
@@ -372,7 +381,8 @@ def validate_manifest(manifest: dict) -> None:
     }
 
     is_tuning = manifest_version == TUNING_MANIFEST_VERSION
-    is_final = manifest_version == FINAL_MANIFEST_VERSION
+    is_experimental = manifest_version == EXPERIMENTAL_FINAL_VERSION
+    is_final = manifest_version == FINAL_MANIFEST_VERSION or is_experimental
 
     if is_tuning:
         expected_fields.add("regularization_c")
@@ -393,7 +403,10 @@ def validate_manifest(manifest: dict) -> None:
         if not isinstance(configuration[field], str):
             raise ValueError("Invalid configuration value")
 
-    if is_final:
+    if is_experimental:
+        config = ExperimentalFinalConfig(**configuration)
+
+    elif is_final:
         config = FinalTrainingConfig(**configuration)
 
     elif is_tuning:

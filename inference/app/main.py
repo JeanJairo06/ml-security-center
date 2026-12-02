@@ -5,25 +5,21 @@ from anyio import CapacityLimiter, to_thread
 from fastapi import FastAPI, HTTPException, Request
 
 from app.config import (
-    MODEL_DIRECTORY,
     MANIFEST_SHA256,
     CANDIDATE_ID,
     FIELD_LIMITS,
     MAX_REQUEST_BYTES,
     MAX_MESSAGE_BYTES,
+    load_active_bundle,
 )
 
-from src.artifacts import load_bundle
 from src.validation import parse_http_json
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    app.state.bundle = load_bundle(
-        MODEL_DIRECTORY,
-        expected_manifest_sha256=MANIFEST_SHA256,
-    )
+    app.state.bundle = load_active_bundle()
 
     app.state.inference_limiter = CapacityLimiter(1)
 

@@ -1,0 +1,34 @@
+name: ml-security-center-t1-exp-01
+
+services:
+  inference:
+    build:
+      context: ./inference
+    image: ml-security-center-inference:t1-exp-01
+    environment:
+      INFERENCE_CANDIDATE: T1-EXP-01
+    volumes:
+      - type: bind
+        source: ./inference/models/T1-EXP-01
+        target: /models/T1-EXP-01
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:8001:8000"
+    networks:
+      - experimental
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from http.client import HTTPConnection; c = HTTPConnection('127.0.0.1', 8000, timeout=3); c.request('GET', '/ready'); assert c.getresponse().status == 200"
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  experimental:
+    driver: bridge

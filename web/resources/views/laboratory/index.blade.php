@@ -1,242 +1,101 @@
 <x-layouts.app title="Laboratorio HTTP">
-<div class="ui-on-primary flex-1 bg-slate-950 text-slate-100">
-
-    <header class="border-b border-slate-800 bg-slate-900">
-        <div class="max-w-7xl mx-auto px-6 py-5 flex flex-wrap gap-4
-                    items-center justify-between">
-            <div>
-                <p class="text-xl font-bold">
-                    ML Security Center
-                </p>
-                <p class="text-sm text-slate-400">
-                    HTTP Threat Detection
-                </p>
+    <div class="mx-auto w-full max-w-7xl space-y-4 p-4 sm:p-6">
+        <header class="flex flex-wrap items-center justify-between gap-3">
+            <h1 class="text-2xl font-semibold">Laboratorio HTTP</h1>
+            <div class="flex flex-wrap items-center gap-2">
+                <x-ui.badge tone="neutral">F03 v1.2</x-ui.badge>
+                <x-ui.badge id="engine-status" tone="neutral" role="status">Comprobando disponibilidad…</x-ui.badge>
+                <x-ui.button id="refresh-status" variant="secondary" icon="refresh-cw" class="btn-sm">Actualizar</x-ui.button>
             </div>
+        </header>
 
-            <div class="flex flex-wrap items-center gap-3">
-
-                <span id="engine-status"
-                      role="status"
-                      class="text-sm text-slate-400">
-                    Comprobando disponibilidad...
-                </span>
-
-                <button type="button"
-                        id="refresh-status"
-                        class="text-sm border border-slate-700
-                               rounded-lg px-3 py-2">
-                    Actualizar
-                </button>
-
-                <span class="rounded-full bg-slate-800
-                         px-4 py-2 text-sm">
-                    F03 v1.2
-                </span>
-
-            </div>
-        </div>
-    </header>
-
-    <div class="max-w-7xl mx-auto px-4 py-8 space-y-6 sm:px-6">
-
-        <div>
-            <h1 class="text-3xl font-bold">
-                Laboratorio HTTP
-            </h1>
-            <p class="mt-2 text-slate-400">
-                Clasifica solicitudes sintéticas utilizando
-                el modelo definitivo.
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2
-                    gap-6 items-start">
-
-            <form id="laboratory"
-                  class="bg-slate-900 rounded-xl
-                         border border-slate-800 p-6 space-y-5">
-
-                @csrf
-
-                <h3 class="text-lg font-semibold">
-                    Solicitud HTTP
-                </h3>
-
-                <div>
-                    <label for="method">Método HTTP</label>
-                    <select id="method"
-                            class="w-full bg-slate-800
-                                   rounded-lg p-3 mt-2">
-                        @foreach (['GET', 'POST', 'PUT',
-                                   'PATCH', 'DELETE', 'HEAD',
-                                   'OPTIONS'] as $method)
-                            <option>{{ $method }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label for="path">Path</label>
-                    <input id="path"
-                           value="/productos"
-                           required
-                           class="w-full bg-slate-800
-                                  rounded-lg p-3 mt-2">
-
-                    <p id="path-counter"
-                       class="text-xs text-right
-                              text-slate-400 mt-1"></p>
-                </div>
-
-                @foreach (['query' => 'Query', 'body' => 'Body']
-                           as $field => $label)
-
-                    <div class="space-y-2">
-                        <label for="{{ $field }}">
-                            {{ $label }}
-                        </label>
-
-                        <select id="{{ $field }}-state"
-                                class="w-full bg-slate-800
-                                       rounded-lg p-3">
-                            <option value="present">
-                                Presente
-                            </option>
-                            <option value="empty">
-                                Vacío
-                            </option>
-                            <option value="absent" selected>
-                                Ausente
-                            </option>
-                            <option value="not_captured">
-                                No capturado
-                            </option>
-                            <option value="redacted">
-                                Redactado
-                            </option>
-                        </select>
-
-                        <textarea id="{{ $field }}"
-                                  rows="3"
-                                  disabled
-                                  class="w-full bg-slate-800
-                                         rounded-lg p-3
-                                         disabled:opacity-50"></textarea>
-
-                        <p id="{{ $field }}-counter"
-                           class="text-xs text-right
-                                  text-slate-400"></p>
+        <div class="grid min-w-0 items-start gap-4 xl:grid-cols-2">
+            <x-ui.panel>
+                <x-slot:heading><h2>Solicitud HTTP</h2></x-slot:heading>
+                <form id="laboratory" class="space-y-4">
+                    @csrf
+                    <div class="grid gap-3 sm:grid-cols-[9rem_minmax(0,1fr)]">
+                        <x-ui.select id="method" name="method" label="Método HTTP">
+                            @foreach (['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as $method)
+                                <option>{{ $method }}</option>
+                            @endforeach
+                        </x-ui.select>
+                        <div>
+                            <x-ui.input id="path" name="path" label="Ruta" value="/productos" required
+                                        aria-describedby="path-counter validation-message" class="font-mono" />
+                            <p id="path-counter" class="mt-1 text-right text-xs text-ui-muted tabular-nums"></p>
+                        </div>
                     </div>
 
-                @endforeach
+                    @foreach (['query' => 'Query', 'body' => 'Body'] as $field => $label)
+                        <fieldset class="space-y-2 border-t border-ui-divider pt-3">
+                            <legend class="pr-2 text-sm font-semibold">{{ $label }}</legend>
+                            <x-ui.select id="{{ $field }}-state" name="{{ $field }}-state" :label="'Estado de '.$label">
+                                <option value="present">Presente</option>
+                                <option value="empty">Vacío</option>
+                                <option value="absent" selected>Ausente</option>
+                                <option value="not_captured">No capturado</option>
+                                <option value="redacted">Redactado</option>
+                            </x-ui.select>
+                            <x-ui.textarea id="{{ $field }}" name="{{ $field }}" :label="'Contenido de '.$label"
+                                           disabled aria-describedby="{{ $field }}-counter validation-message"
+                                           class="font-mono disabled:bg-ui-canvas" />
+                            <p id="{{ $field }}-counter" class="text-right text-xs text-ui-muted tabular-nums"></p>
+                        </fieldset>
+                    @endforeach
 
-                <div class="border-t border-slate-800 pt-4">
-                    <p id="total-counter"
-                       class="text-sm text-slate-400"></p>
-
-                    <p id="validation-message"
-                       class="text-sm text-red-400 mt-2"
-                       role="alert"></p>
-                </div>
-
-                <div class="flex gap-3">
-                    <button type="submit"
-                            id="submit"
-                            class="flex-1 bg-blue-600
-                                   hover:bg-blue-500 rounded-lg
-                                   px-5 py-3 font-semibold
-                                   disabled:opacity-50">
-                        Analizar solicitud
-                    </button>
-
-                    <button type="reset"
-                            id="reset"
-                            class="border border-slate-700
-                                   rounded-lg px-5 py-3
-                                   disabled:opacity-50">
-                        Limpiar
-                    </button>
-                </div>
-
-            </form>
-
-            <section class="bg-slate-900 rounded-xl
-                            border border-slate-800
-                            p-6 space-y-5">
-
-                <div class="flex justify-between items-center">
-                    <h3 class="text-lg font-semibold">
-                        Resultado
-                    </h3>
-
-                    <span id="status"
-                          class="text-sm text-slate-400">
-                        Sin analizar
-                    </span>
-                </div>
-
-                <div id="placeholder"
-                     class="py-20 text-center text-slate-400">
-                    Introduce una solicitud y selecciona
-                    Analizar solicitud.
-                </div>
-
-                <div id="result" hidden
-                     aria-live="polite"
-                     class="space-y-5">
-
-                    <div class="bg-slate-800 rounded-lg p-5">
-                        <p class="text-sm text-slate-400">
-                            Clase predicha
-                        </p>
-
-                        <h4 id="prediction"
-                            class="text-3xl font-bold mt-2"></h4>
+                    <div class="space-y-1 border-t border-ui-divider pt-3">
+                        <p id="total-counter" class="text-sm text-ui-muted tabular-nums"></p>
+                        <p id="validation-message" class="text-sm text-ui-error" role="alert"></p>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="flex flex-wrap gap-2">
+                        <x-ui.button type="submit" id="submit">
+                            <span id="submit-spinner" hidden class="loading loading-spinner loading-xs motion-reduce:animate-none" aria-hidden="true"></span>
+                            <span id="submit-label">Analizar solicitud</span>
+                        </x-ui.button>
+                        <x-ui.button type="reset" id="reset" variant="secondary">Limpiar</x-ui.button>
+                    </div>
+                </form>
+            </x-ui.panel>
 
+            <x-ui.panel>
+                <x-slot:heading class="flex flex-wrap items-center justify-between gap-2">
+                    <h2>Resultado</h2>
+                    <x-ui.badge id="status" tone="neutral" role="status">Sin analizar</x-ui.badge>
+                </x-slot:heading>
+
+                <p id="placeholder" class="rounded-md border border-dashed border-ui-control px-4 py-10 text-center text-sm text-ui-muted">
+                    Introduce una solicitud y selecciona Analizar solicitud.
+                </p>
+
+                <div id="result" hidden class="space-y-4">
+                    <div class="rounded-lg bg-ui-canvas p-4">
+                        <p class="text-xs text-ui-muted">Clasificación predicha</p>
+                        <p id="prediction" class="mt-1 break-words text-xl font-semibold"></p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
                         @foreach ([
                             'inference-time' => 'Inferencia ML',
                             'processing-time' => 'Procesamiento ML',
                             'roundtrip-time' => 'Laravel–FastAPI',
-                            'browser-time' => 'Tiempo desde navegador'
+                            'browser-time' => 'Tiempo desde navegador',
                         ] as $id => $label)
-
-                            <div class="bg-slate-800
-                                        rounded-lg p-4">
-                                <p class="text-sm text-slate-400">
-                                    {{ $label }}
-                                </p>
-
-                                <p id="{{ $id }}"
-                                   class="text-xl font-semibold
-                                          mt-2"></p>
-                            </div>
-
+                            <x-ui.stat-card :label="$label" :value-id="$id" value="" />
                         @endforeach
-
                     </div>
-
-                    <div class="border-t border-slate-800 pt-4">
-                        <p class="text-sm text-slate-400">
-                            Modelo utilizado
-                        </p>
-
-                        <p id="model-version"
-                           class="font-semibold mt-1"></p>
-                    </div>
-
-                    <p class="text-xs text-slate-500">
-                        Clasificación experimental.
-                        No constituye una garantía de seguridad.
-                    </p>
+                    <dl class="border-t border-ui-divider pt-3">
+                        <x-ui.data-item label="Modelo utilizado">
+                            <x-slot:value><span id="model-version"></span></x-slot:value>
+                        </x-ui.data-item>
+                    </dl>
+                    <p class="text-xs text-ui-muted">Clasificación experimental. No constituye una garantía de seguridad.</p>
                 </div>
 
-                <p id="error" role="alert"
-                   class="text-red-400 text-sm"></p>
-
-            </section>
+                <div id="error-panel" hidden>
+                    <x-ui.alert tone="error" icon="circle-alert"><span id="error"></span></x-ui.alert>
+                </div>
+            </x-ui.panel>
         </div>
     </div>
 
@@ -245,7 +104,6 @@
 
         const form = element('laboratory');
         const submit = element('submit');
-        const reset = element('reset');
 
         const limits = {
             method: 7,
@@ -266,6 +124,7 @@
 
             element('result').hidden = true;
             element('placeholder').hidden = false;
+            element('error-panel').hidden = true;
             element('error').textContent = '';
 
             element('status').textContent = busy
@@ -314,10 +173,10 @@
                     counter.textContent =
                         `${bytes} / ${limits[field]} bytes`;
 
-                    counter.classList.toggle(
-                        'text-red-400',
-                        bytes > limits[field]
-                    );
+                    const invalid = bytes > limits[field] || (data[field].state === 'present' && bytes === 0);
+                    counter.classList.toggle('text-ui-error', invalid);
+                    counter.classList.toggle('text-ui-muted', !invalid);
+                    element(field).setAttribute('aria-invalid', String(invalid));
                 }
 
                 if (bytes > limits[field]) {
@@ -363,47 +222,7 @@
 
         form.addEventListener('change', () => {
             invalidateResult();
-        async function checkEngineStatus() {
-            const indicator = element('engine-status');
-            const button = element('refresh-status');
-
-            button.disabled = true;
-            indicator.textContent = 'Comprobando...';
-            indicator.className = 'text-sm text-slate-400';
-
-            try {
-                const response = await fetch(
-                    @json(route('laboratory.status', [], false)),
-                    {
-                        cache: 'no-store',
-                        signal: AbortSignal.timeout(3000)
-                    }
-                );
-
-                const data = await response.json();
-
-                if (!response.ok || data.status !== 'ready') {
-                    throw new Error('Motor no disponible');
-                }
-
-                indicator.textContent = 'Motor disponible';
-                indicator.className = 'text-sm text-emerald-400';
-
-            } catch {
-                indicator.textContent = 'Motor no disponible';
-                indicator.className = 'text-sm text-red-400';
-
-            } finally {
-                button.disabled = false;
-            }
-        }
-
-        element('refresh-status')
-            .addEventListener('click', checkEngineStatus);
-
-        checkEngineStatus();
-
-        syncFields();
+            syncFields();
         });
 
         form.addEventListener('submit', async event => {
@@ -414,11 +233,13 @@
             busy = true;
             const submittedRevision = revision;
             submit.disabled = true;
-            reset.disabled = true;
 
-            submit.textContent = 'Analizando...';
+            submit.setAttribute('aria-busy', 'true');
+            element('submit-spinner').hidden = false;
+            element('submit-label').textContent = 'Analizando…';
 
             element('status').textContent = 'Procesando';
+            element('error-panel').hidden = true;
             element('error').textContent = '';
             element('result').hidden = true;
             element('placeholder').hidden = true;
@@ -481,10 +302,10 @@
                     labels[data.prediction];
 
                 element('prediction').className =
-                    'text-3xl font-bold mt-2 ' +
+                    'mt-1 break-words text-xl font-semibold ' +
                     (data.prediction === 'benign'
-                        ? 'text-emerald-400'
-                        : 'text-red-400');
+                        ? 'text-ui-success'
+                        : 'text-ui-error');
 
                 element('inference-time').textContent =
                     formatTime(data.timing?.inference_ms);
@@ -510,6 +331,7 @@
                 }
 
                 element('status').textContent = 'Error';
+                element('error-panel').hidden = false;
 
                 element('error').textContent =
                     error.name === 'TimeoutError'
@@ -518,8 +340,9 @@
 
             } finally {
                 busy = false;
-                reset.disabled = false;
-                submit.textContent = 'Analizar solicitud';
+                submit.removeAttribute('aria-busy');
+                element('submit-spinner').hidden = true;
+                element('submit-label').textContent = 'Analizar solicitud';
                 validate();
             }
         });
@@ -528,6 +351,7 @@
             revision++;
             element('result').hidden = true;
             element('placeholder').hidden = false;
+            element('error-panel').hidden = true;
             element('error').textContent = '';
             element('status').textContent = 'Sin analizar';
 
@@ -538,9 +362,11 @@
             const indicator = element('engine-status');
             const button = element('refresh-status');
 
+            if (button.disabled) return;
+
             button.disabled = true;
             indicator.textContent = 'Comprobando...';
-            indicator.className = 'text-sm text-slate-400';
+            indicator.className = 'badge bg-ui-canvas text-ui-muted';
 
             try {
                 const response = await fetch(
@@ -558,11 +384,11 @@
                 }
 
                 indicator.textContent = 'Motor disponible';
-                indicator.className = 'text-sm text-emerald-400';
+                indicator.className = 'badge ui-status-success';
 
             } catch {
                 indicator.textContent = 'Motor no disponible';
-                indicator.className = 'text-sm text-red-400';
+                indicator.className = 'badge ui-status-error';
 
             } finally {
                 button.disabled = false;
@@ -576,5 +402,4 @@
 
         syncFields();
     </script>
-</div>
 </x-layouts.app>

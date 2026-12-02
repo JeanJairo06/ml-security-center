@@ -67,3 +67,19 @@ docker compose -f compose.experimental.yaml down
 | Aislamiento | `/ready`, `/api/v1/model` y las cinco clasificaciones respondieron por `127.0.0.1:8001`. La comprobación del mismo puerto por interfaces IPv4 no loopback de WSL falló como se esperaba. |
 
 En esta instalación Docker, una red Compose con `internal: true` permitió el chequeo de salud dentro del contenedor pero impidió la publicación del puerto. La configuración final usa una red bridge separada con el puerto enlazado explícitamente a loopback.
+
+## Diagnóstico de las tres clases
+
+`diag_t1_exp_01.py` toma una muestra reproducible por etiqueta de un JSONL local en formato OE3. Comprueba la huella, el número de filas y el contrato de las observaciones. Ejecuta la inferencia nativa de T1-EXP-01 en un contenedor temporal sin red ni puertos, con el bundle y el conjunto montados en solo lectura. El informe contiene conteos por clase, una matriz de confusión y el tiempo del lote. Las observaciones originales quedan en el conjunto local. Para la comprobación de transporte HTTP usa `diag_compare.py` con las observaciones benignas.
+
+```bash
+docker compose -f compose.experimental.yaml build
+python3 diag_t1_exp_01.py \
+  /mnt/c/WorkspaceTesis/FI06_BenchmarkInputs/entrenamiento_original.jsonl \
+  --sha256 e12a7c2a4f0a1a049a831c42e8696267695226958f88f95710ab48dac7e977f3 \
+  --rows 126969 --per-class 10
+```
+
+El comando usa DS03, el conjunto de entrenamiento de T1-EXP-01. Los conteos permiten comprobar la detección en esa muestra. Para estimar rendimiento fuera de entrenamiento se requiere un conjunto independiente autorizado. El código de salida es 0 cuando hay al menos un acierto en cada clase y 1 cuando falta algún acierto por clase o falla la ejecución. El argumento `--per-class` controla el tamaño de muestra.
+
+Con la semilla 20261202 y diez observaciones por clase, T1-EXP-01 acertó 10/10 en `benign`, 10/10 en `sqli` y 10/10 en `xss`.

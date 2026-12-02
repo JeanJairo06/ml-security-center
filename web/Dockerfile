@@ -42,7 +42,9 @@ COPY --from=frontend /app/public/build /app/public/build
 RUN printf '%s\n' '# Entorno de pruebas sin secretos' \
     > /app/.env.testing
 
-RUN chown -R www-data:www-data /app
+RUN chown -R www-data:www-data \
+    /app/storage \
+    /app/bootstrap/cache
 
 USER www-data
 

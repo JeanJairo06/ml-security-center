@@ -7,10 +7,13 @@
                     <x-ui.badge tone="neutral">{{ $dashboard['model']['candidate_id'] }} v{{ $dashboard['model']['bundle_version'] }}</x-ui.badge>
                 @endif
             </div>
-            <a href="{{ route('laboratory.index') }}" class="btn btn-primary btn-sm">
-                <x-ui.icon name="flask-conical" class="size-4" />
-                Abrir laboratorio
-            </a>
+            <div class="flex flex-wrap items-start gap-3">
+                <x-ui.engine-availability />
+                <a href="{{ route('laboratory.index') }}" class="btn btn-primary btn-sm">
+                    <x-ui.icon name="flask-conical" class="size-4" />
+                    Abrir laboratorio
+                </a>
+            </div>
         </header>
 
         @if ($dashboard)

@@ -4,8 +4,7 @@
             <h1 class="text-2xl font-semibold">Laboratorio HTTP</h1>
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.badge tone="neutral">F03 v1.2</x-ui.badge>
-                <x-ui.badge id="engine-status" tone="neutral" role="status">Comprobando disponibilidad…</x-ui.badge>
-                <x-ui.button id="refresh-status" variant="secondary" icon="refresh-cw" class="btn-sm">Actualizar</x-ui.button>
+                <x-ui.engine-availability />
             </div>
         </header>
 
@@ -357,48 +356,6 @@
 
             setTimeout(syncFields, 0);
         });
-
-        async function checkEngineStatus() {
-            const indicator = element('engine-status');
-            const button = element('refresh-status');
-
-            if (button.disabled) return;
-
-            button.disabled = true;
-            indicator.textContent = 'Comprobando...';
-            indicator.className = 'badge bg-ui-canvas text-ui-muted';
-
-            try {
-                const response = await fetch(
-                    @json(route('laboratory.status', [], false)),
-                    {
-                        cache: 'no-store',
-                        signal: AbortSignal.timeout(3000)
-                    }
-                );
-
-                const data = await response.json();
-
-                if (!response.ok || data.status !== 'ready') {
-                    throw new Error('Motor no disponible');
-                }
-
-                indicator.textContent = 'Motor disponible';
-                indicator.className = 'badge ui-status-success';
-
-            } catch {
-                indicator.textContent = 'Motor no disponible';
-                indicator.className = 'badge ui-status-error';
-
-            } finally {
-                button.disabled = false;
-            }
-        }
-
-        element('refresh-status')
-            .addEventListener('click', checkEngineStatus);
-
-        checkEngineStatus();
 
         syncFields();
     </script>

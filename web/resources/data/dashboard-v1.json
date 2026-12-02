@@ -1,0 +1,555 @@
+{
+  "schema_version": 1,
+  "value_states": {
+    "recorded": "valor presente, incluido cero acreditado",
+    "null": "clave presente con valor desconocido",
+    "not_applicable": "null con estado not_applicable explícito",
+    "absent": "clave omitida sin dato publicado"
+  },
+  "predictive": {
+    "source": {
+      "url": "https://docs.google.com/spreadsheets/d/1FslnUGDCHQnq3-Z-V_Ta1KNnMB34htej/edit",
+      "sheets": [
+        "03_Resultados",
+        "08_Validacion_DS05"
+      ],
+      "date_utc": "2026-12-02",
+      "experiment_id": "FI07_VALIDATION_20261202T010421_223227Z",
+      "scope": "DS05 · validación interna P4"
+    },
+    "execution_lock": {
+      "value": null,
+      "state": "null"
+    },
+    "rows": [
+      "benign",
+      "sqli",
+      "xss"
+    ],
+    "columns": [
+      "benign",
+      "sqli",
+      "xss",
+      "abstained",
+      "error"
+    ],
+    "units": {
+      "counts": "requests",
+      "rates": "ratio",
+      "normalized_matrix": "ratio"
+    },
+    "matrix": [
+      [
+        8924,
+        28,
+        2,
+        0,
+        0
+      ],
+      [
+        109,
+        14948,
+        12,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        3181,
+        0,
+        0
+      ]
+    ],
+    "rates": {
+      "accuracy": {
+        "value": "0.9943396919910317",
+        "ci95": [
+          "0.9933799927936345",
+          "0.9952620603975557"
+        ],
+        "replicates": 2000
+      },
+      "macro_f1": {
+        "value": "0.9948275012068967",
+        "ci95": [
+          "0.9938738452349306",
+          "0.9957159271758858"
+        ],
+        "replicates": 2000
+      },
+      "macro_precision": {
+        "value": "0.9937845434201559",
+        "ci95": [
+          "0.9925439715404465",
+          "0.9948793480887851"
+        ],
+        "replicates": 2000
+      },
+      "macro_recall": {
+        "value": "0.995892533713242",
+        "ci95": [
+          "0.9951371421406623",
+          "0.9966224415720647"
+        ],
+        "replicates": 2000
+      },
+      "weighted_f1": {
+        "value": "0.994343649708224",
+        "ci95": [
+          "0.9933854174230363",
+          "0.9952648314864412"
+        ],
+        "replicates": 2000
+      },
+      "balanced_accuracy": {
+        "value": "0.995892533713242",
+        "ci95": [
+          "0.9951371421406623",
+          "0.9966224415720647"
+        ],
+        "replicates": 2000
+      },
+      "far": {
+        "value": "0.0033504578959124413",
+        "ci95": [
+          "0.0022345060963041056",
+          "0.004600990016267783"
+        ],
+        "replicates": 2000
+      },
+      "coverage": {
+        "value": "1",
+        "ci95": [
+          "1",
+          "1"
+        ],
+        "replicates": 2000
+      },
+      "omission_strict": {
+        "value": "0.006135977647509999",
+        "ci95": [
+          "0.004985700377266642",
+          "0.007431163671094363"
+        ],
+        "replicates": 2000
+      },
+      "omission_effective": {
+        "value": "0.006135977647509999",
+        "ci95": [
+          "0.004985700377266642",
+          "0.007431163671094363"
+        ],
+        "replicates": 2000
+      },
+      "abstention_rate": {
+        "value": "0",
+        "ci95": [
+          "0",
+          "0"
+        ],
+        "replicates": 2000
+      },
+      "error_rate": {
+        "value": "0",
+        "ci95": [
+          "0",
+          "0"
+        ],
+        "replicates": 2000
+      },
+      "benign.precision": {
+        "value": "0.9876051350154936",
+        "ci95": [
+          "0.9849930400459846",
+          "0.9899248981176532"
+        ],
+        "replicates": 2000
+      },
+      "benign.recall": {
+        "value": "0.9966495421040875",
+        "ci95": [
+          "0.9953990099837322",
+          "0.9977654939036958"
+        ],
+        "replicates": 2000
+      },
+      "benign.f1": {
+        "value": "0.9921067259588661",
+        "ci95": [
+          "0.9906851127156479",
+          "0.9934370184965606"
+        ],
+        "replicates": 2000
+      },
+      "benign.fpr": {
+        "value": "0.006135977647509999",
+        "ci95": [
+          "0.004985700377266642",
+          "0.007431163671094363"
+        ],
+        "replicates": 2000
+      },
+      "benign.fnr": {
+        "value": "0.0033504578959124413",
+        "ci95": [
+          "0.0022345060963041056",
+          "0.004600990016267783"
+        ],
+        "replicates": 2000
+      },
+      "sqli.precision": {
+        "value": "0.9981303418803419",
+        "ci95": [
+          "0.997433217105751",
+          "0.9988064550855316"
+        ],
+        "replicates": 2000
+      },
+      "sqli.recall": {
+        "value": "0.9919702700909151",
+        "ci95": [
+          "0.9903780218812118",
+          "0.9933939333708237"
+        ],
+        "replicates": 2000
+      },
+      "sqli.f1": {
+        "value": "0.9950407721750707",
+        "ci95": [
+          "0.9941971855588408",
+          "0.9958581344163722"
+        ],
+        "replicates": 2000
+      },
+      "sqli.fpr": {
+        "value": "0.002306805074971165",
+        "ci95": [
+          "0.0014690667203926398",
+          "0.003160937520860994"
+        ],
+        "replicates": 2000
+      },
+      "sqli.fnr": {
+        "value": "0.008029729909084876",
+        "ci95": [
+          "0.0066060666291762275",
+          "0.009621978118788177"
+        ],
+        "replicates": 2000
+      },
+      "xss.precision": {
+        "value": "0.9956181533646322",
+        "ci95": [
+          "0.9932403327533246",
+          "0.9977792230235395"
+        ],
+        "replicates": 2000
+      },
+      "xss.recall": {
+        "value": "0.9990577889447236",
+        "ci95": [
+          "0.9977910838624491",
+          "1"
+        ],
+        "replicates": 2000
+      },
+      "xss.f1": {
+        "value": "0.9973350054867534",
+        "ci95": [
+          "0.9960035966799877",
+          "0.9985675632659557"
+        ],
+        "replicates": 2000
+      },
+      "xss.fpr": {
+        "value": "0.0005827748407775882",
+        "ci95": [
+          "0.0002913507332276384",
+          "0.0009129028444680674"
+        ],
+        "replicates": 2000
+      },
+      "xss.fnr": {
+        "value": "0.0009422110552763819",
+        "ci95": [
+          "0",
+          "0.002208916137550959"
+        ],
+        "replicates": 2000
+      }
+    },
+    "counts": {
+      "total": 27207,
+      "correct": 27053,
+      "classified": 27207,
+      "abstentions": 0,
+      "errors": 0,
+      "false_alarms": 30,
+      "missed_strict": 112,
+      "missed_effective": 112
+    },
+    "classes": {
+      "benign": {
+        "support": 8954,
+        "predicted": 9036,
+        "tp": 8924,
+        "fp": 112,
+        "fn": 30,
+        "tn": 18141
+      },
+      "sqli": {
+        "support": 15069,
+        "predicted": 14976,
+        "tp": 14948,
+        "fp": 28,
+        "fn": 121,
+        "tn": 12110
+      },
+      "xss": {
+        "support": 3184,
+        "predicted": 3195,
+        "tp": 3181,
+        "fp": 14,
+        "fn": 3,
+        "tn": 24009
+      }
+    },
+    "normalized_matrix": [
+      [
+        "0.9966495421040875",
+        "0.003127094036184945",
+        "0.00022336385972749609",
+        "0",
+        "0"
+      ],
+      [
+        "0.00723339305859712",
+        "0.9919702700909151",
+        "0.0007963368504877563",
+        "0",
+        "0"
+      ],
+      [
+        "0.0009422110552763819",
+        "0",
+        "0.9990577889447236",
+        "0",
+        "0"
+      ]
+    ],
+    "evidence_sha256": "d9e1932116082617644145be4359f10713f800211fa9dcc3018a08716e18269d",
+    "provenance_sha256": "28aacd0d4ad6f093c46a6917806d15c94bc21853a6a789bb1135a6afd7fb37ad"
+  },
+  "fi06": {
+    "source": {
+      "url": "https://docs.google.com/spreadsheets/d/1FslnUGDCHQnq3-Z-V_Ta1KNnMB34htej/edit",
+      "sheets": [
+        "03_Resultados"
+      ],
+      "date_utc": "2026-12-01",
+      "scope": "DS03 · CV5 · benchmark local; 5 folds y 100 repeticiones por fold para el pipeline",
+      "excerpt_sha256": "06bc03b19eda37045307a4f4f76dc188da40cff3b96e566c960dfb8b1e70663c"
+    },
+    "units": {
+      "pipeline_mean": "ms/batch",
+      "pipeline_p50": "ms/batch",
+      "pipeline_p95": "ms/batch",
+      "prediction_p50": "ms/batch",
+      "prediction_p95": "ms/batch",
+      "throughput": "requests/s",
+      "peak_rss": "MiB"
+    },
+    "scenarios": [
+      {
+        "id": "FI06_BENCHMARK_OFFICIAL_LINUX_20261201T215808_316309Z",
+        "platform": "Linux",
+        "batch_size": 1,
+        "threads": 1,
+        "metrics": {
+          "pipeline_mean": "0.6853438400000001",
+          "pipeline_p50": "0.6761535",
+          "pipeline_p95": "0.79002545",
+          "throughput": "1459.1215994587476",
+          "peak_rss": "131.78125",
+          "prediction_p50": "0.101194",
+          "prediction_p95": "0.12739314999999998"
+        }
+      },
+      {
+        "id": "FI06_BENCHMARK_OFFICIAL_LINUX_20261201T215808_316309Z",
+        "platform": "Linux",
+        "batch_size": 512,
+        "threads": 1,
+        "metrics": {
+          "pipeline_mean": "22.94118989",
+          "pipeline_p50": "22.8312505",
+          "pipeline_p95": "24.33671165",
+          "throughput": "22317.935663100863",
+          "peak_rss": "133.8828125",
+          "prediction_p50": "0.439001",
+          "prediction_p95": "0.50285"
+        }
+      },
+      {
+        "id": "FI06_BENCHMARK_OFFICIAL_WINDOWS_20261201T212600_372833Z",
+        "platform": "Windows",
+        "batch_size": 1,
+        "threads": 1,
+        "metrics": {
+          "pipeline_mean": "0.8038",
+          "pipeline_p50": "0.76015",
+          "pipeline_p95": "0.89352",
+          "throughput": "1244.090569793481",
+          "peak_rss": "123.3359375",
+          "prediction_p50": "0.114",
+          "prediction_p95": "0.12872499999999998"
+        }
+      },
+      {
+        "id": "FI06_BENCHMARK_OFFICIAL_WINDOWS_20261201T212600_372833Z",
+        "platform": "Windows",
+        "batch_size": 512,
+        "threads": 1,
+        "metrics": {
+          "pipeline_mean": "30.315915999999998",
+          "pipeline_p50": "30.01635",
+          "pipeline_p95": "31.9995",
+          "throughput": "16888.818401528755",
+          "peak_rss": "125.453125",
+          "prediction_p50": "0.5717",
+          "prediction_p95": "0.62722"
+        }
+      }
+    ]
+  },
+  "mvp0504": {
+    "source": {
+      "path": "reports/mvp05/concurrent_reanudacion/concurrency.json",
+      "date_lima": "2026-12-02",
+      "experiment_id": "MVP.05.04",
+      "scope": "C01 · benchmark HTTP consolidado F03 v1.2",
+      "sha256": "78c06d4f2b24daa809b6b521c74c17b7a80da31c07751a1d9569b88fd284625c",
+      "archive_sha256": "1bb2caf0cfc018c548c19d051baaeeb44e67509f5887c3e5c3331b4e7a4ae698"
+    },
+    "status": "PASS",
+    "windows": 40,
+    "repetitions_per_level": 5,
+    "units": {
+      "requests": "requests",
+      "successful": "requests",
+      "errors": "requests",
+      "throughput_rps": "requests/s",
+      "median_ms": "ms/request",
+      "p95_ms": "ms/request",
+      "p99_ms": "ms/request"
+    },
+    "scenarios": {
+      "E1": {
+        "route": "FastAPI directo",
+        "levels": {
+          "1": {
+            "requests": 56889,
+            "successful": 56889,
+            "errors": 0,
+            "throughput_rps": "379.23903351973155",
+            "median_ms": "2.428296",
+            "p95_ms": "3.6464027999999993",
+            "p99_ms": "4.834030960000001"
+          },
+          "2": {
+            "requests": 69381,
+            "successful": 69381,
+            "errors": 0,
+            "throughput_rps": "462.48921828300286",
+            "median_ms": "4.069913",
+            "p95_ms": "5.772479",
+            "p99_ms": "7.536282199999993"
+          },
+          "4": {
+            "requests": 62905,
+            "successful": 62905,
+            "errors": 0,
+            "throughput_rps": "419.25209841995195",
+            "median_ms": "8.85922",
+            "p95_ms": "13.731348599999999",
+            "p99_ms": "18.213019399999986"
+          },
+          "8": {
+            "requests": 67693,
+            "successful": 67693,
+            "errors": 0,
+            "throughput_rps": "451.08031404078866",
+            "median_ms": "16.707775",
+            "p95_ms": "23.590276399999997",
+            "p99_ms": "32.84117804000001"
+          }
+        }
+      },
+      "E2": {
+        "route": "Laravel–FastAPI",
+        "levels": {
+          "1": {
+            "requests": 16193,
+            "successful": 16193,
+            "errors": 0,
+            "throughput_rps": "107.93266745182437",
+            "median_ms": "8.773901",
+            "p95_ms": "13.774583799999998",
+            "p99_ms": "17.55197208"
+          },
+          "2": {
+            "requests": 18202,
+            "successful": 18202,
+            "errors": 0,
+            "throughput_rps": "121.29887469655215",
+            "median_ms": "16.219106",
+            "p95_ms": "21.1409987",
+            "p99_ms": "26.171694100000092"
+          },
+          "4": {
+            "requests": 17731,
+            "successful": 17731,
+            "errors": 0,
+            "throughput_rps": "118.09403006798492",
+            "median_ms": "33.504526",
+            "p95_ms": "43.756414",
+            "p99_ms": "52.713447000000016"
+          },
+          "8": {
+            "requests": 17966,
+            "successful": 17966,
+            "errors": 0,
+            "throughput_rps": "119.43927773728862",
+            "median_ms": "65.9671055",
+            "p95_ms": "84.489003",
+            "p99_ms": "98.29683385"
+          }
+        }
+      }
+    },
+    "total_requests": 326960,
+    "total_errors": 0
+  },
+  "model": {
+    "source": {
+      "path": "inference/models/F03/manifest.json",
+      "sha256": "cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20",
+      "artifact_sha256": "9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f",
+      "scope": "metadatos del paquete congelado"
+    },
+    "bundle_version": "1.2",
+    "contract_version": "oe4.http.v1",
+    "candidate_id": "F03",
+    "representation_id": "R0-D",
+    "model_id": "M02",
+    "regularization_c": 1.0,
+    "dataset_role": "DS04",
+    "n_features": 23136,
+    "classes": [
+      "benign",
+      "sqli",
+      "xss"
+    ]
+  }
+}

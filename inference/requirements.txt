@@ -1,0 +1,4 @@
+-r requirements-ml.txt
+
+fastapi==0.165.0
+uvicorn==0.55.0

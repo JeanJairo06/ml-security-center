@@ -30,3 +30,5 @@ __pycache__/
 # Operating system
 .DS_Store
 Thumbs.db
+
+/inference/models/

@@ -7,11 +7,13 @@ RUN apt-get update && apt-get install -y \
     curl \
     unzip \
     libpq-dev \
+    libsqlite3-dev \
     libonig-dev \
     libzip-dev \
     libicu-dev \
     && docker-php-ext-install \
         pdo_pgsql \
+        pdo_sqlite \
         mbstring \
         zip \
         intl \
@@ -46,7 +48,13 @@ RUN chown -R www-data:www-data \
     /app/storage \
     /app/bootstrap/cache
 
+RUN mkdir -p /var/lib/ml-security-center \
+    && chown -R www-data:www-data /var/lib/ml-security-center \
+    && chmod 755 /app/docker-entrypoint.sh
+
 USER www-data
+
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
 
 EXPOSE 8000
 

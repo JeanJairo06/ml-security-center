@@ -18,6 +18,13 @@ services:
       CACHE_STORE: file
       QUEUE_CONNECTION: sync
       ML_SERVICE_URL: http://inference:8000
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/lib/ml-security-center/database.sqlite
+      DB_BUSY_TIMEOUT: 500
+      DB_JOURNAL_MODE: WAL
+
+    volumes:
+      - classification-history:/var/lib/ml-security-center
 
     ports:
       - "127.0.0.1:8080:8000"
@@ -63,3 +70,6 @@ services:
 networks:
   internal:
     driver: bridge
+
+volumes:
+  classification-history:

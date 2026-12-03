@@ -62,7 +62,6 @@
                 <p class="mt-2 text-xs text-ui-muted">Precisión: predichos de la clase. Recall: soporte real. F1: media armónica de precisión y recall.</p>
             </x-ui.panel>
 
-            @include('dashboard.model-details')
         </div>
 
         <x-ui.panel>

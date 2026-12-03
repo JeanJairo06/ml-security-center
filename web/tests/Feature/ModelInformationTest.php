@@ -13,7 +13,7 @@ class ModelInformationTest extends TestCase
         config(['ml.url' => 'http://127.0.0.1:1']);
         Http::preventStrayRequests();
 
-        $this->get(route('model.index'))
+        $response = $this->get(route('model.index'))
             ->assertOk()
             ->assertSee('F03 v1.2')
             ->assertSee('23 136')
@@ -25,6 +25,8 @@ class ModelInformationTest extends TestCase
             ->assertSee('99,48 %')
             ->assertSee('0,6136 %')
             ->assertDontSee('Actualizar');
+
+        $this->assertSame(1, substr_count($response->getContent(), '<h2>Ficha técnica</h2>'));
 
         Http::assertNothingSent();
     }

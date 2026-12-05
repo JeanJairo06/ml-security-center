@@ -8,11 +8,11 @@
 
 **Documentos base:** OE2 Fase 3B, OE2 Fase 1, P1 y D02
 
-**Estado:** preparado para revisión y firma del asesor; ningún dictamen académico ha sido emitido.
+**Estado:** preparado para revisión y firma del tesista y validación metodológica del asesor; ningún dictamen académico ha sido emitido.
 
 ## Propósito y límites
 
-Este instrumento consolida las nueve fichas fuente × clase ya previstas en OE2 Fase 3B. Los campos de procedencia, unidad, regla documentada y soportes agregados se han precargado desde la documentación acreditada. Las valoraciones, conclusiones, firmas y decisiones están reservadas para el asesor.
+Este instrumento consolida las nueve fichas fuente × clase ya previstas en OE2 Fase 3B. Los campos de procedencia, unidad, regla documentada y soportes agregados se han precargado desde la documentación acreditada. El tesista conserva la responsabilidad por las decisiones de investigación; el asesor valida la metodología y registra sus observaciones. Ningún juicio experto está precargado.
 
 El instrumento cubre una **revisión documental**. La precarga no valida semánticamente las etiquetas ni constituye una resolución de especialista. La propuesta de revisión semántica muestral de D02 se identifica como pendiente de aprobación y no se ejecuta aquí.
 
@@ -33,17 +33,17 @@ Se consideran criterios existentes del instrumento OE2 —no propuestas nuevas�
 
 ## Propuestas de D02 pendientes de aprobación académica
 
-Los siguientes puntos no son criterios aprobados por OE2. El asesor debe **aprobar, modificar o rechazar** cada uno antes de cualquier revisión semántica muestral:
+Los siguientes puntos no son criterios aprobados por OE2. El asesor registra la **validación metodológica**; el tesista registra la **decisión de investigación**. Ninguna casilla adjudica resultados por adelantado.
 
-| Propuesta D02 | Decisión del asesor |
-|---|---|
-| Separar una Fase A documental de una Fase B semántica, con autorización independiente para esta última. | ☐ Aprobar ☐ Modificar ☐ Rechazar · Observaciones: ______________________________ |
-| Si se autoriza fase semántica: dos especialistas clasifican independientemente; un tercer especialista adjudica discrepancias. Revisores sin participación en etiquetas, selección, entrenamiento o evaluación de F03. | ☐ Aprobar ☐ Modificar ☐ Rechazar · Observaciones: ______________________________ |
-| Cegamiento frente a etiquetas heredadas y predicciones F03 durante primera clasificación; registrar confianza, fundamento, ambigüedad e insuficiencia de evidencia. | ☐ Aprobar ☐ Modificar ☐ Rechazar · Observaciones: ______________________________ |
-| Para declarar respaldo por cruce: límite inferior unilateral simultáneo del 95 % de proporción confirmada ≥0,95, con corrección por nueve cruces y diseño real. | ☐ Aprobar ☐ Modificar ☐ Rechazar · Observaciones: ______________________________ |
-| Punto de partida de tamaño: 102 unidades independientes por cruce solo permite alcanzar ese límite en el caso ideal de cero discrepancias; recalcular ante discrepancias, muestreo finito o conglomeración. | ☐ Aprobar ☐ Modificar ☐ Rechazar · Observaciones: ______________________________ |
-| Para etiquetas por escenario, muestrear y reportar por escenario/captura; no tratar solicitudes de un mismo escenario como unidades independientes. | ☐ Aprobar ☐ Modificar ☐ Rechazar · Observaciones: ______________________________ |
-| No cambiar etiquetas ni recalcular métricas como parte de esta revisión; cualquier cambio futuro requiere autorización y versión separadas. | ☐ Aprobar ☐ Modificar ☐ Rechazar · Observaciones: ______________________________ |
+| Propuesta D02 | Validación metodológica del asesor | Decisión del tesista |
+|---|---|---|
+| Separar una Fase A documental de una Fase B semántica, con autorización independiente para esta última. | ☐ Viable ☐ Requiere ajuste ☐ No validado · Observaciones: __________________ | ☐ Adoptar ☐ Ajustar ☐ Diferir · Fundamento: __________________ |
+| Si se autoriza fase semántica: dos especialistas clasifican independientemente; un tercer especialista adjudica discrepancias. Revisores sin participación en etiquetas, selección, entrenamiento o evaluación de F03. | ☐ Viable ☐ Requiere ajuste ☐ No validado · Observaciones: __________________ | ☐ Adoptar ☐ Ajustar ☐ Diferir · Fundamento: __________________ |
+| Cegamiento frente a etiquetas heredadas y predicciones F03 durante primera clasificación; registrar confianza, fundamento, ambigüedad e insuficiencia de evidencia. | ☐ Viable ☐ Requiere ajuste ☐ No validado · Observaciones: __________________ | ☐ Adoptar ☐ Ajustar ☐ Diferir · Fundamento: __________________ |
+| Para declarar respaldo por cruce: límite inferior unilateral simultáneo del 95 % de proporción confirmada ≥0,95, con corrección por nueve cruces y diseño real. | ☐ Viable ☐ Requiere ajuste ☐ No validado · Observaciones: __________________ | ☐ Adoptar ☐ Ajustar ☐ Diferir · Fundamento: __________________ |
+| Punto de partida de tamaño: 102 unidades independientes por cruce solo permite alcanzar ese límite en el caso ideal de cero discrepancias; recalcular ante discrepancias, muestreo finito o conglomeración. | ☐ Viable ☐ Requiere ajuste ☐ No validado · Observaciones: __________________ | ☐ Adoptar ☐ Ajustar ☐ Diferir · Fundamento: __________________ |
+| Para etiquetas por escenario, muestrear y reportar por escenario/captura; no tratar solicitudes de un mismo escenario como unidades independientes. | ☐ Viable ☐ Requiere ajuste ☐ No validado · Observaciones: __________________ | ☐ Adoptar ☐ Ajustar ☐ Diferir · Fundamento: __________________ |
+| No cambiar etiquetas ni recalcular métricas como parte de esta revisión; cualquier cambio futuro requiere autorización y versión separadas. | ☐ Viable ☐ Requiere ajuste ☐ No validado · Observaciones: __________________ | ☐ Adoptar ☐ Ajustar ☐ Diferir · Fundamento: __________________ |
 
 La viabilidad semántica depende también de permiso del custodio, autorización institucional, disponibilidad de evidencia primaria y suficiencia de unidades independientes. Firmar este instrumento documental no autoriza abrir DS05/DS06 ni datos individuales.
 
@@ -227,7 +227,7 @@ En todas las fichas:
 
 Este apartado no incorpora registros en cuarentena en los denominadores de las nueve fichas.
 
-## Consolidación del asesor
+## Consolidación por procedencia para la decisión del tesista
 
 | Procedencia | Fichas elegibles | Fichas revisadas | Fichas acreditadas | Parciales | Indeterminadas | No aplicables | Membresías cubiertas / denominador y unidad |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -236,27 +236,28 @@ Este apartado no incorpora registros en cuarentena en los denominadores de las n
 | Figshare GS03 | 3 |  |  |  |  |  |  |
 | **Total** | **9** |  |  |  |  |  |  |
 
-### Dictamen académico general
+### Dictamen metodológico del asesor y decisión investigativa del tesista
 
-- **Trazabilidad documental:** ☐ acreditada ☐ parcial ☐ indeterminada · Justificación: ______________________________
-- **Corrección semántica de etiquetas:** ☐ verificada en el alcance revisado ☐ no verificada ☐ requiere Fase B autorizada · Justificación: ______________________________
-- **Alcance de las conclusiones predictivas que el expediente permite respaldar:** ______________________________________________
-- **Limitaciones, evidencia faltante y condiciones para continuar:** ______________________________________________
-- **Decisión sobre propuestas D02:** ☐ aprobar ☐ aprobar con cambios ☐ rechazar ☐ diferir · Anexo/observaciones: ______________________________
+- **Validación metodológica del asesor:** ☐ validado ☐ validado con cambios ☐ no validado · Justificación: ______________________________
+- **Observaciones metodológicas / evidencia faltante señalada por el asesor:** ______________________________________________
+- **Decisión investigativa del tesista sobre trazabilidad documental:** ☐ acreditada ☐ parcial ☐ indeterminada · Fundamento: ______________________________
+- **Decisión investigativa del tesista sobre la corrección semántica:** ☐ verificada en el alcance revisado ☐ no verificada ☐ requiere Fase B autorizada · Fundamento: ______________________________
+- **Alcance de las conclusiones predictivas que el tesista considera respaldadas:** ______________________________________________
+- **Decisión del tesista sobre las propuestas D02:** ☐ adoptar ☐ adoptar con cambios ☐ rechazar ☐ diferir · Fundamento: ______________________________
 
-**Nombre del asesor académico:** ______________________________________________
+**Tesista — responsable de investigación:** ______________________________________________
 
-**Institución / unidad:** ______________________________________________
+**Decisión / fecha / firma del tesista:** ______________________________________________
 
-**Fecha:** ____________________
+**Asesor académico — validador metodológico:** ______________________________________________
 
-**Firma:** ______________________________________________
+**Validación / fecha / firma del asesor:** ______________________________________________
 
 ### Confirmación de custodia y límites (si procede)
 
 Esta firma confirma únicamente la recepción/revisión documental del presente instrumento; no autoriza por sí sola acceso a datos individuales, DS05/DS06, modificación de etiquetas ni recalculación de resultados.
 
-**Nombre del custodio o responsable de datos:** ______________________________________________
+**Custodio o responsable de datos (si aplica):** ______________________________________________
 
 **Condiciones o autorizaciones adicionales requeridas:** ______________________________________________
 
@@ -269,4 +270,4 @@ Esta firma confirma únicamente la recepción/revisión documental del presente 
 - `docs/P1_Diagnostico_F03_v1_2.md` — consistencia documental de la homologación en DS04 y límites de etiquetas heredadas.
 - `docs/D02_Factibilidad_Validacion_Semantica_Etiquetas.md` — propuestas metodológicas aún no aprobadas y requisitos de autorización.
 
-**Criterio de uso:** el contenido precargado es una síntesis de evidencia documental, no un dictamen. Toda corrección de cifras, interpretación, aprobación o firma corresponde al asesor y debe citar fuente y denominador.
+**Criterio de uso:** el contenido precargado es una síntesis de evidencia documental, no un dictamen. Las decisiones de investigación y cualquier interpretación final corresponden al tesista; el asesor valida la metodología y deja constancia de sus observaciones. Toda valoración debe citar fuente y denominador.

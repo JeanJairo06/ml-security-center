@@ -15,7 +15,7 @@ La evidencia disponible no basta para afirmar que las etiquetas del corpus hist�
 Se recomienda una autorización escalonada:
 
 1. **Aprobar primero la revisión documental** del instrumento ya preparado en OE2 Fase 3B. Son nueve fichas fuente × clase, con apoyo de documentos, criterios originales y estadísticas agregadas; esta fase no requiere exponer predicciones ni datos individuales.
-2. **Autorizar por separado una validación semántica muestral**, solo si el asesor considera que el expediente primario permite juzgar la etiqueta de una solicitud/transacción y el custodio y las condiciones de uso autorizan acceso controlado. La revisión debe mantener ciegos a los especialistas respecto de predicciones y resultado de F03.
+2. **Proponer y decidir por separado una validación semántica muestral:** el tesista establece si la pregunta investigativa requiere esa fase; el asesor valida su método y el custodio y las condiciones de uso deben autorizar acceso controlado. La revisión debe mantener ciegos a los especialistas respecto de predicciones y resultado de F03.
 3. **Mantener fuera de alcance los cambios de etiquetas y la recalculación de métricas** hasta contar con un protocolo, dictamen académico, autorización de datos y una decisión metodológica independiente. Esta propuesta no modifica el dataset.
 
 La factibilidad es por tanto **documental: alta** con los documentos listados; **semántica sobre solicitudes: condicional**. Las etiquetas por escenario y la genealogía no resuelta de algunas fuentes pueden impedir una conclusión individual incluso con revisión experta.
@@ -55,12 +55,13 @@ La regla de consolidación exige reportar fichas revisadas/elegibles y el soport
 
 ### Roles
 
-1. **Asesor académico responsable:** aprueba alcance, protocolo, criterios, ficha y dictamen; verifica independencia y decide si la evidencia primaria permite una revisión semántica válida.
-2. **Especialistas revisores:** propuesta de dos revisores con experiencia demostrable en seguridad web/HTTP y análisis de etiquetas de tráfico. Clasifican de forma independiente; no entrenaron ni ajustaron F03, no asignaron las etiquetas originales y no participan en la selección de resultados que se desean confirmar.
-3. **Tercer adjudicador:** especialista distinto de los dos anteriores, designado por el asesor para discrepancias no resueltas. No ve predicciones de F03.
-4. **Tesista/custodio de materiales:** prepara el paquete documental y, solo tras autorización, la muestra pseudonimizada en acceso controlado; no puntúa casos ni comunica predicciones o expectativa de resultado. Mantiene registro de acceso y versiones.
+1. **Tesista, responsable de la investigación:** toma y documenta las decisiones de investigación: alcance, población, pregunta, criterios, selección de operaciones/unidades, ejecución, análisis, interpretación y continuidad. Solicita permisos al custodio y conserva la trazabilidad. No presenta la aprobación metodológica del asesor como sustituto de su responsabilidad.
+2. **Asesor académico, validador metodológico:** revisa y valida la coherencia del diseño, criterios, ficha, independencia, muestreo, tratamiento de discrepancias y límites inferenciales. Sus observaciones metodológicas quedan registradas. No reemplaza al tesista en la decisión investigativa ni se simula una aprobación académica todavía no emitida.
+3. **Especialistas revisores:** propuesta de dos revisores con experiencia demostrable en seguridad web/HTTP y análisis de etiquetas de tráfico. Clasifican de forma independiente; no entrenaron ni ajustaron F03, no asignaron las etiquetas originales y no participan en la selección de resultados que se desean confirmar.
+4. **Tercer adjudicador:** especialista distinto de los dos anteriores, designado mediante el procedimiento que valide el asesor; resuelve discrepancias no resueltas sin ver predicciones de F03.
+5. **Custodio de materiales:** autoriza o deniega el acceso conforme a derechos, licencia y condiciones institucionales; prepara con el tesista, solo tras autorización, el paquete agregado o la muestra pseudonimizada en acceso controlado. No decide la interpretación investigativa ni comparte datos fuera del alcance aprobado.
 
-La identidad de asesores/especialistas, su aceptación formal y los permisos de acceso no constan acreditados en los documentos consultados. Son prerrequisitos pendientes, no autorizaciones asumidas por D02.
+La identidad de asesores/especialistas, su aceptación formal y los permisos de acceso no constan acreditados en los documentos consultados. Son prerrequisitos pendientes, no autorizaciones asumidas por D02. La responsabilidad de las decisiones permanece en el tesista; la función del asesor es validar el método y dejar constancia de sus observaciones.
 
 ### Salvaguardas de independencia
 
@@ -113,7 +114,7 @@ Una ficha que no satisfaga esos puntos se marca parcial/indeterminada y bloquea 
 - Cualquier desacuerdo adjudicado como clase distinta, ambigüedad o falta de evidencia se informa por separado; no se resuelve ocultándolo en una tasa agregada ni cambiando la etiqueta.
 - El acuerdo entre especialistas se informa con medida y conteos por clase; un valor global alto no compensa desacuerdo concentrado en una clase/procedencia.
 
-El umbral es una **propuesta metodológica**, no un estándar OE2 ya aprobado. El asesor debe ratificarlo o sustituirlo con justificación antes de muestrear. La aceptación no autoriza corregir datasets, seleccionar un modelo ni reescribir retrospectivamente los resultados.
+El umbral es una **propuesta metodológica**, no un estándar OE2 ya aprobado. El tesista debe ratificarlo o sustituirlo con justificación antes de muestrear, con validación metodológica del asesor. La aceptación no autoriza corregir datasets, seleccionar un modelo ni reescribir retrospectivamente los resultados.
 
 ### Resolución
 

@@ -608,3 +608,29 @@ El colector distingue y cuenta eventos elegibles/admitidos, rechazos de autentic
 **Reproducción pendiente de pruebas finales:** mantener `web/.env`; generar secretos efímeros independientes para `OE6_INTEGRATION_TOKEN` y `OE6_REDIS_PASSWORD`; reanudar con las imágenes existentes o reconstruir si cambió el código. Confirmar baseline de contadores y estados antes de cada caso; usar exclusivamente la fixture en loopback. Conservar volúmenes y no ejecutar `docker compose down -v` mientras haya evidencias.
 
 **Limitaciones y dictamen.** El impedimento previo no fue Docker ni permisos: el daemon estuvo disponible y los servicios pudieron iniciarse. Las pruebas restantes de fallo/carga de red no se realizaron por una restricción de seguridad de la sesión de asistencia sobre operaciones de tráfico. La evaluación diferencial de salidas F03 para entradas completas y parciales no se completó: además del `ConnectionRefusedError` inicial, no se reportan resultados que caractericen posibles puntos ciegos del clasificador. No hay verificación integrada de continuidad ante inferencia caída, saturación o rechazo de una identidad no autorizada; tampoco baseline por delta ni latencia comparativa. La cobertura implementada se limita a method/path y query ausente/presente en la allowlist; Body permanece `not_captured` para eventos admitidos y las solicitudes con Body se excluyen. No se puede concluir suficiencia predictiva para Fermenta QA: mantener esa integración pendiente hasta una revisión metodológica y una evaluación de fidelidad autorizada. La indisponibilidad total previa a la admisión no puede contarse en SQLite; la clave individual tiene ciclo manual y no hay administración multiaplicación. **Dictamen: OE6.02 implementado con validación parcial; no cerrado.** No iniciar OE6.03.
+
+## 20. OE6.02 · Validación funcional nativa de F03 v1.2
+
+**Ejecución.** Evaluación local, aislada y sin red, mediante `src.inference.infer_http_json` y el cargador verificado `load_bundle`. Se utilizó la imagen existente `ml-security-center-inference:dev`, con el directorio del modelo montado en solo lectura. No se modificaron F03, su preprocesamiento, el contrato ni los datasets; tampoco se inició una integración con aplicaciones. Identidad comprobada: F03/M02, bundle 1.2, `oe4.http.v1`. Las huellas locales del modelo y manifiesto coincidieron con las registradas en la sección 19.
+
+Las 12 entradas fueron fixtures sintéticas de operaciones empresariales ordinarias (consultas de catálogo e inventario, búsquedas, consultas de pedidos/reportes, registro ficticio, creación de pedido y actualización de productos/perfil/inventario). Cada entrada tuvo referencia funcional `benign`; no se incluyeron solicitudes de ataque ni se evaluaron condiciones de evasión. No se conservaron solicitudes individuales ni predicciones por fixture.
+
+| Indicador agregado | Resultado |
+|---|---:|
+| Entradas evaluadas | 12 |
+| Clasificaciones correctas (`benign`) | 12 (100 %) |
+| Falsas alarmas (salida no benigna en fixture benigna) | 0 |
+| Errores de procesamiento | 0 |
+| Formato `method` + `path` solamente | 2 |
+| Consulta HTTP presente | 4 |
+| Consulta vacía | 1 |
+| Cuerpo JSON presente | 5 |
+| Campos Query/Body ausentes | Representados en los casos sin esos campos; los 12 incluyeron method y path presentes |
+| Tiempo nativo por entrada, media / mediana | 1,6779 ms / 0,9702 ms |
+| Tiempo nativo por entrada, mínimo / máximo observado | 0,8714 ms / 9,2874 ms |
+
+El tiempo se midió alrededor de la función nativa completa `infer_http_json` e incluye validación/parsing del sobre, transformación del vectorizador y predicción. Son mediciones descriptivas de una sola corrida corta y secuencial; no representan únicamente el estimador, percentiles estables ni una comparación de latencia empresarial/observacional. La clasificación correcta se refiere exclusivamente a la referencia benigna de estas fixtures.
+
+**Cobertura, limitaciones y dictamen de continuidad.** La cobertura confirma el procesamiento nativo de method/path, query HTTP presente/vacío/ausente y body JSON presente/ausente en ejemplos pequeños. No acredita cobertura exhaustiva de métodos, tamaños, distribuciones ni variaciones entre aplicaciones. Al ser un conjunto sintético pequeño de una sola clase, no estima sensibilidad para SQLi/XSS, precisión poblacional ni generalización a SaaS; tampoco mide el recorrido Gateway→aplicación ni el comportamiento en QA. Estas evidencias son simulaciones funcionales controladas, no tráfico empresarial observado. No se repitieron comprobaciones de infraestructura.
+
+**Dictamen:** el resultado benigno observado es favorable dentro del alcance limitado de esta muestra. No basta para autorizar o concluir continuidad operativa hacia Fermenta QA: mantener Fermenta desconectada hasta completar la revisión metodológica y los criterios integrados pendientes de OE6.02 (fallo, saturación, autorización negativa y latencia comparativa), y acordar una evaluación QA autorizada que no altere F03 ni busque evadir el clasificador. OE6.02 permanece **abierto y no cerrado**; OE6.03 no se inicia. Esta adición documenta resultados agregados únicamente y no reemplaza las limitaciones históricas de la sección 19.

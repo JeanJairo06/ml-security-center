@@ -25,6 +25,7 @@ class DashboardTest extends TestCase
             ->assertSee('0,7900')
             ->assertSee('pendiente de cotejo')
             ->assertSee(route('laboratory.index'))
+            ->assertSee(route('oe6.applications.index'))
             ->assertSee(route('model.index'))
             ->assertSee('Ver ficha del modelo')
             ->assertDontSee('Rendimiento por clase')

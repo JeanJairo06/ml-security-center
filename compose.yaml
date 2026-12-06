@@ -22,6 +22,9 @@ services:
       DB_DATABASE: /var/lib/ml-security-center/database.sqlite
       DB_BUSY_TIMEOUT: 500
       DB_JOURNAL_MODE: WAL
+      OE6_ADMIN_API_URL: http://observation-collector:8090
+      OE6_ADMIN_API_TOKEN: ${OE6_ADMIN_API_TOKEN:?Generate OE6_ADMIN_API_TOKEN locally}
+      OE6_ADMIN_PASSWORD_HASH: ${OE6_ADMIN_PASSWORD_HASH:?Configure OE6_ADMIN_PASSWORD_HASH locally}
 
     volumes:
       - classification-history:/var/lib/ml-security-center
@@ -31,6 +34,11 @@ services:
 
     networks:
       - internal
+      - oe6-admin
+
+    depends_on:
+      observation-collector:
+        condition: service_healthy
 
     healthcheck:
       test:
@@ -74,7 +82,8 @@ services:
       dockerfile: Dockerfile
     image: ml-security-center-observation-gateway:dev
     environment:
-      OE6_INTEGRATION_TOKEN: ${OE6_INTEGRATION_TOKEN:?Generate OE6_INTEGRATION_TOKEN locally}
+      OE6_INTEGRATION_TOKEN: ${OE6_INTEGRATION_TOKEN:-}
+      OE6_INTEGRATION_ID: ${OE6_INTEGRATION_ID:-}
     ports:
       - "127.0.0.1:8081:8080"
     depends_on:
@@ -107,11 +116,10 @@ services:
     image: ml-security-center-observation:dev
     command: ["python", "app.py", "collector"]
     environment:
-      OE6_INTEGRATION_TOKEN: ${OE6_INTEGRATION_TOKEN:?Generate OE6_INTEGRATION_TOKEN locally}
+      OE6_ADMIN_API_TOKEN: ${OE6_ADMIN_API_TOKEN:?Generate OE6_ADMIN_API_TOKEN locally}
       OE6_REDIS_URL: redis://:${OE6_REDIS_PASSWORD:?Generate OE6_REDIS_PASSWORD locally}@observation-redis:6379/0
       OE6_DATABASE: /var/lib/oe6-observation/observations.sqlite
       OE6_QUEUE_CAPACITY: ${OE6_QUEUE_CAPACITY:-128}
-      OE6_INTEGRATION_ID: local-qa
     volumes:
       - observation-history:/var/lib/oe6-observation
     depends_on:
@@ -125,6 +133,7 @@ services:
     networks:
       - oe6-observation
       - oe6-queue
+      - oe6-admin
     restart: unless-stopped
 
   observation-worker:
@@ -178,6 +187,9 @@ networks:
     driver: bridge
     internal: true
   oe6-queue:
+    driver: bridge
+    internal: true
+  oe6-admin:
     driver: bridge
     internal: true
 

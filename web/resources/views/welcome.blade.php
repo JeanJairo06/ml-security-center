@@ -16,6 +16,16 @@
             </div>
         </header>
 
+        <section class="rounded-xl border border-ui-divider bg-ui-surface p-5" aria-labelledby="oe6-applications-title">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 id="oe6-applications-title" class="text-lg font-semibold">Aplicaciones autorizadas</h2>
+                    <p class="mt-1 text-sm text-ui-muted">Administra identidades revocables y consulta resultados observacionales agregados.</p>
+                </div>
+                <a href="{{ route('oe6.applications.index') }}" class="btn btn-secondary btn-sm">Abrir administración</a>
+            </div>
+        </section>
+
         @if ($dashboard)
             @include('dashboard.predictive', ['predictive' => $dashboard['predictive'], 'model' => $dashboard['model']])
             @include('dashboard.performance', ['benchmark' => $dashboard['mvp0504'], 'fi06' => $dashboard['fi06']])

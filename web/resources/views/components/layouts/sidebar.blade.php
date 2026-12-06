@@ -38,5 +38,8 @@
         <x-layouts.sidebar-link :href="route('laboratory.index')"
                                 :active="request()->routeIs('laboratory.index')"
                                 icon="flask-conical" label="Laboratorio HTTP" />
+        <x-layouts.sidebar-link :href="route('oe6.applications.index')"
+                                :active="request()->routeIs('oe6.applications.*')"
+                                icon="info" label="Aplicaciones" />
     </nav>
 </aside>

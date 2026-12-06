@@ -1,13 +1,17 @@
 from __future__ import annotations
 
+import hashlib
 import hmac
 import json
 import os
 import re
+import secrets
 import sqlite3
 import sys
 import time
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
@@ -26,8 +30,8 @@ QUEUE_KEY = "oe6:observations"
 DATABASE_PATH = os.getenv("OE6_DATABASE", "/var/lib/oe6-observation/observations.sqlite")
 REDIS_URL = os.getenv("OE6_REDIS_URL", "redis://:missing@observation-redis:6379/0")
 INFERENCE_URL = os.getenv("OE6_INFERENCE_URL", "http://inference:8000/api/v1/classify")
-INTEGRATION_TOKEN = os.getenv("OE6_INTEGRATION_TOKEN", "")
-INTEGRATION_ID = os.getenv("OE6_INTEGRATION_ID", "local-qa")
+ADMIN_API_TOKEN = os.getenv("OE6_ADMIN_API_TOKEN", "")
+ADMIN_ACTOR = "local-admin"
 ALLOWED_PATHS = frozenset({"/", "/products"})
 ALLOWED_QUERY_KEYS = {"page", "category", "sort"}
 SAFE_QUERY_VALUES = {
@@ -43,12 +47,20 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
 
-def open_database() -> sqlite3.Connection:
+@contextmanager
+def open_database() -> Iterator[sqlite3.Connection]:
     connection = sqlite3.connect(DATABASE_PATH, timeout=0.5)
-    os.chmod(DATABASE_PATH, 0o600)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA busy_timeout = 500")
-    return connection
+    try:
+        os.chmod(DATABASE_PATH, 0o600)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA busy_timeout = 500")
+        yield connection
+        connection.commit()
+    except BaseException:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 
 def initialize_database() -> None:
@@ -89,8 +101,36 @@ def initialize_database() -> None:
                 name TEXT PRIMARY KEY,
                 count INTEGER NOT NULL DEFAULT 0 CHECK (count >= 0)
             );
+            CREATE TABLE IF NOT EXISTS integration_applications (
+                integration_id TEXT PRIMARY KEY,
+                display_name TEXT NOT NULL,
+                status TEXT NOT NULL CHECK (status IN ('active', 'inactive', 'revoked')),
+                key_sha256 TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS application_audit (
+                audit_id TEXT PRIMARY KEY,
+                integration_id TEXT NOT NULL,
+                actor_id TEXT NOT NULL,
+                action TEXT NOT NULL CHECK (action IN ('registered', 'status_changed')),
+                occurred_at TEXT NOT NULL,
+                previous_status TEXT,
+                new_status TEXT NOT NULL CHECK (new_status IN ('active', 'inactive', 'revoked'))
+            );
             """
         )
+        legacy_ids = connection.execute(
+            "SELECT DISTINCT integration_id FROM observation_results WHERE integration_id IS NOT NULL"
+        ).fetchall()
+        for row in legacy_ids:
+            now = utc_now()
+            connection.execute(
+                "INSERT OR IGNORE INTO integration_applications "
+                "(integration_id, display_name, status, key_sha256, created_at, updated_at) "
+                "VALUES (?, ?, 'inactive', ?, ?, ?)",
+                (row["integration_id"], row["integration_id"], "0" * 64, now, now),
+            )
 
 
 def increment_counter(name: str) -> None:
@@ -102,13 +142,48 @@ def increment_counter(name: str) -> None:
         )
 
 
-def persist_queued(event_id: str) -> None:
+def list_applications() -> dict[str, object]:
+    with open_database() as connection:
+        rows = connection.execute(
+            "SELECT a.integration_id, a.display_name, a.status, a.created_at, a.updated_at, "
+            "COUNT(o.event_id) AS observations, "
+            "SUM(CASE WHEN o.status = 'succeeded' AND o.prediction IS NOT NULL THEN 1 ELSE 0 END) AS classifications, "
+            "SUM(CASE WHEN o.status IN ('inference_failed', 'invalid_response', 'discarded') THEN 1 ELSE 0 END) AS errors, "
+            "MAX(COALESCE(o.completed_at, o.occurred_at)) AS last_observation_at "
+            "FROM integration_applications a LEFT JOIN observation_results o "
+            "ON o.integration_id = a.integration_id GROUP BY a.integration_id ORDER BY a.created_at, a.integration_id"
+        ).fetchall()
+        audit = connection.execute(
+            "SELECT integration_id, actor_id, action, occurred_at, previous_status, new_status "
+            "FROM application_audit ORDER BY occurred_at DESC, audit_id DESC LIMIT 100"
+        ).fetchall()
+    return {
+        "applications": [
+            {
+                "integration_id": row["integration_id"],
+                "display_name": row["display_name"],
+                "status": row["status"],
+                "availability": "habilitada" if row["status"] == "active" else "no habilitada",
+                "observations": row["observations"],
+                "classifications": row["classifications"] or 0,
+                "errors": row["errors"] or 0,
+                "last_observation_at": row["last_observation_at"],
+                "created_at": row["created_at"],
+                "updated_at": row["updated_at"],
+            }
+            for row in rows
+        ],
+        "audit": [dict(row) for row in audit],
+    }
+
+
+def persist_queued(event_id: str, integration_id: str) -> None:
     with open_database() as connection:
         connection.execute(
             "INSERT INTO observation_results "
             "(event_id, integration_id, occurred_at, status, contract_version) "
             "VALUES (?, ?, ?, 'queued', ?)",
-            (event_id, INTEGRATION_ID, utc_now(), CONTRACT_VERSION),
+            (event_id, integration_id, utc_now(), CONTRACT_VERSION),
         )
 
 
@@ -232,15 +307,92 @@ class CollectorHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self) -> None:
-        self.respond(204 if self.path == "/health" else 404)
+        if self.path == "/health":
+            self.respond(204)
+            return
+        if self.path == "/v1/admin/applications":
+            if not self.authorize_admin():
+                return
+            self.respond_json(200, list_applications())
+            return
+        self.respond(404)
+
+    def respond_json(self, status: int, payload: object) -> None:
+        content = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.wfile.write(content)
+
+    def authorize_admin(self) -> bool:
+        supplied = self.headers.get("X-OE6-Admin-Key", "")
+        if not ADMIN_API_TOKEN or not hmac.compare_digest(supplied.encode("utf-8"), ADMIN_API_TOKEN.encode("utf-8")):
+            self.respond(401)
+            return False
+        return True
+
+    def read_admin_json(self) -> dict[str, object] | None:
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0 or length > 4096:
+                return None
+            payload = json.loads(self.rfile.read(length))
+        except (ValueError, json.JSONDecodeError, RecursionError):
+            return None
+        return payload if isinstance(payload, dict) else None
 
     def do_POST(self) -> None:
+        if self.path == "/v1/admin/applications":
+            if not self.authorize_admin():
+                return
+            payload = self.read_admin_json()
+            name = payload.get("display_name") if payload else None
+            if (
+                not isinstance(name, str)
+                or not re.fullmatch(r"[\w][\w .-]{1,99}", name.strip(), re.UNICODE)
+                or re.search(r"\d{8,}", name)
+                or payload.get("authorization_confirmed") is not True
+            ):
+                self.respond_json(422, {"error": "invalid_application_name"})
+                return
+            integration_id = f"int_{uuid.uuid4().hex}"
+            token = secrets.token_hex(32)
+            now = utc_now()
+            with open_database() as connection:
+                connection.execute(
+                    "INSERT INTO integration_applications "
+                    "(integration_id, display_name, status, key_sha256, created_at, updated_at) "
+                    "VALUES (?, ?, 'active', ?, ?, ?)",
+                    (integration_id, name.strip(), hashlib.sha256(token.encode()).hexdigest(), now, now),
+                )
+                connection.execute(
+                    "INSERT INTO application_audit "
+                    "(audit_id, integration_id, actor_id, action, occurred_at, previous_status, new_status) "
+                    "VALUES (?, ?, ?, 'registered', ?, NULL, 'active')",
+                    (str(uuid.uuid4()), integration_id, ADMIN_ACTOR, now),
+                )
+            self.respond_json(201, {"integration_id": integration_id, "display_name": name.strip(), "status": "active", "integration_key": token})
+            return
         if urlsplit(self.path).path != "/v1/observations":
             self.respond(404)
             return
         increment_counter("receiver_calls")
+        integration_id = self.headers.get("X-Integration-ID", "")
         supplied = self.headers.get("X-Integration-Key", "")
-        if not INTEGRATION_TOKEN or not hmac.compare_digest(supplied, INTEGRATION_TOKEN):
+        credential_hash = hashlib.sha256(supplied.encode()).hexdigest()
+        with open_database() as connection:
+            integration = connection.execute(
+                "SELECT status, key_sha256 FROM integration_applications WHERE integration_id = ?",
+                (integration_id,),
+            ).fetchone()
+        if (
+            integration is None
+            or integration["status"] != "active"
+            or not hmac.compare_digest(credential_hash, integration["key_sha256"])
+        ):
             increment_counter("rejected_unauthorized")
             self.respond(401)
             return
@@ -265,12 +417,13 @@ class CollectorHandler(BaseHTTPRequestHandler):
         event_id = str(uuid.uuid4())
         event = {
             "event_id": event_id,
+            "integration_id": integration_id,
             "accepted_at": utc_now(),
             "contract_version": CONTRACT_VERSION,
             "predictors": predictors,
         }
         try:
-            persist_queued(event_id)
+            persist_queued(event_id, integration_id)
             admitted = self.server.queue.enqueue(json.dumps(event, separators=(",", ":")))
         except Exception:
             try:
@@ -288,10 +441,49 @@ class CollectorHandler(BaseHTTPRequestHandler):
         increment_counter("admitted")
         self.respond(202)
 
+    def do_PATCH(self) -> None:
+        match = re.fullmatch(r"/v1/admin/applications/([A-Za-z0-9_-]{1,80})", self.path)
+        if not self.authorize_admin():
+            return
+        if match is None:
+            self.respond(404)
+            return
+        payload = self.read_admin_json()
+        requested_status = payload.get("status") if payload else None
+        if not isinstance(requested_status, str) or requested_status not in {"active", "inactive", "revoked"}:
+            self.respond_json(422, {"error": "invalid_status"})
+            return
+        integration_id = match.group(1)
+        now = utc_now()
+        with open_database() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT status FROM integration_applications WHERE integration_id = ?",
+                (integration_id,),
+            ).fetchone()
+            if row is None:
+                self.respond(404)
+                return
+            previous_status = row["status"]
+            if previous_status == "revoked" or previous_status == requested_status:
+                self.respond_json(409, {"error": "invalid_status_transition"})
+                return
+            connection.execute(
+                "UPDATE integration_applications SET status = ?, updated_at = ? WHERE integration_id = ?",
+                (requested_status, now, integration_id),
+            )
+            connection.execute(
+                "INSERT INTO application_audit "
+                "(audit_id, integration_id, actor_id, action, occurred_at, previous_status, new_status) "
+                "VALUES (?, ?, ?, 'status_changed', ?, ?, ?)",
+                (str(uuid.uuid4()), integration_id, ADMIN_ACTOR, now, previous_status, requested_status),
+            )
+        self.respond_json(200, {"integration_id": integration_id, "status": requested_status})
+
 
 def run_collector() -> None:
-    if not re.fullmatch(r"[0-9a-f]{64}", INTEGRATION_TOKEN):
-        raise RuntimeError("OE6_INTEGRATION_TOKEN must be 64 lowercase hexadecimal characters")
+    if not re.fullmatch(r"[0-9a-f]{64}", ADMIN_API_TOKEN):
+        raise RuntimeError("OE6_ADMIN_API_TOKEN must be 64 lowercase hexadecimal characters")
     initialize_database()
     client = redis.Redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=0.2, socket_timeout=0.5)
     client.ping()

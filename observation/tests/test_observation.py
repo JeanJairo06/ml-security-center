@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import sqlite3
@@ -5,6 +6,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -33,11 +35,21 @@ class ObservationCollectorTests(unittest.TestCase):
         self.database = os.path.join(self.tempdir.name, "observations.sqlite")
         self.patches = [
             patch.object(app, "DATABASE_PATH", self.database),
-            patch.object(app, "INTEGRATION_TOKEN", "a" * 64),
+            patch.object(app, "ADMIN_API_TOKEN", "b" * 64),
         ]
         for item in self.patches:
             item.start()
         app.initialize_database()
+        self.integration_token = "a" * 64
+        self.integration_id = "local-qa"
+        now = app.utc_now()
+        with app.open_database() as connection:
+            connection.execute(
+                "INSERT INTO integration_applications "
+                "(integration_id, display_name, status, key_sha256, created_at, updated_at) "
+                "VALUES (?, ?, 'active', ?, ?, ?)",
+                (self.integration_id, "QA ficticia", hashlib.sha256(self.integration_token.encode()).hexdigest(), now, now),
+            )
         self.queue = FakeQueue()
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), app.CollectorHandler)
         self.server.queue = self.queue
@@ -54,12 +66,24 @@ class ObservationCollectorTests(unittest.TestCase):
         self.tempdir.cleanup()
 
     def send(self, headers):
+        headers.setdefault("X-Integration-ID", self.integration_id)
         request = Request(self.url, data=b"", headers=headers, method="POST")
         with urlopen(request, timeout=2) as response:
             return response.status
 
+    def admin_request(self, method, path, data=None, key="b" * 64):
+        content = json.dumps(data).encode() if data is not None else None
+        request = Request(
+            f"http://127.0.0.1:{self.server.server_port}{path}",
+            data=content,
+            headers={"X-OE6-Admin-Key": key, "Content-Type": "application/json"},
+            method=method,
+        )
+        with urlopen(request, timeout=2) as response:
+            return response.status, json.loads(response.read())
+
     def query(self, sql):
-        with sqlite3.connect(self.database) as connection:
+        with closing(sqlite3.connect(self.database)) as connection:
             return connection.execute(sql).fetchall()
 
     def test_contract_marks_body_not_captured(self):
@@ -101,7 +125,7 @@ class ObservationCollectorTests(unittest.TestCase):
         event = json.loads(self.queue.items[0])
         self.assertEqual(event["predictors"]["query"]["raw"], "category=fictional")
         self.assertEqual(self.query("SELECT status, contract_version, prediction FROM observation_results"), [("queued", app.CONTRACT_VERSION, None)])
-        with sqlite3.connect(self.database) as connection:
+        with closing(sqlite3.connect(self.database)) as connection, connection:
             columns = {row[1] for row in connection.execute("PRAGMA table_info(observation_results)")}
         self.assertFalse(columns & {"path", "query", "body", "cookie", "authorization"})
 
@@ -158,6 +182,63 @@ class ObservationCollectorTests(unittest.TestCase):
             ("queued", 1),
         ])
 
+    def test_admin_registers_hashes_credentials_and_lists_aggregates_by_application(self):
+        status, first = self.admin_request("POST", "/v1/admin/applications", {"display_name": "QA Ficticia A", "authorization_confirmed": True})
+        self.assertEqual(status, 201)
+        status, second = self.admin_request("POST", "/v1/admin/applications", {"display_name": "QA Ficticia B", "authorization_confirmed": True})
+        self.assertEqual(status, 201)
+        self.assertNotEqual(first["integration_key"], second["integration_key"])
+        with closing(sqlite3.connect(self.database)) as connection, connection:
+            rows = connection.execute("SELECT integration_id, key_sha256 FROM integration_applications ORDER BY integration_id").fetchall()
+            connection.executemany(
+                "INSERT INTO observation_results (event_id, integration_id, occurred_at, completed_at, status, prediction) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                [
+                    ("evt-a", first["integration_id"], "2026-12-06T00:00:00+00:00", "2026-12-06T00:00:01+00:00", "succeeded", "benign"),
+                    ("evt-b", second["integration_id"], "2026-12-06T00:00:00+00:00", "2026-12-06T00:00:01+00:00", "inference_failed", None),
+                ],
+            )
+        stored = {integration_id: digest for integration_id, digest in rows}
+        self.assertNotIn(first["integration_key"], stored.values())
+        self.assertNotIn(second["integration_key"], stored.values())
+        status, result = self.admin_request("GET", "/v1/admin/applications")
+        self.assertEqual(status, 200)
+        by_id = {item["integration_id"]: item for item in result["applications"]}
+        self.assertEqual((by_id[first["integration_id"]]["observations"], by_id[first["integration_id"]]["classifications"], by_id[first["integration_id"]]["errors"]), (1, 1, 0))
+        self.assertEqual((by_id[second["integration_id"]]["observations"], by_id[second["integration_id"]]["classifications"], by_id[second["integration_id"]]["errors"]), (1, 0, 1))
+        self.assertEqual(len(result["audit"]), 2)
+        self.assertNotIn(first["integration_key"], json.dumps(result))
+        self.assertNotIn(second["integration_key"], json.dumps(result))
+
+    def test_admin_credentials_required_and_revocation_rejects_integration(self):
+        with self.assertRaises(HTTPError) as error:
+            self.admin_request("GET", "/v1/admin/applications", key="invalid")
+        self.assertEqual(error.exception.code, 401)
+        with self.assertRaises(HTTPError) as error:
+            self.admin_request("POST", "/v1/admin/applications", {"display_name": "QA sin autorización"})
+        self.assertEqual(error.exception.code, 422)
+        _, application = self.admin_request("POST", "/v1/admin/applications", {"display_name": "QA Revocable", "authorization_confirmed": True})
+        headers = {
+            "X-Integration-ID": application["integration_id"],
+            "X-Integration-Key": application["integration_key"],
+            "X-Observed-Method": "GET",
+            "X-Observed-URI": "/products",
+        }
+        self.assertEqual(self.send(headers.copy()), 202)
+        self.admin_request("PATCH", f"/v1/admin/applications/{application['integration_id']}", {"status": "inactive"})
+        with self.assertRaises(HTTPError) as error:
+            self.send(headers.copy())
+        self.assertEqual(error.exception.code, 401)
+        self.admin_request("PATCH", f"/v1/admin/applications/{application['integration_id']}", {"status": "active"})
+        self.assertEqual(self.send(headers.copy()), 202)
+        self.admin_request("PATCH", f"/v1/admin/applications/{application['integration_id']}", {"status": "revoked"})
+        with self.assertRaises(HTTPError) as error:
+            self.send(headers.copy())
+        self.assertEqual(error.exception.code, 401)
+        with self.assertRaises(HTTPError) as error:
+            self.admin_request("PATCH", f"/v1/admin/applications/{application['integration_id']}", {"status": "active"})
+        self.assertEqual(error.exception.code, 409)
+
 
 class WorkerTests(unittest.TestCase):
     def test_worker_sends_contract_and_accepts_only_f03_metadata(self):
@@ -213,12 +294,12 @@ class WorkerTests(unittest.TestCase):
             app.initialize_database()
             event_id = "0d8db6d5-76ec-4f15-9ccd-fb0d2f105781"
             predictors = {"method": {"state": "present", "raw": "GET"}, "path": {"state": "present", "raw": "/products"}, "query": {"state": "absent", "raw": None}, "body": {"state": "not_captured", "raw": None}}
-            app.persist_queued(event_id)
+            app.persist_queued(event_id, "local-qa")
             event = {"event_id": event_id, "accepted_at": datetime.now(timezone.utc).isoformat(), "contract_version": app.CONTRACT_VERSION, "predictors": predictors}
             with patch.object(app, "infer", side_effect=URLError("not persisted")) as infer:
                 self.assertEqual(app.process_event(json.dumps(event)), "inference_failed")
             infer.assert_called_once_with(event)
-            with sqlite3.connect(app.DATABASE_PATH) as connection:
+            with closing(sqlite3.connect(app.DATABASE_PATH)) as connection:
                 row = connection.execute("SELECT status, error_code FROM observation_results WHERE event_id = ?", (event_id,)).fetchone()
             self.assertEqual(row, ("inference_failed", "inference_unavailable"))
 
@@ -226,10 +307,10 @@ class WorkerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.object(app, "DATABASE_PATH", os.path.join(directory, "observations.sqlite")):
             app.initialize_database()
             event_id = "0d8db6d5-76ec-4f15-9ccd-fb0d2f105781"
-            app.persist_queued(event_id)
+            app.persist_queued(event_id, "local-qa")
             app.update_result(event_id, status="processing")
             self.assertEqual(app.recover_interrupted_results(), 1)
-            with sqlite3.connect(app.DATABASE_PATH) as connection:
+            with closing(sqlite3.connect(app.DATABASE_PATH)) as connection:
                 row = connection.execute("SELECT status, error_code FROM observation_results WHERE event_id = ?", (event_id,)).fetchone()
             self.assertEqual(row, ("inference_failed", "inference_unavailable"))
 

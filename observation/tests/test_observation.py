@@ -115,6 +115,49 @@ class ObservationCollectorTests(unittest.TestCase):
         self.assertEqual(self.query("SELECT status, error_code FROM observation_results"), [("discarded", "queue_full")])
         self.assertEqual(self.query("SELECT count FROM observation_counters WHERE name = 'discarded_queue_full'"), [(1,)])
 
+    def test_event_counters_reconcile_deltas_across_admit_exclude_discard_and_reject(self):
+        before = dict(self.query("SELECT name, count FROM observation_counters"))
+
+        authorized_headers = {
+            "X-Integration-Key": "a" * 64,
+            "X-Observed-Method": "GET",
+            "X-Observed-URI": "/products?category=fictional",
+        }
+        self.assertEqual(self.send(authorized_headers), 202)
+
+        excluded_headers = authorized_headers.copy()
+        excluded_headers["X-Observed-URI"] = "/outside-fixture"
+        self.assertEqual(self.send(excluded_headers), 202)
+
+        self.queue.accepted = False
+        self.assertEqual(self.send(authorized_headers), 202)
+
+        with self.assertRaises(HTTPError) as error:
+            self.send({
+                "X-Integration-Key": "unauthorized-test-identity",
+                "X-Observed-Method": "GET",
+                "X-Observed-URI": "/products",
+            })
+        self.assertEqual(error.exception.code, 401)
+
+        after = dict(self.query("SELECT name, count FROM observation_counters"))
+        expected_deltas = {
+            "receiver_calls": 4,
+            "eligible": 2,
+            "admitted": 1,
+            "excluded_path_excluded": 1,
+            "discarded_queue_full": 1,
+            "rejected_unauthorized": 1,
+        }
+        for name, expected in expected_deltas.items():
+            with self.subTest(counter=name):
+                self.assertEqual(after.get(name, 0) - before.get(name, 0), expected)
+
+        self.assertEqual(self.query("SELECT status, COUNT(*) FROM observation_results GROUP BY status ORDER BY status"), [
+            ("discarded", 1),
+            ("queued", 1),
+        ])
+
 
 class WorkerTests(unittest.TestCase):
     def test_worker_sends_contract_and_accepts_only_f03_metadata(self):

@@ -2,6 +2,8 @@
 
 **Estado** · Propuesta metodológica para autorización. P0 y P1 se consideran cerrados para este alcance. F03 v1.2 queda como referencia congelada. El diagnóstico de P1 motiva el estudio y sus seis casos quedan fuera de la selección, el ajuste y la evaluación confirmatoria. [Diagnóstico P1](P1_Diagnostico_F03_v1_2.md)
 
+**Continuidad OE6** · La evolución arquitectónica aplicada se rige por el [Plan Maestro OE6 v1.0](Plan_Maestro_OE6.md), aprobado para diseño e incorporación documental. F03 v1.2 y sus resultados acreditados se conservan; este plan metodológico mantiene su alcance de mejora predictiva separado de la integración observacional multiaplicación.
+
 **Pregunta principal** · ¿Una nueva versión reduce las solicitudes SQLi o XSS que se clasifican como benignas en aplicaciones y capturas nuevas, manteniendo las falsas alarmas y el rendimiento operativo dentro de límites predefinidos?
 
 ## 1. Plan maestro y decisiones por fase

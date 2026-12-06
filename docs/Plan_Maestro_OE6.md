@@ -1,0 +1,554 @@
+# Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
+
+**Versión:** 1.0 · propuesta consolidada para revisión del tesista  
+**Fecha de referencia:** 5 de diciembre de 2026 (Lima)  
+**Repositorio:** `ml-security-center` · rama de referencia `main`  
+**Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
+**Estado:** diseño; la nueva arquitectura aún no está implementada ni evaluada.  
+**Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
+
+> **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
+
+## 1. Propósito y alcance científico
+
+La línea principal de la tesis se conserva. El cambio se concentra en OE6, con evidencia complementaria para OE5. No se pretende desarrollar un WAF comercial, sustituir Cloudflare ni demostrar prevención de ataques mediante un sistema que únicamente observa tráfico.
+
+La pregunta aplicada propuesta es: **¿en qué medida puede integrarse un clasificador HTTP preentrenado en aplicaciones SaaS de distintos frameworks, sin modificar su código empresarial y con impacto operativo medible, conservando la fidelidad de las entradas y la separación de resultados?**
+
+La unidad de clasificación sigue siendo una solicitud HTTP representada según `oe4.http.v1`, no una acción de negocio, usuario, sesión, archivo o mensaje WebSocket. La unidad estadística dependerá del indicador; para evaluar incertidumbre se deben considerar las dependencias dentro de flujos, sesiones y ejecuciones.
+
+| Objetivo | Decisión |
+|---|---|
+| OE1 | Conservar antecedentes y revisión sistemática. |
+| OE2 | Conservar corpus, etiquetas, particiones y evidencia de representatividad. |
+| OE3 | Conservar R0-D y su procesamiento. |
+| OE4 | Conservar F03 v1.2 (M02) como modelo operativo congelado. |
+| OE5 | Conservar resultados internos; añadir evidencia aplicada con denominadores y alcance separados. |
+| OE6 | Ampliar el prototipo con una arquitectura independiente del framework. |
+
+Se difieren nuevos entrenamientos, reconstrucción del dataset, recuperación de `model_text`, nuevos algoritmos y promoción de T1/T2. Se mantienen como antecedentes y líneas de trabajo posibles, no requisitos para implementar OE6.
+
+## 2. Línea base verificable
+
+Se inspeccionaron archivos declarativos y documentos del ZIP suministrado, sin ejecutar aplicaciones ni abrir bases, datasets o secretos. El ZIP no demuestra el HEAD actual de Git ni el estado de un despliegue activo.
+
+| Elemento | Estado en la línea base | Continuidad |
+|---|---|---|
+| `compose.yaml` | Servicios `web` e `inference`, red `internal`, publicación web en loopback | Conservar la separación de responsabilidades. |
+| Motor de inferencia | FastAPI; F03 montado en solo lectura | Reutilizar sin cambiar el contrato. |
+| Laravel | Módulos Dashboard, Modelo, Laboratorio | Conservar. |
+| Rutas web | `/`, `/modelo`, `/laboratorio`, clasificación y estado; sin middleware de autenticación declarado en estas rutas | Incorporar control de acceso antes de exponer monitorización. |
+| Persistencia | `classification_runs`, escritor best-effort, SQLite en volumen nombrado, WAL y busy timeout de 500 ms | Reutilizar principios; separar eventos de monitorización del historial del laboratorio. |
+| Cola | `QUEUE_CONNECTION=sync` | Incorporar procesamiento desacoplado. |
+| Redis, gateway, registro de aplicaciones y autenticación de integraciones | No declarados como parte de la arquitectura actual | Desarrollo pendiente. |
+| Pantalla Historial | MVP.09.02 indica que no se ha implementado | Reconciliar su continuidad con la nueva monitorización; evitar dos módulos redundantes. |
+
+### Arquitectura actual
+
+```mermaid
+flowchart LR
+    U[Usuario del laboratorio] --> W[Laravel: web]
+    W --> I[FastAPI: inference]
+    I --> M[F03 v1.2]
+    W --> H[(SQLite: classification_runs)]
+    D[Snapshot académico OE5] --> W
+```
+
+**Identidad que debe preservarse:** F03, M02, bundle 1.2, contrato `oe4.http.v1`, representación R0-D con 23 136 características. El modelo mantiene la clasificación `benign`, `sqli` y `xss`.
+
+- SHA-256 del modelo: `9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f`.
+- SHA-256 del manifiesto: `cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20`.
+
+Estas huellas proceden de la documentación y configuración revisadas. En implementación se acreditará identidad del bundle efectivamente desplegado; no se afirma haber cargado ni revalidado el modelo en esta revisión documental.
+
+## 3. Evidencias que justifican el cambio
+
+### 3.1. Evaluación predictiva histórica
+
+FI07 / DS05: 27 207 solicitudes, macro-F1 99,48 % respecto a las etiquetas históricas. Se registraron 112 omisiones de 18 253 solicitudes de clases SQLi/XSS y 30 falsas alarmas de 8 954 benignas. La revisión independiente de etiquetas y la confirmación triclase externa siguen pendientes. Los casos exploratorios P1 no permiten inferir una tasa poblacional ni establecer una causa de los errores.
+
+El corpus tiene asociaciones entre procedencia, clase y disponibilidad de campos. Por ejemplo, en DS04, Body está presente en 2,45 % de benignas, 2,57 % de SQLi y 93,26 % de XSS. La concentración de 92,94 % de las membresías XSS en Figshare (etiquetado por escenario) es un riesgo de validez, no prueba de que el modelo haya aprendido exclusivamente el contexto. No se modifican estas poblaciones para este proyecto de integración.
+
+### 3.2. Rendimiento histórico MVP.05.04
+
+El informe del ZIP acredita 40/40 ventanas, 326 960 solicitudes y cero errores en el entorno histórico C01. E1 fue FastAPI directo; E2, recorrido Laravel–FastAPI del laboratorio. Cada nivel tuvo cinco repeticiones de ventanas nominales de 30 segundos, con calentamiento previo.
+
+| Concurrencia | E1 p95 (ms) | E2 p95 (ms) | Diferencia p95 (ms) | E2/E1 |
+|---:|---:|---:|---:|---:|
+| 1 | 3,65 | 13,77 | 10,12 | 3,77 |
+| 2 | 5,77 | 21,14 | 15,37 | 3,66 |
+| 4 | 13,73 | 43,76 | 30,03 | 3,19 |
+| 8 | 23,59 | 84,49 | 60,90 | 3,58 |
+
+```mermaid
+xychart-beta
+    title "MVP.05.04: p95 en milisegundos (E1 y E2)"
+    x-axis [1, 2, 4, 8]
+    y-axis "ms" 0 --> 100
+    line [3.65, 5.77, 13.73, 23.59]
+    line [13.77, 21.14, 43.76, 84.49]
+```
+
+Primera serie: E1; segunda: E2. Fuente: `docs/mvp05-04.md`. La diferencia corresponde a recorridos completos y no puede atribuirse exclusivamente a FastAPI. Las condiciones de memoria disponible de Windows variaron entre sesiones. No se extrapolan las cifras a Fermenta, ni se repite ese benchmark para obtener la línea base empresarial.
+
+### 3.3. Piloto legítimo multidominio
+
+| Aplicación | Operaciones válidas | Predichas benignas | Falsas alarmas observadas | Query presente | Body presente | JSON |
+|---|---:|---:|---:|---:|---:|---:|
+| Inmobiliaria | 10 | 10 | 0 | 4 | 2 | 0 |
+| Fermenta | 4 | 4 | 0 | 1 | 1 | 1 |
+| Total descriptivo | 14 | 14 | 0 | 5 | 3 | 1 |
+
+En Fermenta se clasificaron además tres descriptores excluidos del denominador funcional (preparación/rechazos); los siete fueron benignos con paridad nativa/API. El rechazo CSRF de la búsqueda POS no constituye un fallo de F03. DonAndresApp quedó sin evaluar por falta de dependencias/runtime. El piloto acredita factibilidad acotada, no una tasa poblacional del 0 % ni generalización.
+
+## 4. Fermenta como primer caso de estudio
+
+Fermenta es una aplicación SaaS multiempresa con arquitectura modular Laravel. La evaluación declarativa aportada por el tesista identifica Laravel 12.64.0, Livewire 3.6.4, PHP ^8.2, Blade, Alpine, Tailwind, Vite, MySQL 8, Redis 7, Nginx/PHP-FPM, Reverb y procesos de cola. Estos datos corresponden al repositorio revisado de Fermenta, no a una inspección independiente de su despliegue por este documento. No se encontró un manifiesto QA identificable.
+
+En la muestra de cabeceras de producción facilitada por el tesista se observaron solicitudes convencionales y POST Livewire con `application/json`, de 563, 1 190 y 674 bytes. No se inspeccionaron cuerpos ni se clasificaron esas solicitudes. Cloudflare aparece como intermediario, sin acreditación de plan, reglas WAF o controles concretos. La vista Fetch/XHR es una selección de tráfico y no representa la distribución total.
+
+```mermaid
+flowchart LR
+    B[Navegador] --> N[Nginx]
+    B -->|HTTP convencional y Livewire| N
+    N --> P[PHP-FPM / Laravel]
+    P --> DB[(MySQL)]
+    P --> R[(Redis)]
+    P --> Q[Workers y scheduler]
+    N --> WS[Reverb / WebSocket]
+```
+
+Livewire transmite estado serializado, actualizaciones y llamadas del componente mediante HTTP. Una solicitud de transporte puede contener más de una interacción y no identifica necesariamente una acción empresarial única. F03 puede representar JSON textual dentro de sus límites; esto no demuestra exactitud frente a snapshots Livewire. La concentración de rutas y el mayor uso de Body hacen relevante el estudio de cambio de distribución.
+
+| Canal | Tratamiento inicial |
+|---|---|
+| Navegación y consultas HTTP convencionales | Elegibles si satisfacen política y contrato. |
+| Livewire JSON | Elegible solo en flujos QA previamente definidos con datos ficticios y sin secretos; identificar el tipo de flujo como metadato separado. |
+| API JSON ordinaria | Elegible bajo las mismas condiciones. |
+| Autenticación, cierre de sesión y operaciones con secretos | Excluir de la observación del contenido; preservar su funcionamiento. |
+| Carga multipart, binarios y descargas | Fuera de evaluación inicial del contenido; tránsito normal. |
+| WebSockets / Reverb | Tránsito normal; mensajes fuera del contrato y de la clasificación. |
+| Salud, recursos estáticos y telemetría | Fuera del objetivo analítico; registrar categorías de exclusión cuando corresponda. |
+
+La ruta de actualización compartida de Livewire impide distinguir de forma fiable todos los flujos sensibles solamente por Path. Por tanto, no se considerará suficiente una allowlist de esa ruta para garantizar privacidad. Si la política no puede asegurar que una observación es admisible sin alterar el significado de la entrada, se excluye y contabiliza. No deshabilitar CSRF, autenticación ni comprobaciones de integridad del framework para facilitar las pruebas.
+
+## 5. Registro consolidado de decisiones arquitectónicas
+
+| ID | Decisión de diseño | Justificación |
+|---|---|---|
+| DA-01 | F03 y `oe4.http.v1` congelados | Separar mejora de arquitectura de modificación predictiva. |
+| DA-02 | Gateway independiente, inicialmente basado en Nginx | Portabilidad sin adaptadores de lenguaje por aplicación. |
+| DA-03 | Cero modificaciones previstas en el código empresarial | Integración por infraestructura; criterio verificable, no resultado alcanzado. |
+| DA-04 | Modo observación asíncrono | La respuesta empresarial no espera una predicción. |
+| DA-05 | FastAPI como servicio interno reutilizado | Preservar la inferencia y evitar reimplementar el pipeline. |
+| DA-06 | Colector y cola acotada, aislados del negocio | Controlar coste, saturación y fallos sin condicionar el flujo empresarial. |
+| DA-07 | Identidad propia de cada integración, TLS, revocación | Aceptar únicamente observaciones autorizadas. |
+| DA-08 | Separación de aplicaciones y de ámbitos académico/operativo | Evitar acceso cruzado y confusión entre predicción y etiqueta real. |
+| DA-09 | Minimización previa a la salida del entorno autorizado | No transferir secretos ni conservar contenido crudo. |
+| DA-10 | Despliegue local primero; modalidad distribuida como arquitectura objetivo | Evaluar costes locales antes de comunicación remota. |
+| DA-11 | Fermenta QA como primer caso; Inmobiliaria como segundo candidato | Comprobar portabilidad Laravel/Django. |
+| DA-12 | Laboratorio como diagnóstico auxiliar | La evidencia principal provendrá de flujos empresariales en QA. |
+| DA-13 | No bloqueo ni sustitución de Cloudflare u otros controles | El prototipo observa; no previene activamente. |
+| DA-14 | E3/E4/E5 como contraste nuevo, E1/E2 como antecedentes | Aislar coste del proxy y coste adicional de observación. |
+| DA-15 | Configuración reversible y administración autorizada | Evitar cambios productivos; permitir retirar el prototipo. |
+
+La elección exacta del mecanismo de cola, configuración del gateway, esquema definitivo y criterios numéricos se debe cerrar durante el diseño detallado autorizado. Nginx y Redis son tecnologías propuestas; no componentes ya implementados. No se exige un proxy escrito desde cero.
+
+## 6. Arquitectura objetivo
+
+### 6.1. Vista lógica
+
+```mermaid
+flowchart TB
+    U[Clientes de prueba] --> CF[Cloudflare u otro borde, si existe]
+    CF --> G[ML Security Gateway / Nginx]
+    subgraph ORI[Entorno autorizado de la aplicación QA]
+        G -->|Flujo HTTP normal| A[Servidor web y aplicación SaaS]
+        A --> DB[(Datos ficticios)]
+        G -. observación elegible .-> C[Colector: política y normalización]
+        C --> B[Buffer acotado / exportador]
+    end
+    subgraph MSC[ML Security Center]
+        R[Recepción autenticada] --> Q[Cola de observaciones]
+        Q --> W[Worker de inferencia]
+        W --> F[FastAPI / F03 v1.2]
+        F --> S[(Resultados minimizados)]
+        S --> D[Monitorización multiaplicación]
+        H[Registro y autorización de integraciones] --> R
+        H --> D
+        AC[Dashboard académico y Laboratorio] -. ámbito separado .-> D
+    end
+    B -. envío asíncrono autorizado .-> R
+```
+
+El diagrama representa responsabilidades, no una topología obligatoria de contenedores. En un despliegue local pueden coexistir en un servidor. Los límites de confianza, redes y credenciales permanecen separados. El flujo original no depende de la clasificación, persistencia ni presentación de resultados. La aplicación sigue utilizando sus controles de seguridad normales. El gateway, por ser proxy, sí permanece en el camino crítico de la solicitud.
+
+### 6.2. Responsabilidades y reutilización
+
+| Componente | Responsabilidad | Estado |
+|---|---|---|
+| ML Security Gateway | Intermediación HTTP y observación acotada independiente del framework. | Nuevo |
+| Colector local | Política de elegibilidad, minimización y representación contractual; excluir entradas no admisibles. | Nuevo |
+| Exportador / cola | Entrega best-effort, límites y contabilidad de observaciones. | Nuevo |
+| Recepción central | Identidad de integración, validación y admisión. | Nuevo |
+| Worker | Consumir observaciones admitidas y llamar al motor existente fuera del camino crítico. | Nuevo |
+| FastAPI | Inferencia F03 y validación vigente. | Reutilizar |
+| Persistencia | Resultados, estados y tiempos sin contenido crudo. | Ampliar |
+| Laravel | Administración, consulta y monitorización multiaplicación. | Ampliar |
+| Dashboard académico / Modelo / Laboratorio | Evidencia histórica, identidad del modelo y diagnóstico. | Conservar |
+
+La cola de observación será independiente de los trabajos de negocio. Redis es una opción para la cola, no el repositorio duradero de evidencias. SQLite local puede conservarse para el primer piloto con un escritor controlado. Una migración a PostgreSQL queda condicionada a requisitos reales de concurrencia o multiinstancia; no se justifica anticiparla sin evidencia.
+
+### 6.3. Secuencia de una solicitud funcional
+
+```mermaid
+sequenceDiagram
+    participant U as Cliente QA
+    participant G as Gateway
+    participant A as Aplicación SaaS
+    participant C as Colector y cola
+    participant M as ML Security Center / F03
+    U->>G: Solicitud HTTP ordinaria
+    par Flujo empresarial
+        G->>A: Solicitud original
+        A-->>G: Respuesta empresarial
+        G-->>U: Respuesta normal
+    and Observación best-effort
+        G-->>C: Observación autorizada
+        C-->>M: Evento admitido, fuera del camino crítico
+        M->>M: Clasificar y registrar resultado
+    end
+    Note over G,M: La predicción no controla la respuesta empresarial
+```
+
+El envío asíncrono no implica latencia cero: existen costes de intermediación, lectura de cuerpo, copias, validación y encolamiento, además de contención de recursos. No se promete orden temporal entre respuesta empresarial e inferencia. Una implementación mediante mirroring requiere evaluar el buffering y el coste de lectura del cuerpo. El mecanismo concreto deberá preservar el tráfico habitual y no exportar cabeceras ni campos sensibles.
+
+## 7. Alternativas consideradas y modalidades de despliegue
+
+| Alternativa | Código empresarial | Latencia / dependencia | Decisión |
+|---|---|---|---|
+| Middleware síncrono Laravel + FastAPI | Cambia | Espera inferencia; depende de framework | No priorizar |
+| Middleware asíncrono Laravel + cola | Cambia | Desacopla inferencia; adaptador específico | No priorizar |
+| Motor Python persistente / IPC | Depende de integración | Posible reducción de sobrecarga, por medir | Diferir |
+| Inferencia nativa PHP / conversión de pipeline | Cambia | Exige equivalencia de preprocesamiento y predicción | Diferir |
+| Mirroring en servidor web existente | No | Requiere configuración; costes de observación | Opción de integración |
+| Gateway independiente basado en proxy | No previsto | Coste de proxy; portable | Principal |
+| Envoy u otro proxy maduro | No previsto | Nueva tecnología y operación | Alternativa si se justifica |
+| Registros HTTP / captura de red | No necesariamente | Campos limitados; HTTPS restringe observación | No sustituye el contrato completo |
+
+```mermaid
+flowchart TB
+    subgraph A[Modalidad A: servidor QA único]
+        GA[Gateway y colector] --> AA[Aplicación]
+        GA -. observación .-> MA[ML Security Center]
+    end
+    subgraph B[Modalidad B: infraestructura del cliente]
+        GB[Gateway y colector] --> AB[Aplicación]
+    end
+    subgraph Central[Servidor central autorizado]
+        MB[ML Security Center]
+    end
+    GB -. envío asíncrono autenticado .-> MB
+    subgraph C[Modalidad C: gateway remoto - diferida]
+        GC[Gateway remoto] --> AC[Aplicación en otro servidor]
+        GC -. observación .-> MC[ML Security Center]
+    end
+```
+
+| Modalidad | Ventajas | Riesgos / costes | Prioridad |
+|---|---|---|---|
+| A. Todo local en procesos separados | Menos red, datos bajo control, reproducibilidad | Contención de CPU/RAM y almacenamiento | Primer experimento |
+| B. Gateway/colector local y centro remoto | Administración central; integra varios clientes | Demora de detección, entrega y privacidad de tránsito | Arquitectura objetivo; validar después |
+| C. Gateway remoto en camino empresarial | Centralización del borde | Salto de red adicional y dependencia de disponibilidad | Diferida |
+
+En B la comunicación remota de observaciones no debe bloquear la respuesta original. Puede incrementar el tiempo de detección y la pérdida de observaciones. No se exige ejecutar las tres modalidades para cerrar el MVP de tesis; la evaluación de B deberá decidirse según recursos y evidencia, y C queda fuera del alcance inicial.
+
+## 8. Incorporación y autenticación de aplicaciones
+
+La incorporación requiere autorización del propietario/custodio y acceso administrativo al entorno de despliegue. Una URL pública no es autorización. El propietario no instala un middleware de su framework: configura o instala un componente de infraestructura compatible y autoriza únicamente el alcance de observación definido.
+
+```mermaid
+flowchart LR
+    A[Registro por administrador autorizado] --> B[Identidad de integración]
+    B --> C[Configuración del gateway / colector QA]
+    C --> D[Validación de conexión y privacidad]
+    D --> E[Activación de observación]
+    E --> F[Monitorización segregada]
+    E --> X[Desactivación o revocación]
+```
+
+Distinguir tres identidades: usuario empresarial (mantiene su autenticación original), administrador de ML Security Center y servicio de integración. No reutilizar cookies o credenciales de usuario de Fermenta.
+
+**Mínimo de seguridad propuesto:** credencial individual revocable por integración sobre TLS, autorización de alcance por aplicación, control de acceso de administradores, separación de registros, límites de recepción y auditoría de altas, bajas y cambios. Una API key individual es una opción inicial de menor complejidad; OAuth 2.0 Client Credentials y mTLS quedan como alternativas si los requisitos lo justifican. No incluir secretos en Git, capturas ni documentación. La identidad autenticada debe determinar la aplicación autorizada, no confiar únicamente en un identificador que llegue en el evento.
+
+### 8.1. Modelo conceptual de administración y resultados
+
+```mermaid
+erDiagram
+    ADMINISTRADOR ||--o{ AUTORIZACION : posee
+    APLICACION ||--o{ AUTORIZACION : delimita
+    APLICACION ||--o{ INTEGRACION : incorpora
+    INTEGRACION ||--o{ OBSERVACION_RESULTADO : origina
+    ADMINISTRADOR {
+        string id PK
+        string estado
+    }
+    APLICACION {
+        string id PK
+        string nombre
+        string entorno
+        string estado
+    }
+    AUTORIZACION {
+        string administrador_id FK
+        string aplicacion_id FK
+        string rol
+    }
+    INTEGRACION {
+        string id PK
+        string aplicacion_id FK
+        string estado
+        string politica_version
+    }
+    OBSERVACION_RESULTADO {
+        string evento_id PK
+        string integracion_id FK
+        datetime fecha_utc
+        string estado
+        string prediccion
+        string modelo_version
+        string contrato_version
+        float inferencia_ms
+    }
+```
+
+El esquema es conceptual, no una migración aprobada. El registro de resultados debe incluir estado y versión de política, identificación opaca del evento, contexto de campaña, versión de modelo/contrato, tiempos permitidos y códigos de error acotados. No incorporar raw HTTP ni identidades empresariales. Las etiquetas de referencia de campañas controladas se gestionarán separadamente y no se derivarán de la predicción. No alterar filas históricas de `classification_runs` para atribuirlas a una aplicación sin evidencia.
+
+## 9. Contrato, fidelidad y privacidad
+
+### 9.1. Contrato congelado
+
+| Campo | Límite individual en bytes | Condición |
+|---|---:|---|
+| Method | 7 | `present` obligatorio |
+| Path | 5 131 | `present` obligatorio |
+| Query | 2 120 | Estado según observación real |
+| Body | 11 033 | Texto UTF-8 admisible según contrato |
+| Solicitud observada total | 11 077 | Límite conjunto adicional |
+| Mensaje JSON externo | 70 558 | Límite de sobre (`11077 × 6 + 4096`) |
+
+Fuente: `inference/app/config.py` y `inference/src/contracts.py` del ZIP. Estados: `present`, `empty`, `absent`, `not_captured`, `redacted`. Los límites de bytes del contrato no equivalen a los límites internos de caracteres del procesamiento ni a los límites del servidor web. No ampliar límites ni truncar silenciosamente para introducir solicitudes incompatibles.
+
+**Política de fidelidad:** conservar el significado de la representación original en las solicitudes admitidas. No eliminar snapshots de Livewire, transformar JSON ni modificar R0-D como adaptación encubierta. Si la redacción requerida altera campos relevantes, excluir de la evaluación principal o registrar una categoría parcial separada, sin sumar sus resultados a las entradas completas. Una observación `redacted` no equivale a campo `absent`.
+
+### 9.2. Protección de datos
+
+Trabajar primero en QA aislado con datos ficticios, incluyendo sesiones de prueba autorizadas. Excluir credenciales, cookies, tokens, secretos, identificadores personales y contenido sensible de la observación y de las evidencias. No almacenar cuerpos, URLs completas, cabeceras, archivos o trazas de excepciones; aplicar minimización antes de encolar o exportar. Evitar que logs, colas fallidas, reintentos, volcados o métricas laterales conserven contenido excluido. Mantener retención mínima documentada, control de acceso y separación de datos por aplicación.
+
+La gobernanza de producción, autorización para observar datos reales y requisitos legales específicos se mantienen fuera de la ejecución inicial. No copiar una base operativa para construir QA; replicar configuración tecnológica con datos ficticios. No modificar políticas de seguridad de las aplicaciones o de Cloudflare. No incluir pruebas de ataque en producción ni utilizar tráfico de terceros.
+
+## 10. Disponibilidad y degradación controlada
+
+| Incidencia | Comportamiento requerido |
+|---|---|
+| Motor indisponible | El flujo empresarial continúa; contabilizar fallo o descarte. |
+| Cola saturada | Descarte controlado y contabilizado; no bloquear solicitudes. |
+| Observación no admisible | Excluir o registrar estado parcial según política. |
+| Fallo de autenticación del colector | No admitir el evento; registrar error sin secretos. |
+| Error de persistencia o dashboard | No alterar respuesta empresarial. |
+| Caída del gateway | Puede afectar el acceso; requiere reversión y plan de disponibilidad. |
+| Tráfico WebSocket o archivo fuera de alcance | No clasificar contenido; mantener comportamiento normal. |
+
+La condición fail-open se refiere a **fallos de la observación ML**, nunca a deshabilitar controles de autenticación, autorización, CSRF o seguridad de la aplicación. No se garantiza continuidad ante caída total del proxy. Los límites, política de descarte y separación de recursos deben definirse antes de ejecutar campañas.
+
+## 11. Relación con Cloudflare
+
+Cloudflare es un referente arquitectónico comercial de proxy inverso y servicios WAF; sus funciones de inspección y puntuación de riesgo no equivalen al clasificador triclase académico. La solución propuesta puede coexistir con controles de borde ya existentes y no los sustituye. Si hay un filtro upstream, nuestro conjunto observado es el tráfico que llega al entorno de estudio, no necesariamente la población de entrada original. Las alertas de un proveedor tampoco constituyen por sí solas referencia semántica independiente.
+
+```mermaid
+flowchart LR
+    U[Cliente] --> C[Cloudflare, si existe]
+    C --> G[Gateway ML observacional]
+    G --> A[Aplicación QA]
+    G -. observación .-> M[F03 / monitorización]
+```
+
+No se afirma que Fermenta tenga habilitada una capacidad WAF específica. No se requieren cambios en su dominio productivo, DNS ni configuración de Cloudflare para comenzar el estudio local/QA. El objetivo no es comparar productos comerciales ni reproducir una infraestructura global.
+
+## 12. Implicaciones de instalación para el propietario
+
+| Componente objetivo | Intervención prevista |
+|---|---|
+| Código empresarial, controladores, modelos, componentes UI y migraciones | Ninguna. |
+| Esquema de base empresarial | Ninguna. |
+| Datos de QA | Fixtures ficticios autorizados. |
+| Nginx / proxy / configuración de contenedores | Ajustes reversibles para conectar el gateway. |
+| Red, HTTPS, rutas y compatibilidad WebSocket | Verificación y configuración necesarias según despliegue. |
+| Seguridad de aplicación | Conservar sin debilitamiento. |
+| Gateway/colector | Instalación, registro y vinculación de identidad autorizada. |
+| Operación del entorno | Administración, actualización y reversión documentadas. |
+
+Se demostrará ausencia de modificaciones empresariales mediante comparación de versiones y archivos, no mediante declaración de intención. El paso por un nuevo proxy puede exigir cambios de despliegue, por lo que no se promete instalación universal sin configuración.
+
+## 13. Plan experimental aplicado
+
+### 13.1. Escenarios
+
+```mermaid
+flowchart LR
+    subgraph E3[E3: referencia empresarial]
+        C3[Cliente QA] --> A3[Aplicación]
+    end
+    subgraph E4[E4: coste del gateway]
+        C4[Cliente QA] --> G4[Gateway] --> A4[Aplicación]
+    end
+    subgraph E5[E5: observación ML]
+        C5[Cliente QA] --> G5[Gateway] --> A5[Aplicación]
+        G5 -. observación .-> M5[Cola y F03]
+    end
+```
+
+- **E3:** aplicación sin gateway de investigación; referencia de rendimiento.
+- **E4:** mismo despliegue con gateway, sin observación ni inferencia; estima coste del proxy.
+- **E5:** mismo gateway con observación asíncrona, admisión e inferencia habilitadas; estima coste adicional de la observación.
+
+E1/E2 permanecen como antecedente histórico, no como controles comparables a E3–E5. No es necesario reproducir un escenario síncrono en Fermenta para responder a la pregunta principal. La modalidad distribuida se evaluará separadamente, si se autoriza, sin mezclar latencia de red y efecto del proxy en una sola comparación.
+
+### 13.2. Población y condiciones
+
+Fermenta QA con versión fijada, arquitectura equivalente en lo relevante a producción y dependencias aisladas. Utilizar flujos ordinarios completos de catálogo, clientes ficticios, pedidos, POS, inventario y reportes según disponibilidad y política de datos. Autenticación puede ser prerrequisito funcional sin formar parte de las solicitudes cuyo contenido se observa. Registrar categorías y operaciones antes de conocer predicciones; no seleccionar únicamente las que F03 clasifique bien.
+
+Ejecutar el mismo plan funcional en escenarios comparables: versión, fixtures, estado inicial, recursos, cliente, calentamiento, concurrencia, orden de corridas y criterio de repetición fijados antes de medir. Restaurar datos ficticios entre corridas cuando sea necesario para no alterar la carga. Las repeticiones de rendimiento no se suman automáticamente a la muestra predictiva independiente. Tratar sesiones, campañas y operaciones relacionadas como agrupaciones para la incertidumbre. No abrir DS05/DS06 ni utilizar los resultados de QA para ajustar F03 durante la evaluación.
+
+### 13.3. Métricas y denominadores
+
+| Dimensión | Indicador | Definición |
+|---|---|---|
+| Rendimiento | Latencias p50/p95/p99 empresariales | Medidas desde el cliente; reportar por flujo y concurrencia. |
+| Rendimiento | Sobrecarga proxy | p95(E4) menos p95(E3), además de comparación por corridas. |
+| Rendimiento | Sobrecarga observación | p95(E5) menos p95(E4), con mismas condiciones. |
+| Rendimiento | Sobrecarga total | p95(E5) menos p95(E3), ms y cambio relativo si base positiva. |
+| Recursos | CPU, RAM, tasa de operaciones y errores | Medir aplicación, gateway y motor por separado. |
+| Detección | Latencia extremo a extremo | Tiempo desde observación hasta resultado; distinguir espera de cola e inferencia. |
+| Cobertura | Elegibilidad | Solicitudes elegibles / solicitudes dentro del alcance de medición. |
+| Cobertura | Clasificación efectiva | Clasificadas con éxito / elegibles. |
+| Pérdida | Descarte o fallo | Conteos por causa y tasa sobre denominador explícito. |
+| Predicción | FAR | Predicciones no benignas / solicitudes benignas con referencia conocida y clasificación exitosa. |
+| Predicción | Cobertura benigna | Benignas clasificadas / benignas de referencia elegibles. |
+| Portabilidad | Integración en segundo framework | Mismo motor/contrato/gateway sin cambiar código empresarial. |
+| Continuidad | Operaciones funcionales completadas | Resultado normal esperado, incluidos escenarios de degradación controlada. |
+
+Registrar el embudo con estados mutuamente excluyentes al cierre de la ventana, evitando doble conteo por entrega repetida y manteniendo un estado pendiente explícito mientras no termine el procesamiento.
+
+```mermaid
+flowchart TD
+    O[Solicitudes dentro del alcance] --> X[Excluidas por política o canal]
+    O --> E[Elegibles]
+    E --> R[Rechazadas / no admitidas]
+    E --> A[Admitidas]
+    A --> D[Descartadas o fallidas]
+    A --> P[Pendientes al cierre]
+    A --> S[Clasificadas con éxito]
+    S --> B[Predicción benign]
+    S --> L[Predicción sqli]
+    S --> Z[Predicción xss]
+```
+
+Una respuesta HTTP 200 no acredita por sí sola una etiqueta benigna. La referencia se determina por el protocolo funcional autorizado y el fixture conocido, no por el código HTTP ni la predicción. Mostrar siempre el número de elegibles y no clasificadas junto con FAR. No calcular recall externo de SQLi/XSS ni macro-F1 triclase con una campaña exclusivamente benigna. La validación independiente de etiquetas se conserva como necesidad metodológica separada, bajo especialistas autorizados; no es un requisito para empezar a implementar el gateway observacional.
+
+### 13.4. Criterios de aceptación
+
+| Criterio | Condición propuesta |
+|---|---|
+| Integridad | Identidad F03 y contrato sin cambios. |
+| Independencia | Código empresarial intacto; configuración reversible. |
+| Compatibilidad | Flujos previstos completados sin regresiones atribuibles al gateway. |
+| Privacidad | Cero conservación o transferencia de contenido prohibido; exclusiones contabilizadas. |
+| Autorización | Integraciones no autorizadas no admitidas; separación de resultados. |
+| Robustez | Fallos de observación no condicionan funcionalidad empresarial en las pruebas previstas. |
+| Rendimiento | Presupuesto de sobrecarga p95/p99 y recursos fijado antes de campaña. |
+| Cobertura | Umbral mínimo de observaciones clasificadas y máximo de pérdidas fijados antes de campaña. |
+| FAR | Límite tolerable e incertidumbre predefinidos según población y diseño. |
+| Portabilidad | Segundo framework validado si se pretende afirmar portabilidad empírica entre frameworks. |
+
+Los umbrales numéricos, tamaño de muestra, número de sesiones/repeticiones, concurrencia, retención y política de exclusión son decisiones pendientes del tesista. No inventarlos como si ya estuvieran aprobados. Determinarlos con la finalidad de uso, el presupuesto de recursos y la precisión necesaria; no adaptar criterios después de observar predicciones para conseguir un PASS.
+
+## 14. Monitorización y separación de resultados
+
+```mermaid
+flowchart TB
+    UI[ML Security Center] --> A[Dashboard académico]
+    UI --> M[Modelo congelado]
+    UI --> L[Laboratorio / diagnóstico]
+    UI --> I[Aplicaciones e integraciones]
+    UI --> O[Monitorización operativa]
+    I --> AUTH[Administración y autorización]
+    O --> C[Cobertura y estados de observación]
+    O --> P[Distribución de predicciones]
+    O --> T[Latencia y recursos]
+    O --> H[Historial operativo filtrado por aplicación]
+```
+
+La pantalla de monitorización presentará totales, cobertura, exclusiones, pérdidas, predicciones por clase, latencias, estado del modelo y periodo de campaña. Falsas alarmas solo se muestran para campañas con referencia conocida. Las alertas `sqli` y `xss` se etiquetan como predicciones, no incidentes confirmados. Los resultados de OE5 conservan su fuente histórica e inmutabilidad; la nueva telemetría no modifica las métricas académicas existentes. MVP.09.02 aporta un precedente de persistencia minimizada, no un módulo multiaplicación ya implementado.
+
+## 15. Plan de implementación y entregables
+
+| Actividad | Objetivo concreto | Cierre esperado |
+|---|---|---|
+| OE6.01 — Diseño y documentación | Consolidar el presente plan, contrastar con main y cerrar las decisiones pendientes imprescindibles. | Documento rector versionado, sin implementación. |
+| OE6.02 — Gateway y observación | Construir recorrido mínimo en QA, con normalización, cola acotada y conexión interna al motor congelado. | Integración funcional controlada, sin cambios empresariales; métricas y manejo de fallos básicos. |
+| OE6.03 — Administración multiaplicación | Completar identidad de integraciones, revocación, autorización, separación, persistencia y monitorización. | Acceso segregado y recepción autorizada; reutilización de módulos existentes. |
+| OE6.04 — Evaluación y consolidación | Ejecutar E3–E5 en Fermenta QA, contrastar portabilidad en Inmobiliaria si es viable y consolidar resultados. | Evidencias, limitaciones y discusión; sin promoción automática de otro modelo. |
+
+En OE6.02 los componentes deben permanecer en un entorno local aislado y no admitir integraciones externas sin controles. La autenticación, minimización y segregación son requisitos previos a habilitar recepción remota, no mejoras opcionales posteriores. La secuencia puede ajustar dependencias sin crear subfases innecesarias.
+
+### Reglas de continuidad para Codex
+
+- Tomar `main` como base; verificar HEAD/estado Git en su entorno antes de cambios y preservar modificaciones ajenas. Proponer rama de trabajo según flujo Git vigente; no asumir ni fusionar sin autorización.
+- Mantener una sola versión vigente de este plan. Conservar informes históricos sin reescribir sus resultados. En `docs/Plan_Maestro_Mejora_F03_v1_2.md`, registrar brevemente la nueva prioridad y enlazar este documento cuando el tesista lo apruebe.
+- Versionar solo documentación, código, configuraciones declarativas y pruebas necesarias. Excluir secretos, bases, datos crudos, bundles duplicados, temporales y reportes residuales. Commits en español mediante Conventional Commits.
+- No repetir auditorías, benchmarks históricos ni comprobaciones ya acreditadas, salvo dependencia concreta del cambio nuevo.
+- Implementar únicamente la actividad autorizada. Informar resultados, limitaciones, archivos, commit y estado Git; no iniciar actividades adicionales por defecto.
+
+## 16. Alcance mínimo y decisiones diferidas
+
+| Incluido en el diseño de OE6 | Diferido / fuera de alcance inicial |
+|---|---|
+| Gateway independiente, colector y observación asíncrona | WAF preventivo y bloqueo automático |
+| F03, FastAPI y contrato existente | Reentrenamiento, ajuste de representación y nuevos datasets |
+| Registro, autenticación, revocación y segregación | Facturación, suscripciones, autoservicio comercial |
+| Monitorización multiaplicación e historial minimizado | DNS automático e infraestructura global |
+| QA local y diseño para despliegue distribuido | Intervención en producción o datos personales reales |
+| Evaluación de latencia, cobertura y continuidad | Inspección de mensajes WebSocket y archivos binarios |
+| Fermenta y segundo candidato Django | Compatibilidad universal con todos los protocolos/frameworks |
+
+## 17. Interpretación de resultados y contribución a la tesis
+
+| Resultado posible | Interpretación defendible |
+|---|---|
+| Baja sobrecarga, cobertura alta, pocas falsas alarmas | Viabilidad observacional en el entorno y población evaluados. |
+| Alta demora de detección con respuesta normal | Desacoplamiento empresarial posible, pero capacidad de monitorización limitada. |
+| Pérdidas o exclusiones numerosas | Cobertura insuficiente; investigar límites de captura antes de atribuir fallo al modelo. |
+| Falsas alarmas frecuentes en Livewire | Evidencia de dificultad de transferencia al dominio observado; no identifica por sí sola la causa. |
+| Regresión funcional o saturación | Limitación arquitectónica; reconsiderar gateway, recursos o mecanismo de observación. |
+| Integración válida Laravel y Django | Evidencia de portabilidad entre esos dos casos, no universal. |
+| Validación triclase externa ausente | No afirmar eficacia externa de detección ni prevención; explicitar la limitación. |
+
+Un resultado desfavorable no se oculta ni se redefine como favorable. Puede contribuir al conocimiento de condiciones y limitaciones. Si los objetivos aprobados exigen una validación externa triclase o prevención, habrá que obtener evidencia apropiada o reconsiderar su delimitación con validación metodológica; la evaluación benigna integrada no satisface esos requisitos por sí sola.
+
+## 18. Fuentes y pendientes de decisión
+
+**Fuentes de la línea base del ZIP** (rutas relativas al repositorio):
+
+- `compose.yaml`; `web/routes/web.php`; `inference/app/config.py`; `inference/src/contracts.py`.
+- `docs/mvp05-04.md`; `docs/mvp07.md`; `docs/mvp08.md`; `docs/mvp09-01.md`; `docs/mvp09-02.md`.
+- `docs/P1_Diagnostico_F03_v1_2.md`; `docs/OE2_Fase_3A_Resultados_Desbalanceo_DS03.md`; `docs/OE2_Fase_3B_Calidad_Documental.md`; `docs/OE2_Fase_3E_Cierre_Diagnostico_Verificacion_Operativa.md`.
+- `docs/OE2_Piloto_Trafico_Legitimo_Inmobiliaria.md` v1.3; `docs/D02_Factibilidad_Validacion_Semantica_Etiquetas.md`; `docs/D03_Instrumento_Revision_Academica_Etiquetas.md`; `docs/Plan_Maestro_Mejora_F03_v1_2.md`.
+
+**Fuentes complementarias aportadas en la conversación:** evaluación arquitectónica de Fermenta realizada en solo lectura; observaciones de cabeceras HTTP de producción con tokens de sesión retirados; decisiones de diseño discutidas por el tesista. Los detalles de despliegue de Fermenta y la configuración de Cloudflare no fueron verificados directamente en esta elaboración.
+
+**Referencias técnicas para contrastar durante la implementación:** documentación oficial de [Nginx mirror](https://nginx.org/en/docs/http/ngx_http_mirror_module.html), [Nginx WebSocket](https://nginx.org/en/docs/http/websocket.html), [Livewire 3](https://livewire.laravel.com/docs/3.x/hydration), [Cloudflare WAF](https://developers.cloudflare.com/waf/) y [SQLite WAL](https://sqlite.org/wal.html). Se indican como referencias de diseño, no como fuentes nuevamente consultadas durante esta consolidación.
+
+**Pendientes de aprobación:** especificación del entorno QA, topología de red y HTTPS, política concreta de elegibilidad Livewire y privacidad, mecanismo y capacidad de colas, identidad de servicio, persistencia definitiva, retención, presupuesto de sobrecarga, criterios cuantitativos y diseño muestral de E3–E5. Definir también si se ejecutará modalidad distribuida y segundo caso de estudio en el alcance de tesis.
+
+**Conclusión:** se propone preservar el modelo y el trabajo acreditado, y trasladar la validación aplicada a una arquitectura observacional, portable y desacoplada. Este plan no certifica ninguna implementación nueva ni autoriza por sí solo una campaña. Su aprobación corresponde al tesista; la validación metodológica al asesor.

@@ -235,9 +235,10 @@ class CollectorHandler(BaseHTTPRequestHandler):
         self.respond(204 if self.path == "/health" else 404)
 
     def do_POST(self) -> None:
-        if self.path != "/v1/observations":
+        if urlsplit(self.path).path != "/v1/observations":
             self.respond(404)
             return
+        increment_counter("receiver_calls")
         supplied = self.headers.get("X-Integration-Key", "")
         if not INTEGRATION_TOKEN or not hmac.compare_digest(supplied, INTEGRATION_TOKEN):
             increment_counter("rejected_unauthorized")

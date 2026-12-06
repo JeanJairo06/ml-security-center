@@ -22,7 +22,8 @@ server {
 
     location = /__oe6_observe {
         internal;
-        proxy_pass http://observation-collector:8090/v1/observations;
+        proxy_method POST;
+        proxy_pass http://observation-collector:8090/v1/observations?;
         proxy_pass_request_headers off;
         proxy_pass_request_body off;
         proxy_set_header Content-Length "";

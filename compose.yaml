@@ -83,6 +83,7 @@ services:
       observation-collector:
         condition: service_healthy
     networks:
+      - oe6-entry
       - oe6-observation
     restart: unless-stopped
 
@@ -109,7 +110,7 @@ services:
       OE6_INTEGRATION_TOKEN: ${OE6_INTEGRATION_TOKEN:?Generate OE6_INTEGRATION_TOKEN locally}
       OE6_REDIS_URL: redis://:${OE6_REDIS_PASSWORD:?Generate OE6_REDIS_PASSWORD locally}@observation-redis:6379/0
       OE6_DATABASE: /var/lib/oe6-observation/observations.sqlite
-      OE6_QUEUE_CAPACITY: 128
+      OE6_QUEUE_CAPACITY: ${OE6_QUEUE_CAPACITY:-128}
       OE6_INTEGRATION_ID: local-qa
     volumes:
       - observation-history:/var/lib/oe6-observation
@@ -132,7 +133,7 @@ services:
     environment:
       OE6_REDIS_URL: redis://:${OE6_REDIS_PASSWORD:?Generate OE6_REDIS_PASSWORD locally}@observation-redis:6379/0
       OE6_DATABASE: /var/lib/oe6-observation/observations.sqlite
-      OE6_QUEUE_CAPACITY: 128
+      OE6_QUEUE_CAPACITY: ${OE6_QUEUE_CAPACITY:-128}
       OE6_INFERENCE_URL: http://inference:8000/api/v1/classify
     volumes:
       - observation-history:/var/lib/oe6-observation
@@ -171,6 +172,8 @@ networks:
   oe6-observation:
     driver: bridge
     internal: true
+  oe6-entry:
+    driver: bridge
   oe6-inference:
     driver: bridge
     internal: true

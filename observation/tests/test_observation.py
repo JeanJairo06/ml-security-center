@@ -90,7 +90,7 @@ class ObservationCollectorTests(unittest.TestCase):
             self.send({"X-Integration-Key": "wrong", "X-Observed-Method": "GET", "X-Observed-URI": "/products"})
         self.assertEqual(error.exception.code, 401)
         self.assertEqual(self.queue.items, [])
-        self.assertEqual(self.query("SELECT name, count FROM observation_counters"), [("rejected_unauthorized", 1)])
+        self.assertEqual(self.query("SELECT name, count FROM observation_counters ORDER BY name"), [("receiver_calls", 1), ("rejected_unauthorized", 1)])
 
     def test_authorized_event_is_queued_and_raw_fields_are_not_persisted(self):
         self.assertEqual(self.send({

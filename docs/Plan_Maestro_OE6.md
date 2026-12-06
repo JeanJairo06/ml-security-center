@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.0 · propuesta consolidada para revisión del tesista  
-**Fecha de referencia:** 5 de diciembre de 2026 (Lima)  
+**Versión:** 1.1 · incorporación del registro de implementación OE6.02
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualización:** 6 de diciembre de 2026 (Lima)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado:** diseño; la nueva arquitectura aún no está implementada ni evaluada.  
+**Estado:** OE6.01 cerrado. OE6.02 implementado en rama de trabajo; validación integrada y mediciones end-to-end pendientes por indisponibilidad del daemon Docker en el entorno de desarrollo.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -552,3 +552,53 @@ Un resultado desfavorable no se oculta ni se redefine como favorable. Puede cont
 **Pendientes de aprobación:** especificación del entorno QA, topología de red y HTTPS, política concreta de elegibilidad Livewire y privacidad, mecanismo y capacidad de colas, identidad de servicio, persistencia definitiva, retención, presupuesto de sobrecarga, criterios cuantitativos y diseño muestral de E3–E5. Definir también si se ejecutará modalidad distribuida y segundo caso de estudio en el alcance de tesis.
 
 **Conclusión:** se propone preservar el modelo y el trabajo acreditado, y trasladar la validación aplicada a una arquitectura observacional, portable y desacoplada. Este plan no certifica ninguna implementación nueva ni autoriza por sí solo una campaña. Su aprobación corresponde al tesista; la validación metodológica al asesor.
+
+## 19. OE6.02 · Implementación local autorizada
+
+**Estado.** Código de OE6.02 incorporado en `feature/oe6-gateway`, creada desde `main` en `3053872`. Se añadió una fixture QA ficticia propia del repositorio. No se conectaron Fermenta ni Inmobiliaria, no se accedió a producción ni se generó tráfico de ataque. No se inició OE6.03. El colector, la política, la persistencia y el procesamiento tienen pruebas aisladas; la ejecución de contenedores y la validación integrada quedan pendientes porque el daemon Docker Desktop no está disponible en el entorno.
+
+### Arquitectura añadida
+
+```mermaid
+flowchart LR
+    C[Cliente local] -->|127.0.0.1:8081| G[Nginx Gateway]
+    G -->|proxy HTTP normal| QA[Fixture QA ficticia]
+    G -. subrequest autenticado; sin body/cabeceras .-> COL[Colector Python]
+    COL -->|FIFO; máximo 128| R[(Redis autenticado; AOF)]
+    W[Worker Python] --> R
+    W -->|POST oe4.http.v1| F[FastAPI / F03 v1.2]
+    COL --> DB[(SQLite observacional)]
+    W --> DB
+```
+
+Compose conserva `web` e `inference`; agrega `observation-gateway`, `qa-app`, `observation-collector`, `observation-worker` y `observation-redis`. La publicación del Gateway es loopback (`127.0.0.1:8081`). Se agregan redes bridge privadas separadas: Gateway/QA/colector, cola/colector/worker e inferencia/worker; Redis no publica puertos. `inference` también permanece en la red previa `internal`, sin cambios de aplicación. Los componentes Python usan una sola imagen con comandos de colector y worker separados. La base `observations.sqlite` usa un volumen nuevo, independiente de `classification-history`.
+
+### Autorización, minimización y contrato
+
+- El Gateway inyecta una clave de integración de 256 bits configurada localmente y el colector la compara en tiempo constante. El token no se versiona. Una única integración `local-qa` es la configuración inicial; su revocación es manual mediante cambio del token y recreación de los servicios. Redis exige una contraseña independiente. No hay endpoint del colector, Redis ni worker publicado al host.
+- En QA local se usa HTTP únicamente dentro de redes privadas y loopback. No hay recepción remota. Antes de una modalidad distribuida se requiere TLS y administración individual de identidades; esa modalidad no está habilitada.
+- Nginx usa `ngx_http_mirror_module` y enruta el flujo funcional solo a la fixture. El subrequest omite headers originales y body; transfiere method, URI original y metadatos de longitud/transferencia. El body se marca `not_captured`, y las solicitudes con body se excluyen. Cookies, Authorization y demás headers no se entregan al colector. El Gateway desactiva buffering de request hacia disco; logs de acceso desactivados.
+- La allowlist experimental admite solo `GET`/`HEAD`, paths exactos `/` y `/products`, y parámetros enumerados `page`, `category=demo|fictional`, `sort=name|newest|price_asc|price_desc`. Se excluyen body, WebSocket, rutas/métodos/keys desconocidos, claves duplicadas, valores sensibles y excesos de límites. Es una fixture acotada, no una política general para SaaS.
+- El colector genera la forma `oe4.http.v1` sin transformar los campos admitidos. Aplica los límites congelados 7 / 5 131 / 2 120 / 11 033 bytes por campo, 11 077 por solicitud y 70 558 por sobre. F03, preprocesamiento, contrato y datasets no se modificaron.
+- El payload de cola solo contiene el sobre permitido, UUID aleatorio y timestamps. SQLite guarda integration ID, estado, predicción allowlist, identidad F03/M02/1.2/contrato, tiempos y códigos fijos. No tiene columnas de Path, Query, Body, headers, cookies, credenciales, IP ni PII. Directorio 0700, DB 0600, WAL y espera de lock de 500 ms.
+
+### Cola, worker y continuidad
+
+La cola Redis dedicada usa script Lua atómico para imponer FIFO con máximo de 128 pendientes; Redis está configurado con autenticación, `noeviction`, máximo de memoria de 64 MiB, AOF y volumen propio. El worker llama al endpoint FastAPI existente con timeout de 3 s, valida identidad F03/M02/bundle 1.2/`oe4.http.v1` y persiste solo los campos permitidos. No reintenta una inferencia fallida; registra estado/código y contador. Al iniciar, convierte filas que quedaron `processing` en fallo contabilizado. Los errores de inferencia no se propagan a la respuesta empresarial. La caída del Gateway sí puede interrumpir el tráfico; no se afirma fail-open ante pérdida total del proxy.
+
+El colector distingue y cuenta eventos elegibles/admitidos, rechazos de autenticación, exclusiones por regla, descartes por cola llena o no disponible, fallos de inferencia, respuestas inválidas e interrupciones del worker. Resultados operativos y eventos del Laboratorio permanecen segregados. No se añadió dashboard, retención automática, registro multiintegración ni control de acceso de usuarios; el alcance es una integración local autenticada.
+
+### Validación y resultados
+
+| Validación | Resultado |
+|---|---|
+| Pruebas del colector, autenticación, allowlist, minimización, saturación, persistencia, fallos de inferencia y validación de respuesta | **9 pruebas aprobadas**: `python -m unittest discover -s observation/tests -v`. Redis y FastAPI están sustituidos por dobles; son pruebas aisladas, no E2E. |
+| Sintaxis Python | `py_compile` aprobado en Python 3.12. La imagen fija Python 3.13.15 no pudo construirse aquí. |
+| Compose | `docker compose config --quiet --no-interpolate` aprobado. |
+| Huellas F03 | Modelo SHA-256 `9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f`; manifiesto `cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20`, iguales a la línea base OE6.01. Ningún archivo `inference/models/F03` fue cambiado. |
+| Build, `nginx -t`, Redis real, recorrido por Gateway, continuidad de respuesta y clasificación real | **Pendientes**: Docker informó que no pudo conectar a `dockerDesktopLinuxEngine`; no fue posible levantar servicios. |
+| Mediciones preliminares de latencia de aplicación y tiempos reales de cola/inferencia | **No obtenidas**. No se infieren de dobles de prueba ni se repite MVP.05.04. Se tomarán con la pila local levantada, sin ejecutar E3–E5. |
+
+**Reproducción pendiente de Docker:** mantener el `web/.env` requerido por Compose. Generar dos secretos independientes con `python3 -c 'import secrets; print(secrets.token_hex(32))'`, exportarlos como `OE6_INTEGRATION_TOKEN` y `OE6_REDIS_PASSWORD`, ejecutar `docker compose config`, `docker compose up -d --build` y `docker compose ps`. Enviar solo `GET http://127.0.0.1:8081/products?category=fictional` a la fixture ficticia; contrastar respuesta HTTP, SQLite y contadores con consultas locales de columnas permitidas. No utilizar `docker compose down -v` si se conservan evidencias locales.
+
+**Limitaciones pendientes de OE6.02:** el Gateway y Redis no se ejecutaron; por tanto, el efecto real del subrequest en la latencia y la continuidad de extremo a extremo no están acreditados. Las solicitudes con body se dejan fuera de inferencia, y la allowlist limita cobertura a la fixture. Si colector/Gateway no puede recibir el evento, SQLite no puede contar una pérdida ocurrida antes de su admisión. La clave individual solo tiene ciclo manual; no hay administración ni segregación multiaplicación de OE6.03. Resolver las comprobaciones integradas y las mediciones preliminares forma parte del cierre de OE6.02; no autoriza iniciar OE6.03.

@@ -55,6 +55,7 @@ services:
 
     networks:
       - internal
+      - oe6-inference
 
     healthcheck:
       test:
@@ -67,9 +68,117 @@ services:
       retries: 3
       start_period: 30s
 
+  observation-gateway:
+    build:
+      context: ./observation/gateway
+      dockerfile: Dockerfile
+    image: ml-security-center-observation-gateway:dev
+    environment:
+      OE6_INTEGRATION_TOKEN: ${OE6_INTEGRATION_TOKEN:?Generate OE6_INTEGRATION_TOKEN locally}
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      qa-app:
+        condition: service_healthy
+      observation-collector:
+        condition: service_healthy
+    networks:
+      - oe6-observation
+    restart: unless-stopped
+
+  qa-app:
+    image: nginx:1.28-alpine
+    volumes:
+      - ./observation/qa-app/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./observation/qa-app/index.html:/usr/share/nginx/html/index.html:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - oe6-observation
+
+  observation-collector:
+    build:
+      context: ./observation
+      dockerfile: Dockerfile
+    image: ml-security-center-observation:dev
+    command: ["python", "app.py", "collector"]
+    environment:
+      OE6_INTEGRATION_TOKEN: ${OE6_INTEGRATION_TOKEN:?Generate OE6_INTEGRATION_TOKEN locally}
+      OE6_REDIS_URL: redis://:${OE6_REDIS_PASSWORD:?Generate OE6_REDIS_PASSWORD locally}@observation-redis:6379/0
+      OE6_DATABASE: /var/lib/oe6-observation/observations.sqlite
+      OE6_QUEUE_CAPACITY: 128
+      OE6_INTEGRATION_ID: local-qa
+    volumes:
+      - observation-history:/var/lib/oe6-observation
+    depends_on:
+      observation-redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    networks:
+      - oe6-observation
+      - oe6-queue
+    restart: unless-stopped
+
+  observation-worker:
+    image: ml-security-center-observation:dev
+    command: ["python", "app.py", "worker"]
+    environment:
+      OE6_REDIS_URL: redis://:${OE6_REDIS_PASSWORD:?Generate OE6_REDIS_PASSWORD locally}@observation-redis:6379/0
+      OE6_DATABASE: /var/lib/oe6-observation/observations.sqlite
+      OE6_QUEUE_CAPACITY: 128
+      OE6_INFERENCE_URL: http://inference:8000/api/v1/classify
+    volumes:
+      - observation-history:/var/lib/oe6-observation
+    depends_on:
+      observation-redis:
+        condition: service_healthy
+      inference:
+        condition: service_healthy
+    networks:
+      - oe6-queue
+      - oe6-inference
+    restart: unless-stopped
+
+  observation-redis:
+    image: redis:7.4-alpine
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$${OE6_REDIS_PASSWORD}" --maxmemory 64mb --maxmemory-policy noeviction --appendonly yes --appendfsync everysec
+    environment:
+      OE6_REDIS_PASSWORD: ${OE6_REDIS_PASSWORD:?Generate OE6_REDIS_PASSWORD locally}
+    volumes:
+      - observation-queue:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$OE6_REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - oe6-queue
+    restart: unless-stopped
+
 networks:
   internal:
     driver: bridge
+  oe6-observation:
+    driver: bridge
+    internal: true
+  oe6-inference:
+    driver: bridge
+    internal: true
+  oe6-queue:
+    driver: bridge
+    internal: true
 
 volumes:
   classification-history:
+  observation-history:
+  observation-queue:

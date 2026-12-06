@@ -1,10 +1,10 @@
 # OE2 — Piloto ampliado de tráfico legítimo local
 
-**Versión:** 1.1 — evaluación de disponibilidad multidominio (5 de diciembre de 2026)
+**Versión:** 1.3 — ejecución E2E aislada y cierre de disponibilidad multidominio (5 de diciembre de 2026)
 
 **Fecha:** 5 de diciembre de 2026
 
-**Resultado:** **BLOQUEADO para la ampliación multidominio.** El piloto previo de `inmobiliaria` conserva su resultado **PASS limitado a factibilidad local; inconcluso para generalización**.
+**Resultado:** **BLOQUEADO para completar la ampliación multidominio.** El piloto previo de `inmobiliaria` conserva su resultado **PASS limitado a factibilidad local; inconcluso para generalización**. Fermenta aportó cuatro operaciones HTTP aceptadas; DonAndresApp no pudo iniciarse localmente.
 
 **Responsabilidad:** el tesista conserva las decisiones de investigación; el asesor es validador metodológico. La validación/firma del asesor no se obtuvo en esta ejecución y queda pendiente.
 
@@ -21,8 +21,8 @@ El piloto acredita que es posible capturar y evaluar operaciones legítimas de u
 | Aplicación local | Estado/evidencia documental | Decisión para este piloto |
 |---|---|---|
 | `inmobiliaria` | Repositorio local, commit `8c02e56`; dispone de settings E2E y comandos/flujo de captación con datos declarados ficticios para regresión. | **Seleccionada.** Ejecución solo en loopback y contra base PostgreSQL temporal aislada. |
-| `Fermenta` | Repositorio local (`fb7e385`). PHPUnit configura SQLite `:memory:` para pruebas; los servicios de aplicación/DB de Compose están detenidos y usan MySQL con volumen. No se encontró un runner E2E HTTP preexistente que garantice exclusivamente datos ficticios. El seeder habitual de usuarios declara que incluye registros reales. | **No ejecutada.** El SQLite de PHPUnit sirve para pruebas aisladas, pero no es una instancia HTTP E2E preparada. No se ejecutó `DatabaseSeeder`, no se inició Compose y no se leyó ni usó `.env` o una base MySQL. Se preservó el árbol con cambios locales preexistentes. |
-| `DonAndresApp` | Repositorio local (`b5d3135`). PHPUnit configura SQLite `:memory:` y `DomainTestHelpers` crea algunos datos de prueba; los servicios no están activos. No se encontró un runner E2E HTTP preexistente dedicado. El seeder habitual declara usuarios reales y hay seeders de datos operativos. | **No ejecutada.** La configuración de pruebas no acredita por sí sola un entorno HTTP E2E ficticio. No se ejecutó `DatabaseSeeder`, no se inició Compose, no se accedió a MySQL ni se leyó/usó `.env`. |
+| `Fermenta` | Repositorio local (`fb7e385`). PHPUnit configura SQLite `:memory:` y `DomainTestHelpers` genera fixtures de prueba; el seeder habitual de usuarios declara incluir datos reales. | Se creó una SQLite temporal nueva, se aplicaron migraciones y se insertaron solo una empresa, cuenta, permisos y producto ficticios a partir de los helpers existentes. Se sirvió solo en loopback; no se usó Compose/MySQL ni se leyó `.env`. Cuatro operaciones aceptadas; una búsqueda POS fue rechazada por CSRF del cliente de captura. |
+| `DonAndresApp` | Repositorio local (`b5d3135`). PHPUnit configura SQLite `:memory:` y `DomainTestHelpers` crea algunos datos ficticios; `DatabaseSeeder` llama a un seeder que declara incluir datos reales. No hay `vendor/autoload.php` local ni imagen `donandres-php-dev` disponible. | **No ejecutada.** No fue posible iniciar el runtime HTTP con el estado local disponible. No se ejecutó `DatabaseSeeder`, no se construyó/instaló el runtime, no se accedió a MySQL ni se leyó/usó `.env`. |
 | `PLATAFORMABIENESTAR` | README/paquete identifican un starter Angular y mock-server. | Excluida como plantilla con datos simulados, no como una aplicación funcional objetivo para esta muestra. |
 | ML Security Center | Servicio propio disponible localmente, pero su Laboratorio es una interfaz de clasificación y sus ejemplos anteriores son sintéticos. | No usado como aplicación objetivo para evitar confundir fixtures del evaluador con operaciones de dominio. |
 
@@ -30,7 +30,7 @@ El piloto acredita que es posible capturar y evaluar operaciones legítimas de u
 
 Se eligió el fixture E2E existente de `inmobiliaria`, no una aplicación creada para aumentar el volumen. La instancia se sirvió únicamente en `127.0.0.1:8001`, con Django en configuración E2E, Sentry deshabilitado y una base Compose nueva bajo el proyecto aislado `oe2-legitimate-pilot`. El único envío público usó datos ficticios del propio fixture. No se consultó una base de datos existente ni se hicieron solicitudes a servicios externos.
 
-Al finalizar el piloto previo de `inmobiliaria`, se detuvo el servidor local y se eliminó el contenedor, red y volumen temporal. No se conservaron cuerpos, cookies, tokens, credenciales ni capturas individuales. Para esta ampliación, `docker ps -a` mostró activos solo los servicios de ML Security Center entre las aplicaciones examinadas; Fermenta y DonAndresApp estaban detenidas. No se inició ni modificó ninguno de esos repositorios.
+Al finalizar el piloto previo de `inmobiliaria`, se detuvo el servidor local y se eliminó el contenedor, red y volumen temporal. Para Fermenta se usó una base SQLite nueva y efímera, un almacenamiento temporal bajo `/tmp` y un servidor en loopback; al finalizar se detuvo y eliminaron DB, fixtures, sesiones y vistas compiladas temporales. No se modificaron archivos de Fermenta; se preservó su árbol con cambios locales preexistentes. DonAndresApp no se inició ni modificó. No se conservaron cuerpos, cookies, tokens, credenciales ni capturas individuales.
 
 ## 3. E08 y selección de operaciones
 
@@ -130,27 +130,40 @@ Las observaciones previas de `inmobiliaria` permanecen fuera del corpus oficial 
 | Aplicación | Entorno aislado disponible | ¿Se ejecutaron solicitudes nuevas? | Resultado / impedimento |
 |---|---|---:|---|
 | `inmobiliaria` | El fixture E2E de la versión 1.0 usó un proyecto Compose y volumen efímeros, que fueron eliminados al terminar. | 0 en esta ampliación | Se reutilizan solo los agregados documentados: 10 solicitudes previas, 0 falsas alarmas. No se repitieron. |
-| `Fermenta` | SQLite `:memory:` existe para PHPUnit; no hay un runner E2E HTTP ficticio documentado. Compose de la aplicación está detenido y el seeder ordinario incluye datos reales. | 0 | Bloqueado por falta de entorno de aplicación HTTP aislado y de un fixture E2E exclusivamente ficticio preexistente. No se inició la base operativa. |
-| `DonAndresApp` | SQLite `:memory:` y helpers de PHPUnit crean datos de prueba; no hay un runner E2E HTTP ficticio documentado. Compose está detenido y los seeders ordinarios incluyen datos personales reales. | 0 | Bloqueado por falta de entorno de aplicación HTTP aislado y de un fixture E2E exclusivamente ficticio preexistente. No se inició la base operativa. |
+| `Fermenta` | SQLite temporal, migraciones y fixtures ficticios creados con helpers; ninguna base operativa conectada. | 7 solicitudes representadas a F03: 5 respuestas 200, 2 respuestas 419; 4 operaciones aceptadas en la ejecución corregida, 3 preflight/rechazo excluidos del denominador operativo. | F03: 7/7 salidas benignas y paridad endpoint/nativa 7/7. Falsas alarmas observadas: **0/4** operaciones aceptadas. La búsqueda POS no completó por CSRF del cliente. |
+| `DonAndresApp` | PHPUnit documenta SQLite `:memory:` y helpers, pero no hay `vendor` local ni imagen de runtime disponible. | 0 | Sin runtime, no se ejecutaron solicitudes ni se clasificó tráfico. No se instalaron dependencias ni se construyó imagen. |
 
 ### Plan de operaciones definido antes de una futura ejecución
 
-Para cada aplicación seleccionada, y una sola vez por operación, el tesista propone el siguiente alcance, sujeto a crear/autorizar el runtime aislado y a que el asesor valide el diseño:
+El plan fijado antes del envío seleccionó una sola vez cada operación siguiente. Los resultados observados se indican en la última columna; no se repitió ninguna operación para completar conteos.
 
-| Etapa propuesta | Método/contenido que se registrará | Guarda de seguridad |
-|---|---|---|
-| Acceso de cuenta E2E | GET de formulario y un POST de inicio de sesión con una cuenta sintética; MIME real del formulario. | Nunca usar la cuenta administradora o credenciales de `.env`/seeders operativos. |
-| Consulta de catálogo | GET de lista con un término de búsqueda ficticio en Query. | Solo lectura; un término y una sola solicitud por operación. |
-| Búsqueda en POS | Apertura de página y una única búsqueda del producto ficticio; capturar el formato real del intercambio Livewire/HTTP. | No añadir/confirmar venta ni crear pago, movimiento de caja o ajuste de stock. |
-| Operación JSON existente (solo si procede) | Capturar una única petición de la función existente que tenga finalidad ordinaria y Body JSON. | JSON y tokens totalmente sintéticos; no llamar Firebase, APIs externas ni servicios reales. Excluir la operación si no puede aislarse. |
+| Aplicación | Operación funcional | Método / formato observado | Resultado |
+|---|---|---|---|
+| Fermenta | Formulario de acceso | GET, HTML | HTTP 200 |
+| Fermenta | Inicio de sesión con cuenta ficticia | POST `/livewire/update`, JSON | Un preflight recibió 419 por selección incorrecta del encabezado CSRF; una única petición corregida recibió HTTP 200 y redirección Livewire. El preflight se excluye de los denominadores. |
+| Fermenta | Búsqueda de catálogo con término ficticio | GET con Query | HTTP 200 |
+| Fermenta | Apertura del POS | GET, HTML | HTTP 200 |
+| Fermenta | Búsqueda de producto ficticio en POS | POST `/livewire/update`, JSON | HTTP 419: la captura reutilizó un XSRF anterior a la regeneración de sesión del login. No se reintentó; no hubo confirmación de venta ni modificación de inventario. |
+| DonAndresApp | Login, consulta de catálogo/POS y búsqueda con JSON | No ejecutado | Runtime bloqueado: falta `vendor` e imagen local de la aplicación. |
 
-El uso de PHPUnit con SQLite `:memory:` y factories muestra capacidad de **pruebas de componentes**, no evidencia de un entorno E2E HTTP listo para la campaña. En los dos repositorios, el seeder habitual no es un fixture admisible para este propósito. Por ello, el presente ciclo queda **BLOQUEADO** para ambas aplicaciones; no se generaron ni clasificaron solicitudes de Fermenta o DonAndresApp.
+El primer preflight de login generó una página GET y un POST 419. El flujo de ejecución fijado volvió a pedir la página de login y completó el POST tras ajustar el encabezado; el GET duplicado y el POST de preflight se mantienen documentados pero se excluyen como repeticiones de preparación. Para evitar volumen artificial, no se repitió la búsqueda POS tras el 419.
+
+#### Cobertura HTTP observada en Fermenta
+
+| Denominador | Method | Path presente | Query presente / ausente | Body presente / ausente | MIME de solicitud | Estado HTTP |
+|---|---|---:|---:|---:|---|---|
+| 7 descriptores capturados, incluidos preflight/rechazos | GET 4 / POST 3 | 7/7 | 1 / 6 | 3 / 4 | JSON 3; no declarado 4 | 200: 5; 419: 2 |
+| 4 operaciones únicas aceptadas, muestra analítica | GET 3 / POST 1 | 4/4 | 1 / 3 | 1 / 3 | JSON 1; no declarado 3 | 200: 4 |
+
+La solicitud Query fue la búsqueda de catálogo; el único Body de la muestra analítica fue el JSON de autenticación Livewire. Los tres descriptores excluidos fueron la repetición de preparación de la página de acceso y los dos POST rechazados por CSRF. No se contaron para el perfil de operaciones válidas ni para la tasa de falsas alarmas.
+
+El uso de PHPUnit con SQLite `:memory:` y factories muestra capacidad de **pruebas de componentes**, no evidencia de un entorno E2E HTTP listo. Fermenta permitió una base aislada con fixtures ficticios; la autenticación se completó y el catálogo/POS cargaron, pero la búsqueda POS quedó rechazada por CSRF del cliente de captura y no se reintentó. Las siete solicitudes capturadas de Fermenta se clasificaron como `benign` y tuvieron paridad endpoint/nativa; la cobertura y el estimador descriptivo de falsas alarmas se calculan sobre las cuatro operaciones únicas aceptadas (0/4). DonAndresApp no pudo arrancar por dependencias locales ausentes. No se usaron seeders operativos.
 
 ## 9. Dictamen consolidado
 
-La aplicación inmobiliaria aporta un piloto funcional acotado, con 10 solicitudes y 0 falsas alarmas observadas. La ampliación multidominio no es actualmente ejecutable sin preparar y validar entornos E2E aislados que usen exclusivamente datos ficticios. No se trata de un fallo de F03 ni de una negativa de disponibilidad de los servicios de ML Security Center: es un impedimento de preparación segura de datos y runtime para las aplicaciones candidatas.
+La aplicación inmobiliaria aporta un piloto funcional acotado, con 10 solicitudes y 0 falsas alarmas observadas. Fermenta demuestra que una SQLite temporal con datos ficticios puede servir parte del flujo HTTP, aunque la búsqueda POS no completó por CSRF del cliente de captura. DonAndresApp sigue sin runtime local. La ampliación multidominio queda incompleta; los resultados no indican un fallo de F03 ni una indisponibilidad del motor de ML.
 
-No se modificaron las bases operativas, modelos, datasets ni aplicaciones. No se generó tráfico nuevo en esta fase, no se repitieron las diez operaciones acreditadas, no se entrenó y no se envió tráfico a sistemas externos.
+No se modificaron bases operativas, modelos, datasets ni archivos de las aplicaciones. Se usó una SQLite temporal con fixtures ficticios y se eliminó al finalizar. No se repitieron las diez operaciones acreditadas de `inmobiliaria`, E08 ni benchmarks; no se entrenó y no se envió tráfico a sistemas externos.
 
 ## Fuentes documentales
 

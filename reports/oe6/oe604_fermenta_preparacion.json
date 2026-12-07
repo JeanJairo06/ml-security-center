@@ -1,0 +1,83 @@
+{
+  "evidence_id": "OE604-FERMENTA-PREP-20261207",
+  "authorization": "Tesista confirmó expresamente Autorizar fb7e385 en esta sesión para copia QA aislada y operaciones legítimas.",
+  "ml_security_center_reference": "dfd07961ebdf54f7ecf212494f3f035532887f6c",
+  "source": {
+    "repository": "~/projects/Fermenta",
+    "commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+    "tree": "da84ac899c8436ce38e14fa959940ccbd756c752",
+    "local_changes_included": false,
+    "source_worktree_modified": false,
+    "composer_lock_sha256": "07a7642a737971b2031dc3ef08521ce84bba0785220e07f237a760326cc3a208",
+    "package_lock_sha256": "c6b6a9afe743a72f8f34e64c399ad03dfb1af3634863e80b9028553be27661be"
+  },
+  "qa": {
+    "directory": "/tmp/opencode/fermenta-qa-fb7e385",
+    "mode": "headless functional preparation, no enterprise HTTP deployment",
+    "runtime_image_id": "sha256:dae31eb1302666447097e6e217b24d9f962e0572407136b036902375d45071ef",
+    "php": "8.3.37",
+    "laravel": "12.64.0",
+    "livewire": "3.6.4",
+    "phpunit": "11.5.56",
+    "runtime_network": "none",
+    "ports_published": false,
+    "database": "new SQLite file plus verified local baseline; per-test SQLite :memory:",
+    "fixture_version": "oe604.fermenta.qa.v1",
+    "baseline_counts": {"companies": 1, "branches": 1, "synthetic_users": 1, "clients": 1, "products": 2, "orders": 0, "sales": 0},
+    "initial_product_stock_total": 150,
+    "restore_verified_after_synthetic_change": true,
+    "directory_mode": "0700",
+    "database_and_baseline_mode": "0600"
+  },
+  "functional_verification": {
+    "tests": 12,
+    "assertions": 44,
+    "failures": 0,
+    "errors": 0,
+    "phpunit_deprecations_first_block": 33,
+    "scope": "existing tests selected from fixed source; Actions, Livewire test harness and query rendering",
+    "flows": ["products", "clients", "orders", "sales", "inventory", "queries"],
+    "browser_http_end_to_end_verified": false
+  },
+  "explicit_evaluation_inputs": {
+    "version": "oe604.fermenta.explicit.v1",
+    "sha256": "cd4e3c432bf4b7f7b9616e86e3c4b256508187726c93b3cbefc74991ceac9c25",
+    "contract": "oe4.http.v1",
+    "valid_envelopes": 12,
+    "get": 6,
+    "post": 6,
+    "query_present": 1,
+    "json_body_present": 6,
+    "reference_class": "benign",
+    "provenance": "declared synthetic fixtures; never captured",
+    "livewire_scope": "updates/calls business projections; no snapshots or tokens; not full wire messages",
+    "classifications_executed": 0,
+    "false_alarm_rate": null
+  },
+  "existing_observation_policy_check": {
+    "kind": "static inspect_observation, no event submission",
+    "eligible": 0,
+    "path_excluded": 6,
+    "body_not_captured": 6,
+    "observation_policy_modified": false
+  },
+  "integration": {
+    "display_name": "Fermenta QA fb7e385",
+    "integration_id": "int_81505426fff04eb79888f7a46a528af9",
+    "status": "inactive",
+    "observations": 0,
+    "classifications": 0,
+    "errors": 0,
+    "credential_committed": false,
+    "gateway_configured": false,
+    "fermenta_connected": false
+  },
+  "decision": {
+    "preparation": "partial and reproducible",
+    "enterprise_equivalent_qa_verified": false,
+    "e3_e4_e5_executed": false,
+    "oe602_closed": false,
+    "f03_or_contract_or_datasets_modified": false,
+    "inmobiliaria_incorporated": false
+  }
+}

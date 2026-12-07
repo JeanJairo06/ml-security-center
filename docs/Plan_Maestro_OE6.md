@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.4 · validación integrada OE6.03 y preparación empresarial
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4, 7 de diciembre de 2026 (Lima)
+**Versión:** 1.5 · preparación autorizada del caso Fermenta QA
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.5, 7 de diciembre de 2026 (Lima)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación de latencia siguen pendientes. OE6.03 cuenta con validación integrada local de administración, identidades y resultados (sección 22), autorizada expresamente después de las restricciones históricas de las secciones 19–20. Fermenta QA sigue desconectada y su incorporación es condicional. No iniciar la evaluación formal OE6.04.
+**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación de latencia siguen pendientes. OE6.03 tiene validación integrada local (sección 22). Se autorizó la preparación OE6.04 de una copia Fermenta QA fijada, sin conexión al observador: ver sección 23. Identidad exclusiva inactiva, pruebas funcionales y entradas explícitas preparadas. E3–E5 no ejecutados; no iniciar el experimento definitivo con requisitos pendientes.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -711,3 +711,26 @@ No se repitieron suites históricas, benchmarks, pruebas de caída ni saturació
 **Limitaciones.** Los cinco eventos repiten una fixture benigna y no son una muestra independiente de operaciones empresariales: no se estima una tasa poblacional de falsas alarmas ni capacidad ante SQLi/XSS. El cliente utilizó formularios HTTP reales, pero no se evaluó JavaScript ni se realizó inspección visual de navegador. El ingreso fue explícito al colector, sin captura de tráfico empresarial ni dos Gateway simultáneos. No hubo prueba de disponibilidad remota, fallos o rendimiento. Subsisten el actor administrativo compartido y las restricciones de body/allowlist; Fermenta e Inmobiliaria permanecen desconectadas.
 
 **Dictamen técnico.** Recorrido integrado local de OE6.03 **acreditado dentro del alcance ejecutado**: administración autenticada, identidades individuales, rechazo por revocación, procesamiento real y segregación/visualización de agregados. Preparación empresarial **condicionada** a los requisitos anteriores y a los pendientes visibles de OE6.02, que permanece parcial y abierto. No se declara aptitud para todos los flujos de Fermenta ni se inicia OE6.04. El tesista conserva la decisión de continuidad y el asesor su validación metodológica.
+
+## 23. OE6.04 · Preparación autorizada del caso Fermenta QA
+
+**Autorización y versión.** El tesista confirmó expresamente preparar una copia QA aislada de `~/projects/Fermenta` en `fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789`, excluyendo sus cambios locales preexistentes. Esa autorización habilita solo la preparación descrita aquí; no el experimento definitivo E3–E5. No se utilizó la versión diferente de `Fermenta-Laboratorio-Seguridad`.
+
+[Protocolo reproducible y requisitos](OE6_Fermenta_QA_Protocolo.md) · [Resumen agregado](../reports/oe6/oe604_fermenta_preparacion.json) · [Fixtures explícitas](../benchmarks/fermenta_qa/fixtures.json) · [Preparación/restauración](../benchmarks/fermenta_qa/prepare.py).
+
+| Preparación | Estado y evidencia |
+|---|---|
+| Fuente y entorno | Archivo Git del commit fijado, sin cambios de negocio. Copia en `/tmp/opencode/fermenta-qa-fb7e385`, runtime sin red ni puertos. Laravel 12.64.0, Livewire 3.6.4, PHP 8.3.37, PHPUnit 11.5.56. |
+| Datos ficticios | Base SQLite nueva: empresa y MAIN, cuenta técnica, cliente y dos productos. Stocks iniciales 100/50, sin pedidos ni ventas iniciales. Helpers originales; sin `DatabaseSeeder`, bases operativas ni secretos de Fermenta. |
+| Restauración | Baseline 0600 con huella local; restauración verificada tras cambio ficticio de control. Inicializador externo transaccional y con guardas de entorno/ruta. |
+| Funcionalidad | **12 pruebas seleccionadas, 44 aserciones, 0 fallos/errores** en productos, clientes, pedidos, ventas/POS, inventario y consultas. El primer bloque de PHPUnit informó 33 deprecaciones de la suite original. Son pruebas de Actions/componentes/consultas, no un despliegue HTTP empresarial equivalente ni una campaña predictiva. |
+| Entradas explícitas | **12/12 sobres válidos** `oe4.http.v1`: 6 GET y 6 POST, seis proyecciones JSON de updates/calls de Livewire. Datos declarados sintéticos; no capturados. Sin snapshots, cookies, CSRF ni credenciales. No son mensajes Livewire completos ni transacciones cuya fidelidad esté acreditada. |
+| Perfil observacional | Inspección estática del código existente: **0/12 elegibles**, seis paths excluidos y seis bodies no capturados. No se enviaron eventos ni se amplió la captura/allowlist. |
+| Identidad exclusiva | `Fermenta QA fb7e385`, `int_81505426fff04eb79888f7a46a528af9`, **inactive**, 0 observaciones/clasificaciones/errores. Clave solo en archivo local externo 0600; custodia temporal que requiere traslado al gestor de secretos antes de campaña. Sin configurar Gateway. |
+| Infraestructura y cierre | Solo se inició colector/Redis para aprovisionar la identidad y se retiraron sus contenedores conservando volúmenes. Pruebas Fermenta en contenedores efímeros sin red. F03 no se cargó ni ejecutó. No se repitió OE6.03. |
+
+**Incidencias de preparación resueltas.** Se corrigieron únicamente los scripts externos de fixture: el proceso de consola necesitaba un HOME temporal escribible y el campo de cuenta correcto es `username`. Se descartó la baseline parcial del intento fallido; el inicializador final captura errores, comprueba conteos y crea datos en transacción. No se corrigió ni alteró la lógica empresarial.
+
+**Protocolo.** El documento vinculado fija fuente, locks y datos de partida, mapea módulos/pruebas, declara los sobres antes de inferir, separa funcionalidad de clasificación y rendimiento, define conteos/FAR/cobertura/errores y cuantiles, y exige resultados segregados por integración/campaña fuera del contrato. La futura evaluación explícita no interceptará ni duplicará tráfico y no sustituye el mecanismo de captura requerido para E5. Tamaño muestral, agrupaciones, repeticiones, concurrencia, calentamiento, orden, presupuestos, umbrales y retención siguen pendientes de ratificación del tesista y validación metodológica del asesor.
+
+**Pendientes y dictamen de preparación.** Versión autorizada, QA headless ficticio/restaurable, flujos seleccionados, fixtures y una identidad inactiva quedan preparados de forma reproducible. **Preparación parcial; no listo para E3–E5.** Falta la topología QA equivalente a empresa y su validación HTTP/cliente completo, resolver elegibilidad/fidelidad y la asociación persistente de una campaña explícita sin ampliar captura en esta actividad, y completar los criterios operativos pendientes de OE6.02. La muestra sintética pequeña no estima generalización ni rendimiento predictivo. Fermenta permanece sin conexión al observador, Inmobiliaria no se incorpora y **OE6.02 continúa abierto**. F03, su preprocesamiento, contrato y datasets se mantienen íntegros.

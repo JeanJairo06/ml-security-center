@@ -1,0 +1,58 @@
+{
+  "fixture_version": "oe604.fermenta.explicit.v1",
+  "source_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+  "provenance": "Entradas sintéticas declaradas antes de inferir; no capturadas ni copiadas de solicitudes.",
+  "livewire_scope": "Proyección JSON de updates/calls de negocio, sin snapshot, checksum, memo, CSRF ni sesión. No es un mensaje Livewire completo ni reproducible contra la aplicación.",
+  "integration_alias": "Fermenta QA fb7e385",
+  "expected_class": "benign",
+  "cases": [
+    {
+      "case_id": "FQA-P01", "flow": "products", "format": "http-query", "operation": "consulta de catálogo",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "GET"}, "path": {"state": "present", "raw": "/products/purchase-sales"}, "query": {"state": "present", "raw": "page=1"}, "body": {"state": "absent", "raw": null}}}
+    },
+    {
+      "case_id": "FQA-P02", "flow": "products", "format": "livewire-business-json", "operation": "edición ficticia del nombre de producto",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "POST"}, "path": {"state": "present", "raw": "/livewire/update"}, "query": {"state": "absent", "raw": null}, "body": {"state": "present", "raw": "{\"components\":[{\"updates\":{\"state.name\":\"Producto QA A actualizado\"},\"calls\":[{\"path\":\"\",\"method\":\"save\",\"params\":[]}]}]}"}}}
+    },
+    {
+      "case_id": "FQA-C01", "flow": "clients", "format": "http", "operation": "consulta de clientes ficticios",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "GET"}, "path": {"state": "present", "raw": "/clients"}, "query": {"state": "absent", "raw": null}, "body": {"state": "absent", "raw": null}}}
+    },
+    {
+      "case_id": "FQA-C02", "flow": "clients", "format": "livewire-business-json", "operation": "actualización de alias de cliente ficticio",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "POST"}, "path": {"state": "present", "raw": "/livewire/update"}, "query": {"state": "absent", "raw": null}, "body": {"state": "present", "raw": "{\"components\":[{\"updates\":{\"state.first_name\":\"Cliente QA\",\"state.last_name\":\"Ficticio\"},\"calls\":[{\"path\":\"\",\"method\":\"save\",\"params\":[]}]}]}"}}}
+    },
+    {
+      "case_id": "FQA-O01", "flow": "orders", "format": "http", "operation": "consulta de pedidos",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "GET"}, "path": {"state": "present", "raw": "/orders"}, "query": {"state": "absent", "raw": null}, "body": {"state": "absent", "raw": null}}}
+    },
+    {
+      "case_id": "FQA-O02", "flow": "orders", "format": "livewire-business-json", "operation": "añadir producto al pedido ficticio",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "POST"}, "path": {"state": "present", "raw": "/livewire/update"}, "query": {"state": "absent", "raw": null}, "body": {"state": "present", "raw": "{\"components\":[{\"updates\":{\"selectedProductId\":1,\"calculatedQuantity\":2},\"calls\":[{\"path\":\"\",\"method\":\"confirmAddProduct\",\"params\":[]}]}]}"}}}
+    },
+    {
+      "case_id": "FQA-S01", "flow": "sales", "format": "http", "operation": "apertura del POS",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "GET"}, "path": {"state": "present", "raw": "/sales-point"}, "query": {"state": "absent", "raw": null}, "body": {"state": "absent", "raw": null}}}
+    },
+    {
+      "case_id": "FQA-S02", "flow": "sales", "format": "livewire-business-json", "operation": "añadir producto al carrito POS",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "POST"}, "path": {"state": "present", "raw": "/livewire/update"}, "query": {"state": "absent", "raw": null}, "body": {"state": "present", "raw": "{\"components\":[{\"updates\":{},\"calls\":[{\"path\":\"\",\"method\":\"addProduct\",\"params\":[1]}]}]}"}}}
+    },
+    {
+      "case_id": "FQA-I01", "flow": "inventory", "format": "http", "operation": "consulta de movimientos de stock",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "GET"}, "path": {"state": "present", "raw": "/production/stock-movements"}, "query": {"state": "absent", "raw": null}, "body": {"state": "absent", "raw": null}}}
+    },
+    {
+      "case_id": "FQA-I02", "flow": "inventory", "format": "livewire-business-json", "operation": "ajuste positivo ficticio de inventario",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "POST"}, "path": {"state": "present", "raw": "/livewire/update"}, "query": {"state": "absent", "raw": null}, "body": {"state": "present", "raw": "{\"components\":[{\"updates\":{\"adjustmentMode\":\"direct\",\"quantity\":\"2.000\",\"reason\":\"Ajuste ficticio QA\"},\"calls\":[{\"path\":\"\",\"method\":\"save\",\"params\":[]}]}]}"}}}
+    },
+    {
+      "case_id": "FQA-Q01", "flow": "queries", "format": "http", "operation": "consulta de cuentas por cobrar",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "GET"}, "path": {"state": "present", "raw": "/sales/accounts-receivable"}, "query": {"state": "absent", "raw": null}, "body": {"state": "absent", "raw": null}}}
+    },
+    {
+      "case_id": "FQA-Q02", "flow": "queries", "format": "livewire-business-json", "operation": "búsqueda por alias ficticio en cuentas por cobrar",
+      "envelope": {"contract_version": "oe4.http.v1", "predictors": {"method": {"state": "present", "raw": "POST"}, "path": {"state": "present", "raw": "/livewire/update"}, "query": {"state": "absent", "raw": null}, "body": {"state": "present", "raw": "{\"components\":[{\"updates\":{\"search\":\"Cliente QA\"},\"calls\":[]}]}"}}}
+    }
+  ]
+}

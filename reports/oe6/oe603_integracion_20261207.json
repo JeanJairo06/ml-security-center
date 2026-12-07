@@ -1,0 +1,58 @@
+{
+  "evidence_id": "OE603-INT-20261207",
+  "observed_at_utc": "2026-12-07T16:34:44Z",
+  "reference_commit": "b5fb9c4",
+  "branch": "feature/oe6-gateway",
+  "environment": "Compose local existente, sin aplicaciones externas",
+  "evidence_kind": "ejecucion integrada real con entradas sinteticas",
+  "administration_transport": "formularios HTML HTTP reales, cookie de sesion y CSRF; sin Http::fake",
+  "event_transport": "POST explicitos al endpoint existente /v1/observations desde el contenedor colector",
+  "processing_path": ["colector", "Redis", "worker", "FastAPI", "F03", "SQLite", "Dashboard"],
+  "model": {
+    "candidate_id": "F03",
+    "model_id": "M02",
+    "bundle_version": "1.2",
+    "contract_version": "oe4.http.v1",
+    "model_sha256": "9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f",
+    "manifest_sha256": "cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20",
+    "identity_matches_on_processed_events": 5
+  },
+  "administration_checks": {
+    "anonymous_access_redirected_to_login": true,
+    "incorrect_admin_password_rejected": true,
+    "admin_api_without_credential_http_status": 401,
+    "registered_applications_via_html_forms": 2,
+    "initial_observations_per_new_application": 0,
+    "integration_keys_absent_from_subsequent_listing": true,
+    "stored_key_hashes_match_generated_credentials": true,
+    "enablement_label_and_health_scope_visible": true,
+    "logout_prevents_subsequent_administrative_access": true
+  },
+  "phases": [
+    {
+      "name": "antes_de_revocar_A",
+      "counter_deltas": {"receiver_calls": 4, "rejected_unauthorized": 1, "eligible": 3, "admitted": 3, "processed": 3},
+      "rejection": "ID de A con clave de B: HTTP 401",
+      "application_counts": {"A": 2, "B": 1}
+    },
+    {
+      "name": "despues_de_revocar_A_desde_formulario",
+      "counter_deltas": {"receiver_calls": 3, "rejected_unauthorized": 1, "eligible": 2, "admitted": 2, "processed": 2},
+      "rejection": "ID y clave originales de A revocada: HTTP 401",
+      "application_counts": {"A": 2, "B": 3}
+    }
+  ],
+  "dashboard_and_database_reconciliation": [
+    {"application_alias": "A", "observations": 2, "classifications": 2, "benign": 2, "processing_errors": 0, "status_at_visualization": "revoked", "final_status": "revoked", "final_audit_entries": 2},
+    {"application_alias": "B", "observations": 3, "classifications": 3, "benign": 3, "processing_errors": 0, "status_at_visualization": "active", "final_status": "revoked", "final_audit_entries": 2}
+  ],
+  "totals": {"receiver_calls": 7, "rejected_unauthorized": 2, "admitted": 5, "processed": 5, "benign": 5, "processing_errors": 0},
+  "limitations": [
+    "Eventos repetidos de una fixture benigna; no son observaciones predictivas independientes ni una estimacion de exactitud.",
+    "El cliente automatizado uso formularios HTML reales; no se evaluaron interacciones JavaScript ni se realizo una inspeccion visual de navegador.",
+    "Ingreso explicito al colector; no acredita dos Gateway simultaneos, captura SaaS ni fidelidad de bodies.",
+    "La habilitacion administrativa no mide disponibilidad ni salud del SaaS.",
+    "No se simularon fallos ni carga en esta corrida; OE6.02 permanece parcial.",
+    "El actor administrativo es local-admin compartido; no hay cuentas individuales ni roles."
+  ]
+}

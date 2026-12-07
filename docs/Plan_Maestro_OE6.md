@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.3 · registro de pruebas deterministas y fidelidad pendiente
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima)
+**Versión:** 1.4 · validación integrada OE6.03 y preparación empresarial
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4, 7 de diciembre de 2026 (Lima)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado:** OE6.01 cerrado. OE6.02 implementado en `feature/oe6-gateway` con validación integrada parcial. Docker estuvo disponible; las pruebas de indisponibilidad, saturación, autorización integrada y comparación de latencia siguen pendientes. No iniciar OE6.03.
+**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación de latencia siguen pendientes. OE6.03 cuenta con validación integrada local de administración, identidades y resultados (sección 22), autorizada expresamente después de las restricciones históricas de las secciones 19–20. Fermenta QA sigue desconectada y su incorporación es condicional. No iniciar la evaluación formal OE6.04.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -665,3 +665,49 @@ El tiempo se midió alrededor de la función nativa completa `infer_http_json` e
 La administración ofrece identidades múltiples y el colector puede segregar resultados por ID, pero el Compose mantiene un único Gateway parametrizado: aún no se ejecutó un despliegue paralelo con varios Gateway, uno por aplicación. El actor de auditoría es un seudónimo compartido; no existen cuentas individuales, roles, flujo de aprobación documental, rotación automática, ni TLS entre servicios Docker locales. La autorización se registra como confirmación del administrador, no como validación externa del acuerdo. El resumen cuenta eventos que alcanzaron persistencia; exclusiones previas a la admisión no se asignan a una aplicación. La “disponibilidad” no mide salud remota.
 
 **Dictamen OE6.03:** las funciones administrativas y los controles de identidad quedan implementados y acreditados por pruebas locales con dobles y fixtures ficticias; resta la verificación integrada del recorrido web↔colector bajo Compose y cualquier evaluación QA autorizada posterior. No se concede continuidad a Fermenta ni Inmobiliaria en esta actividad. **OE6.02 se mantiene en validación parcial y abierto**, conforme a las secciones 19–20; no se modificaron el modelo, contrato ni datasets. OE6.04 no se inicia.
+
+## 22. OE6.03 · Validación integrada y preparación empresarial
+
+**Evidencia:** `OE603-INT-20261207`, ejecutada el 7 de diciembre de 2026 sobre `feature/oe6-gateway`, base `b5fb9c4`. [Resumen agregado versionado](../reports/oe6/oe603_integracion_20261207.json). Esta ejecución completa la verificación local pendiente de web↔colector de la sección 21; conserva sus resultados históricos y no declara cerrado OE6.02.
+
+### Entorno y procedimiento realizado
+
+1. El primer intento encontró Docker Desktop detenido (endpoint `dockerDesktopLinuxEngine` inexistente). Se inició el motor local y se recuperó la integración WSL; no fue un bloqueo permanente. Compose se levantó con las imágenes del workspace, secretos aleatorios de prueba y hash bcrypt en archivos temporales externos con permisos 0600. Se desactivó `APP_DEBUG` mediante una sobreescritura temporal; Compose utilizó `web/.env` sin que se inspeccionara su contenido ni se alterara el archivo. Se conservaron los volúmenes existentes y los endpoints de host en loopback.
+2. Un cliente HTTP automatizado utilizó los formularios HTML administrativos reales con cookie de sesión y CSRF: acceso anónimo, intento con contraseña ficticia incorrecta, ingreso válido y dos altas autorizadas (`OE603 Integrada Ficticia A/B`). El servicio web llamó al API real del colector dentro de Compose; no se usaron dobles ni escrituras directas para registrar aplicaciones o resultados. Las dos aplicaciones comenzaron con cero observaciones. Las claves de un solo vistazo se retuvieron solo en archivos temporales externos y no aparecieron en el listado posterior.
+3. Desde el contenedor colector se enviaron sobres de metadatos ficticios por el endpoint existente `POST /v1/observations`, con identidades individuales: dos eventos para A y uno para B. Los campos admitidos fueron `GET`, `/products`, query `category=fictional`, sin body capturado. Se rechazó una combinación de ID de A con clave de B. Los eventos pasaron por Redis, worker e inferencia real, sin cambiar la allowlist ni el contrato.
+4. Se revocó A mediante su formulario administrativo. Se intentó un evento más con su identidad original y se rechazó; se admitieron otros dos de B. Se consultó el HTML de Aplicaciones y se conciliaron sus agregados con SQLite. La consulta verificó también identidad F03/M02/1.2/`oe4.http.v1` y correspondencia del hash de las credenciales, sin divulgarlo.
+5. Se revocó B al terminar y se cerró la sesión administrativa. El acceso posterior volvió al ingreso. Se preservaron los resultados y las cuatro entradas de auditoría (dos altas y dos revocaciones); se retiraron los contenedores de prueba sin eliminar volúmenes y se eliminaron los archivos temporales con secretos.
+
+### Resultados integrados
+
+| Comprobación | Evidencia observada |
+|---|---|
+| Dashboard → colector | Dos altas y consultas reales desde la interfaz HTML; agregados recibidos y renderizados. |
+| Acceso administrativo | Anónimo redirigido al ingreso; contraseña incorrecta rechazada; sesión válida permitió operar. API administrativo sin secreto: HTTP 401. |
+| Identidad individual | ID de A con clave de B: HTTP 401; no se admitió el evento. |
+| Revocación efectiva | A revocada por interfaz: HTTP 401 con su clave original; su total permaneció en 2. B siguió admitiendo dos eventos. |
+| A, antes/después de revocar | 2 observaciones, 2 clasificaciones `benign`, 0 errores; estado final `revoked`. |
+| B, antes/después de revocar A | Pasó de 1 a 3 observaciones/clasificaciones `benign`, 0 errores. Se revocó B durante la limpieza. |
+| Conciliación por delta | 7 llamadas al receptor = 5 eventos elegibles/admitidos/procesados + 2 rechazos de identidad. Cada fase tuvo baseline de contadores; se excluyeron los totales históricos del volumen. |
+| Dashboard y segregación | Las tarjetas de A/B mostraron respectivamente 2/3 observaciones y clasificaciones, con 0 errores; coincidieron con SQLite. Una identidad revocada conservó sus resultados históricos. |
+| Integridad predictiva | Los cinco resultados portaron F03/M02/bundle 1.2/contrato vigente. Modelo y manifiesto mantuvieron las huellas de la sección 19. |
+| Terminología | Se reemplazó «Disponibilidad integración» por **«Habilitación de integración»** y se aclaró que no mide disponibilidad ni salud del SaaS. El campo interno `availability` se conserva por compatibilidad; solo expresa habilitación. |
+
+No se repitieron suites históricas, benchmarks, pruebas de caída ni saturación. La verificación nueva fue el recorrido integrado con formularios reales y eventos ficticios explícitos. La compilación de la pila fue necesaria para desplegar el workspace; no se presenta como nueva acreditación predictiva. El HTML renderizado verificó el cambio de denominación; el cierre incluyó `git diff --check` e integridad de artefactos.
+
+### Requisitos concretos para una futura incorporación de Fermenta QA
+
+| Requisito previo | Evidencia necesaria para decidir incorporación |
+|---|---|
+| Autorización y alcance | El tesista debe fijar responsable, instancia QA, alias, versión/commit de Fermenta, operaciones permitidas, ventana y criterio de interrupción; el asesor valida su alineación metodológica. No autoriza producción. |
+| Entorno reproducible | QA aislado, dependencias locales/controladas y datos ficticios restaurables, sin PII, cuentas reales ni servicios empresariales externos. Registrar versión, estado inicial y recursos de la corrida. |
+| Compatibilidad de observación | Inventariar methods/paths/query/body de los flujos seleccionados. La allowlist actual solo admite GET/HEAD, `/` y `/products` con parámetros enumerados; excluye bodies y marca Body `not_captured`. Por tanto no acredita pedidos, POS o Livewire de Fermenta. Cualquier ampliación de captura/allowlist requiere una actividad expresamente autorizada posterior y evaluación de minimización/fidelidad; no se realiza aquí. |
+| Identidad y secretos | Registrar una aplicación exclusiva de QA, custodiar la clave de un solo vistazo fuera de Git y configurar ID/clave del Gateway de esa instancia. Acreditar autenticación, revocación y segregación con baseline por aplicación antes de usarla. No reutilizar identidades temporales revocadas de esta corrida. |
+| Topología y transporte | Definir el Gateway de Fermenta sin dirigirle tráfico todavía. Conservar redes internas y loopback si es un único host; antes de comunicar hosts distintos se requiere TLS y gestión de identidades adecuada al despliegue. Este ensayo no habilita recepción remota. |
+| Pendientes operativos de OE6.02 | Completar evidencia integrada de inferencia indisponible, saturación, continuidad empresarial, latencia habilitada/deshabilitada y fidelidad de representación. La evidencia de autenticación directa de esta sección no sustituye esos escenarios ni demuestra dos Gateway simultáneos. |
+| Diseño experimental | Prefijar flujos funcionales, denominadores, agrupaciones, referencia benigna y tratamiento de errores/exclusiones. Mantener separado rendimiento predictivo, admisión y latencia. No ajustar F03 con datos de QA ni abrir datasets históricos para esta incorporación. |
+| Operación y cierre | Acordar custodia/retención de agregados y auditoría, administración local por el actor compartido y procedimiento de revocación y retirada conservando evidencias. Si se exigen cuentas/roles individuales, resolverlo antes de habilitar ese escenario. |
+
+**Limitaciones.** Los cinco eventos repiten una fixture benigna y no son una muestra independiente de operaciones empresariales: no se estima una tasa poblacional de falsas alarmas ni capacidad ante SQLi/XSS. El cliente utilizó formularios HTTP reales, pero no se evaluó JavaScript ni se realizó inspección visual de navegador. El ingreso fue explícito al colector, sin captura de tráfico empresarial ni dos Gateway simultáneos. No hubo prueba de disponibilidad remota, fallos o rendimiento. Subsisten el actor administrativo compartido y las restricciones de body/allowlist; Fermenta e Inmobiliaria permanecen desconectadas.
+
+**Dictamen técnico.** Recorrido integrado local de OE6.03 **acreditado dentro del alcance ejecutado**: administración autenticada, identidades individuales, rechazo por revocación, procesamiento real y segregación/visualización de agregados. Preparación empresarial **condicionada** a los requisitos anteriores y a los pendientes visibles de OE6.02, que permanece parcial y abierto. No se declara aptitud para todos los flujos de Fermenta ni se inicia OE6.04. El tesista conserva la decisión de continuidad y el asesor su validación metodológica.

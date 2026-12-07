@@ -65,7 +65,7 @@
                                 <span class="rounded-full bg-ui-canvas px-3 py-1 text-xs font-semibold">{{ ucfirst($application['status']) }}</span>
                             </header>
                             <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                                <div><dt class="text-ui-muted">Disponibilidad integración</dt><dd class="mt-1 font-medium">{{ ucfirst($application['availability']) }}</dd></div>
+                                <div><dt class="text-ui-muted">Habilitación de integración</dt><dd class="mt-1 font-medium">{{ ucfirst($application['availability']) }}</dd></div>
                                 <div><dt class="text-ui-muted">Observaciones</dt><dd class="mt-1 font-medium">{{ number_format((int) $application['observations'], 0, ',', ' ') }}</dd></div>
                                 <div><dt class="text-ui-muted">Clasificaciones</dt><dd class="mt-1 font-medium">{{ number_format((int) $application['classifications'], 0, ',', ' ') }}</dd></div>
                                 <div><dt class="text-ui-muted">Errores</dt><dd class="mt-1 font-medium">{{ number_format((int) $application['errors'], 0, ',', ' ') }}</dd></div>
@@ -93,6 +93,7 @@
                         </article>
                     @endforeach
                 </div>
+                <p class="text-xs text-ui-muted">La habilitación indica si la identidad puede admitir observaciones. No mide la disponibilidad ni la salud de la aplicación.</p>
             </section>
         @endif
 

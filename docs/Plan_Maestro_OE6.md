@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.5 · preparación autorizada del caso Fermenta QA
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.5, 7 de diciembre de 2026 (Lima)
+**Versión:** 1.6 · validación HTTP de Fermenta QA e inferencia explícita independiente
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación de latencia siguen pendientes. OE6.03 tiene validación integrada local (sección 22). Se autorizó la preparación OE6.04 de una copia Fermenta QA fijada, sin conexión al observador: ver sección 23. Identidad exclusiva inactiva, pruebas funcionales y entradas explícitas preparadas. E3–E5 no ejecutados; no iniciar el experimento definitivo con requisitos pendientes.
+**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación de latencia siguen pendientes. OE6.03 tiene validación integrada local (sección 22). Fermenta QA fijada cuenta con validación HTTP y evaluación nativa explícita independiente (sección 24), sin conexión al observador. Identidad temporal revocada. E3–E5 no ejecutados; no iniciar el experimento definitivo con requisitos pendientes.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -734,3 +734,38 @@ No se repitieron suites históricas, benchmarks, pruebas de caída ni saturació
 **Protocolo.** El documento vinculado fija fuente, locks y datos de partida, mapea módulos/pruebas, declara los sobres antes de inferir, separa funcionalidad de clasificación y rendimiento, define conteos/FAR/cobertura/errores y cuantiles, y exige resultados segregados por integración/campaña fuera del contrato. La futura evaluación explícita no interceptará ni duplicará tráfico y no sustituye el mecanismo de captura requerido para E5. Tamaño muestral, agrupaciones, repeticiones, concurrencia, calentamiento, orden, presupuestos, umbrales y retención siguen pendientes de ratificación del tesista y validación metodológica del asesor.
 
 **Pendientes y dictamen de preparación.** Versión autorizada, QA headless ficticio/restaurable, flujos seleccionados, fixtures y una identidad inactiva quedan preparados de forma reproducible. **Preparación parcial; no listo para E3–E5.** Falta la topología QA equivalente a empresa y su validación HTTP/cliente completo, resolver elegibilidad/fidelidad y la asociación persistente de una campaña explícita sin ampliar captura en esta actividad, y completar los criterios operativos pendientes de OE6.02. La muestra sintética pequeña no estima generalización ni rendimiento predictivo. Fermenta permanece sin conexión al observador, Inmobiliaria no se incorpora y **OE6.02 continúa abierto**. F03, su preprocesamiento, contrato y datasets se mantienen íntegros.
+
+## 24. OE6.04 · Validación funcional HTTP empresarial y evaluación nativa
+
+**Base:** `3821e11`, Fermenta `fb7e385`, autorización expresa para QA y entradas ficticias. [Protocolo actualizado v1.1](OE6_Fermenta_QA_Protocolo.md#8-validación-http-empresarial-y-evaluación-nativa-independiente) · [Resumen agregado](../reports/oe6/oe604_fermenta_validacion_20261207.json). Las evidencias preparatorias de la sección 23 y su JSON se conservan como históricas.
+
+### Canal funcional HTTP
+
+Se reutilizó la copia autorizada y la receta ficticia, conservando la baseline SQLite acreditada. La topología nueva **Nginx/PHP-FPM/MySQL/Redis/worker/Reverb** se ejecutó en red Docker interna, sin puertos publicados, producción ni Gateway ML. Versiones observadas: PHP 8.2.33, MySQL 8.0.46, Redis 7.4.11, Nginx 1.31.4, con Laravel 12.64.0 y Livewire 3.6.4 del lock. Se verificaron los requisitos de plataforma y se construyeron assets sin actualizar dependencias. Es representativa para los flujos probados; no demuestra equivalencia exhaustiva con producción.
+
+Con `APP_ENV=qa`, el cliente realizó login HTTP real, mantuvo sesión/CSRF y reutilizó los snapshots firmados originales sin alterarlos. Las credenciales y el protocolo completo permanecieron en memoria del cliente, sin almacenamiento ni transferencia a F03. **Seis flujos con postcondiciones verificadas en MySQL:** edición de producto, actualización de cliente, creación de pedido, ajuste de stock, venta/POS confirmada y pagada, y consulta de cuentas por cobrar. La conciliación confirmó pedido de 20, venta de 10, stock `100 + 2 − 1 = 101`, dos movimientos y cero jobs fallidos. Worker y Reverb estuvieron activos; la entrega WebSocket no se evaluó.
+
+Los tramos exitosos tuvieron 25 respuestas terminales HTTP 200 (10 GET y 15 POST, incluidos prerrequisitos de ingreso); se excluyen redirecciones intermedias e intentos preparatorios fallidos y **no se declara disponibilidad ni una campaña sin incidencias**. Se preservan tres hallazgos: configuración FCM/VAPID inicialmente ausente (500, resuelto solo con configuración), edición de producto sin proveedor rechazada por MySQL estricto (1366, no corregida en Fermenta; fixture completada con proveedor ficticio), y ajustes del cliente al alias de modal/parámetros de eventos. El producto ya guardado antes del fallo de decodificación se verificó en MySQL sin repetirlo. `npm ci` notificó seis avisos de dependencias; se mantuvo el lock y no se inició investigación de vulnerabilidades.
+
+### Canal predictivo explícito independiente
+
+Una pasada nativa de las **doce fixtures congeladas**, hash `cd4e3c43…ceac9c25`, con `load_bundle` e `infer_http_json`, sin modificar F03/preprocesamiento ni comparar variantes:
+
+| Indicador | Resultado |
+|---|---:|
+| Planificadas/evaluadas/clasificadas | 12 / 12 / 12 |
+| Coincidencias `benign` | 12 |
+| Falsas alarmas / errores de procesamiento | 0 / 0 |
+| FAR observada | 0/12 (0 % solo en esta muestra) |
+| Tiempo nativo medio / mediano | 1,7446 / 1,0568 ms |
+| Mínimo / máximo / p95 de rango más próximo | 0,8973 / 9,0465 / 9,0465 ms |
+
+Se midió parser + transformación + predicción, con primera inferencia incluida y carga del bundle excluida; sin calentamiento ni repeticiones. Son métricas descriptivas de N=12, no un SLO ni latencia empresarial. Las seis proyecciones JSON continúan sin ser mensajes Livewire completos; la validación HTTP no demuestra su fidelidad transaccional ni independencia estadística. No se publicaron salidas por caso. El perfil observacional conserva la exclusión histórica **0/12 elegibles**; no se repitió esa comprobación ni se amplió captura.
+
+### Custodia, cierre y viabilidad experimental
+
+Al no disponer de un gestor de secretos autorizado ni uso observacional inmediato, se **revocó** `int_81505426fff04eb79888f7a46a528af9` mediante el API existente. Estado y conteos comprobados: `revoked`, cero observaciones/clasificaciones/errores. Se eliminó su archivo temporal de clave; no se afirma haber implementado un gestor. La evaluación nativa se registra como evidencia externa asociada al caso de estudio, no como resultados de esa integración en el Dashboard.
+
+Se retiró la topología HTTP temporal con su volumen MySQL ficticio nuevo, tras guardar los agregados. La baseline SQLite previa, los volúmenes históricos de ML Security Center y los cambios locales preexistentes de Fermenta se conservaron. Los secretos de sesión se eliminaron. No se repitieron las pruebas acreditadas de OE6.03 ni las pruebas headless previas.
+
+**Dictamen:** topología local representativa y flujos HTTP seleccionados acreditados con las condiciones e incidencias descritas; comportamiento benigno de F03 favorable únicamente sobre las entradas explícitas sintéticas. **E3–E5 aún no son viables como experimento definitivo**: faltan fidelidad/elegibilidad, criterios operativos abiertos de OE6.02, diseño y presupuestos ratificados, custodia/identidad de campaña y segregación persistente de la evaluación explícita. No se midió sobrecarga empresarial, degradación ni comportamiento visual completo. **OE6.02 sigue abierto**, Fermenta no se conectó al observador e Inmobiliaria no se incorporó.

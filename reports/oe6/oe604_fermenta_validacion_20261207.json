@@ -1,0 +1,68 @@
+{
+  "evidence_id": "OE604-FERMENTA-HTTP-NATIVE-20261207",
+  "reference_commit": "3821e11d191ce2668f9b472fb9741c8bb6ddf99f",
+  "fermenta_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+  "channels_independent": true,
+  "http_validation": {
+    "kind": "ordinary HTTP and full server-issued Livewire protocol over isolated Nginx/PHP-FPM/MySQL/Redis",
+    "compose_project": "oe604-fermenta-http",
+    "network_internal": true,
+    "host_ports_published": false,
+    "app_environment": "qa, not testing",
+    "versions": {"php": "8.2.33", "mysql": "8.0.46", "redis": "7.4.11", "nginx": "1.31.4", "laravel": "12.64.0", "livewire": "3.6.4"},
+    "runtime_images": {
+      "php": "sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf",
+      "nginx": "sha256:db35bfc6b2951e7f8a72db5db120288c127ffaeeb4a6d4b95a26fead017d5913",
+      "mysql": "sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b",
+      "redis": "sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf"
+    },
+    "dependencies": {"mysql_persistence_used": true, "redis_sessions_cache_and_locks_used": true, "queue_worker_running": true, "reverb_running": true, "websocket_client_delivery_verified": false},
+    "flows_with_verified_postconditions": 6,
+    "flows": ["product update", "client update", "order creation", "stock adjustment", "POS sale confirmation and payment", "accounts receivable query"],
+    "postconditions": {"product_updated": true, "client_updated": true, "order_created_total_20": true, "sale_confirmed_paid_total_10": true, "stock_reconciled_100_plus_2_minus_1": true, "stock_movements_count_2": true, "failed_jobs_count_0": true},
+    "successful_segments": [
+      {"scope": "product, login prerequisites included; client decoder failed after HTTP success, persisted update independently verified", "get_terminal_200": 3, "livewire_post_200": 3},
+      {"scope": "clients, orders, inventory, sales, queries; login prerequisites included", "get_terminal_200": 7, "livewire_post_200": 12, "client_errors": 0}
+    ],
+    "terminal_200_responses_in_successful_segments": 25,
+    "preflight_failures_excluded_from_success_counts": true,
+    "controls_preserved": ["real login", "original authorization and tenancy", "session", "CSRF", "server-issued signed snapshots"],
+    "raw_requests_or_snapshots_stored_or_sent_to_model": false,
+    "preflight_findings": [
+      "Authenticated page initially returned HTTP 500 without Firebase VAPID configuration; resolved by FCM_ENABLED=false and empty FIREBASE_VAPID_KEY, no source edit.",
+      "Product update without supplier returned HTTP 200 with business error under strict MySQL (1366); original optional-empty-supplier path remains unresolved. Authorized fictional supplier was added to the QA fixture.",
+      "Client adapter corrected the actual modal alias and accepted list-valued event parameters; no application edit. Product update persisted before the decoder failure and was not repeated after that success."
+    ],
+    "performance_experiment_executed": false,
+    "browser_visual_or_full_javascript_validation": false
+  },
+  "native_evaluation": {
+    "fixture_version": "oe604.fermenta.explicit.v1",
+    "fixtures_sha256": "cd4e3c432bf4b7f7b9616e86e3c4b256508187726c93b3cbefc74991ceac9c25",
+    "candidate_id": "F03", "model_id": "M02", "bundle_version": "1.2", "contract_version": "oe4.http.v1",
+    "planned": 12, "evaluated": 12, "classified": 12, "correct_benign": 12,
+    "false_alarms": 0, "processing_errors": 0, "false_alarm_rate": 0.0,
+    "native_ms": {"n": 12, "mean": 1.7446, "median": 1.0568, "p95_nearest_rank": 9.0465, "min": 0.8973, "max": 9.0465},
+    "timing_scope": "parser, vectorizer and estimator; bundle load excluded, first inference included, no warmup or repeats",
+    "bundle_integrity_unchanged": true,
+    "scope": "one descriptive pass over synthetic business projections, not full Livewire messages or independently sampled business requests"
+  },
+  "integration_identity": {
+    "integration_id": "int_81505426fff04eb79888f7a46a528af9",
+    "final_status": "revoked",
+    "observations": 0, "classifications": 0, "errors": 0,
+    "temporary_credential_file_deleted": true,
+    "secret_manager_claimed": false,
+    "gateway_configured": false
+  },
+  "coverage_and_decision": {
+    "functional_http_flows": "6 of 6 selected, subject to documented fixture prerequisites and preflight failures",
+    "explicit_formats": {"get": 6, "post_json_business_projection": 6, "query_present": 1},
+    "existing_observation_profile_eligible": "0 of 12, unchanged from prior static check; not re-tested",
+    "e3_e4_e5_executed": false,
+    "oe602_closed": false,
+    "ready_for_definitive_experiment": false,
+    "fermenta_business_logic_modified": false,
+    "inmobiliaria_connected": false
+  }
+}

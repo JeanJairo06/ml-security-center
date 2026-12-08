@@ -1,0 +1,45 @@
+{
+  "collection_version": "oe604.inmobiliaria.benign.bank.v1",
+  "collection_sha256": "328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8",
+  "builder_sha256": "4ab1b9ba4b13b8ab025f139fe12de978e6852c205d659690c6816389d759fe06",
+  "source_commit": "8c02e56d2104b13e44486036acb713d3a91789df",
+  "source_sha256": {
+    "apps/projects/views.py": "1252e05ecfce8bea45b3029593a4e91a422287c9efcf3d21dd95584fa5ca0f07",
+    "apps/sales/forms.py": "db940d0711fb1ea3812f91ad7c7921c34b280e4590e00c2aa979965d151a2549",
+    "apps/sales/views.py": "2b09838a7c92a96e561e3a8b0deb02e1505e623d9cc372ee5f7bb1ee9ecdb847",
+    "apps/agenda/forms.py": "12f1dbf8ec209a1aa57fc5d18381a8f6bbc4570d4bbc692688555ef92e120661",
+    "apps/agenda/services/tasks.py": "2577f2e22a33e22b6a3d7373da571bc81f9ce7338fc58bd1f50cecded4625187",
+    "apps/agenda/services/visits.py": "56cf5a67fc9f748bfc6cf414c57deccc14667384945f019b166f86dd07f22844",
+    "apps/agenda/views.py": "5c73930c32ddfdafed51ba91551d1ce7dd090eb767a1b8c61a17f1765d69889c"
+  },
+  "audit": {
+    "scenarios": 14,
+    "unique_exact": 14,
+    "unique_canonical": 14,
+    "families": {
+      "projects": 1,
+      "commercial": 6,
+      "tasks": 3,
+      "visits": 3,
+      "agenda": 1
+    },
+    "formats": {
+      "http-query": 3,
+      "http-get": 3,
+      "form-business-projection": 7,
+      "empty-business-projection": 1
+    },
+    "dependency_groups": {
+      "projects.list": 1,
+      "sales.list": 1,
+      "sales.opportunity": 5,
+      "agenda.tasks": 3,
+      "agenda.visits": 3,
+      "agenda.daily": 1
+    },
+    "statistical_independence": "not_established",
+    "effective_sample_size": null,
+    "collection_inference_executed": false
+  },
+  "state": "frozen_not_inferred_pending_scope_ratification"
+}

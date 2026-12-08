@@ -48,22 +48,22 @@ def php(script):
     return json.loads(next(line for line in result.stdout.splitlines() if line.startswith("{")))
 
 
-def integration_action(action):
+def integration_action(action, display_name="Fermenta QA operativa preliminar"):
     code = '''
 import json, os, sys
 from urllib.request import Request, urlopen
-action, identity = json.load(sys.stdin)
+action, identity, display_name = json.load(sys.stdin)
 headers = {"X-OE6-Admin-Key": os.environ["OE6_ADMIN_API_TOKEN"], "Content-Type": "application/json"}
 base = "http://127.0.0.1:8090/v1/admin/applications"
 if action == "register":
-    req = Request(base, data=json.dumps({"display_name":"Fermenta QA operativa preliminar", "authorization_confirmed":True}).encode(), headers=headers, method="POST")
+    req = Request(base, data=json.dumps({"display_name":display_name, "authorization_confirmed":True}).encode(), headers=headers, method="POST")
 else:
     req = Request(base + "/" + identity, data=b'{"status":"revoked"}', headers=headers, method="PATCH")
 with urlopen(req, timeout=5) as response:
     print(json.dumps(json.load(response)))
 '''
     return json.loads(ml("exec", "-T", "observation-collector", "python", "-c", code,
-                         input=json.dumps([action, INTEGRATION["integration_id"] if INTEGRATION else None])).stdout)
+                         input=json.dumps([action, INTEGRATION["integration_id"] if INTEGRATION else None, display_name])).stdout)
 
 
 def ledger(after=0):

@@ -1,0 +1,190 @@
+{
+  "evidence_id": "OE604-INMOBILIARIA-FUNCTIONAL-PORTABILITY",
+  "reference_commit": "7c9f223",
+  "source_commit": "8c02e56d2104b13e44486036acb713d3a91789df",
+  "authorization": "Confirmación expresa del tesista en esta sesión: Autorizar 8c02e56.",
+  "started_at_utc": "2026-12-08T17:24:30.826307+00:00",
+  "new_collection_inference_executed": false,
+  "fermenta_campaigns_repeated": false,
+  "e3_e4_e5_executed": false,
+  "runtime_dependencies": {
+    "python": "3.13.15",
+    "locked_runtime_matches": [
+      {
+        "package": "django",
+        "locked": "5.2.17",
+        "installed": "5.2.17"
+      },
+      {
+        "package": "django-environ",
+        "locked": "0.14.0",
+        "installed": "0.14.0"
+      },
+      {
+        "package": "gunicorn",
+        "locked": "26.2.0",
+        "installed": "26.2.0"
+      },
+      {
+        "package": "psycopg",
+        "locked": "3.3.5",
+        "installed": "3.3.5"
+      },
+      {
+        "package": "sentry-sdk",
+        "locked": "2.69.2",
+        "installed": "2.69.2"
+      },
+      {
+        "package": "uuid6",
+        "locked": "2025.0.1",
+        "installed": "2025.0.1"
+      },
+      {
+        "package": "whitenoise",
+        "locked": "6.12.0",
+        "installed": "6.12.0"
+      }
+    ]
+  },
+  "fixture": {
+    "reference_date": "2026-12-08",
+    "controls": {
+      "csrf_middleware": true,
+      "auth_middleware": true,
+      "workspace_middleware": true,
+      "rate_limit_enabled": true,
+      "debug": false,
+      "csp_report_only": false
+    },
+    "initial": {
+      "opportunities": 1,
+      "stage": "new",
+      "status": "open"
+    }
+  },
+  "restorable_snapshot": {
+    "sha256": "840c5499e12b18458aa7ec2cae0fbc993ad4cb3cd6d7c4c1d6eda4dfc9f2153f",
+    "format": "PostgreSQL custom, public schema, no owner/ACL",
+    "restore_reaudit_performed": false
+  },
+  "collection": {
+    "version": "oe604.inmobiliaria.benign.bank.v1",
+    "sha256": "328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8",
+    "audit": {
+      "scenarios": 14,
+      "unique_exact": 14,
+      "unique_canonical": 14,
+      "families": {
+        "projects": 1,
+        "commercial": 6,
+        "tasks": 3,
+        "visits": 3,
+        "agenda": 1
+      },
+      "formats": {
+        "http-query": 3,
+        "http-get": 3,
+        "form-business-projection": 7,
+        "empty-business-projection": 1
+      },
+      "dependency_groups": {
+        "projects.list": 1,
+        "sales.list": 1,
+        "sales.opportunity": 5,
+        "agenda.tasks": 3,
+        "agenda.visits": 3,
+        "agenda.daily": 1
+      },
+      "statistical_independence": "not_established",
+      "effective_sample_size": null,
+      "collection_inference_executed": false
+    },
+    "scope_ratification": "pending_tesista; no inference in this activity"
+  },
+  "http": {
+    "completed_operations": [
+      "projects_query",
+      "commercial_detail",
+      "commercial_profile",
+      "stage_change",
+      "interaction_note",
+      "task_create",
+      "task_reschedule",
+      "task_complete_call",
+      "visit_schedule",
+      "visit_reschedule",
+      "agenda_query",
+      "visit_cancel",
+      "commercial_history",
+      "prospect_filter"
+    ],
+    "terminal_statuses": {
+      "200": 21
+    },
+    "redirect_statuses": {
+      "302": 10
+    },
+    "business_errors": 0,
+    "explicit_probe_acknowledgements": {
+      "202": 3
+    },
+    "new_collection_inference": false
+  },
+  "business": {
+    "postconditions": {
+      "single_active_membership": true,
+      "opportunity_open_follow_up": true,
+      "interaction_note": true,
+      "call_result_contacted": true,
+      "task_completed": true,
+      "task_rescheduled_notes": true,
+      "visit_cancelled": true,
+      "visit_rescheduled_notes": true,
+      "workspace_consistency": true,
+      "stage_history": true,
+      "rate_limits_kept_active": true
+    },
+    "all_passed": true,
+    "counts": {
+      "opportunities": 1,
+      "tasks": 1,
+      "visits": 1,
+      "interactions": 2,
+      "stage_history": 4
+    }
+  },
+  "probe_circuit": {
+    "planned": 3,
+    "rows": 3,
+    "states": {
+      "succeeded": 3
+    },
+    "prediction_counts": {
+      "benign": 3
+    },
+    "scope": "reused profile probe, not Inmobiliaria requests nor new collection",
+    "counter_deltas": {
+      "receiver_calls": 3,
+      "eligible": 3,
+      "admitted": 3,
+      "processed": 3
+    },
+    "other_application_result_counts_unchanged": true
+  },
+  "semantic_http_operation_keys_match_collection": true,
+  "runtime": {
+    "app_image": "sha256:9e085e1f25c135899586dc111d33c468a49f45f57b375455b19dc44ab31dc398",
+    "postgres_image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+    "django_stack": "Gunicorn/Django/PostgreSQL 17, WhiteNoise, private network, no host ports",
+    "postgres_version": "postgres (PostgreSQL) 17.11"
+  },
+  "execution_completed": true,
+  "integration": {
+    "integration_id": "int_1f860d0db3884da19bd50b807ca71c11",
+    "status": "revoked"
+  },
+  "cleanup_errors": [],
+  "completed_at_utc": "2026-12-08T17:25:37.155455+00:00",
+  "ml_historical_volumes_preserved": true
+}

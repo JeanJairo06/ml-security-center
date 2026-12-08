@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.9 · evaluación descriptiva del banco benigno congelado
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.9, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
+**Versión:** 1.10 · portabilidad funcional acotada con Inmobiliaria QA
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.10, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación con/sin Gateway siguen pendientes. OE6.03 tiene validación integrada local (sección 22). El banco congelado de Fermenta fue evaluado una vez: 34/34 concordancias con referencias declaradas, 0 falsas alarmas observadas y 0 errores (sección 27). La referencia continúa estática, sin independencia/suficiencia poblacional acreditadas. E3–E5 no ejecutados; identidades temporales previas revocadas.
+**Estado vigente:** OE6.01 cerrado; OE6.02 mantiene validación parcial y pendiente. OE6.03 tiene validación integrada local. Se conservan los resultados de Fermenta (sección 27). Inmobiliaria QA autorizada en `8c02e56` completó 14 operaciones HTTP y tres sondas del circuito común; su nueva colección de 14 entradas quedó congelada sin inferencia, pendiente de ratificación de alcance (sección 28). Identidades temporales revocadas. No se acredita monitorización transparente, independencia poblacional ni ejecución E3–E5.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -891,3 +891,89 @@ El tiempo incluye parser, transformación, predicción nativa y extracción de e
 Coincidieron antes/después las huellas de modelo, manifiesto, colección y congelación; también se registraron huellas del ejecutor y revisión previa. Las banderas de no inferencia de la congelación permanecen como evidencia histórica, no se reescriben para reflejar la ejecución posterior. Cuatro pruebas con doble, sin F03, verificaron que el agregador conserva alarmas/errores y sus denominadores. No se repitieron evaluaciones anteriores ni se seleccionaron/ajustaron entradas según predicciones.
 
 **Dictamen científico:** ausencia de falsas alarmas observadas y de errores sobre las 34 entradas declaradas, con concordancia total respecto de sus referencias benignas por diseño. Es un resultado **descriptivo condicionado a este banco finito**, una aplicación/versión y su representación. No acredita independencia, FAR poblacional cero o <1 %, recall de SQLi/XSS, macro-F1 triclase, fidelidad de los 22 JSON incompletos ni monitorización transparente. Ocho grupos y 33 plantillas no equivalen a unidades IID. No se suman estas cifras con las doce fixtures o sondas operativas para producir un soporte independiente mayor. **OE6.02 continúa abierto y E3–E5 no se ejecutaron.** Las decisiones de investigación y su validación metodológica siguen bajo responsabilidad del tesista y asesor.
+
+## 28. OE6.04 · Portabilidad funcional con Inmobiliaria QA
+
+**Base:** ML Security Center `7c9f223`. El tesista confirmó expresamente en esta sesión incorporar **`inmobiliaria@8c02e56d2104b13e44486036acb713d3a91789df`**, sobre una copia QA aislada, con operaciones legítimas, datos ficticios y sondas explícitas. La autorización no incluye producción, interceptación, nuevas capturas ni inferencia de la colección sin congelación/ratificación. El asesor conserva la validación metodológica; no se atribuye una firma no obtenida.
+
+[Evidencia agregada](../reports/oe6/oe604_inmobiliaria_portabilidad.json) · [Topología](../benchmarks/inmobiliaria_qa/compose.qa.yaml) · [Cliente HTTP](../benchmarks/inmobiliaria_qa/http_client.py) · [Colección congelada](../benchmarks/inmobiliaria_qa/benign_v1/collection.json) · [Manifiesto](../benchmarks/inmobiliaria_qa/benign_v1/freeze.json).
+
+### Antecedentes, versión y topología
+
+Se reutilizó en lectura el [piloto histórico OE2](OE2_Piloto_Trafico_Legitimo_Inmobiliaria.md) como antecedente, **sin repetir sus clasificaciones ni incorporar sus diez solicitudes al nuevo banco**. Se aprovechó el comando original `prepare_e2e_opportunity` y sus helpers de cuenta, workspace, proyecto/contacto ficticios y oportunidad inicial; no se reutilizó una base operativa. Se excluyeron `.env*` al extraer el commit a `/tmp/opencode/inmobiliaria-qa-8c02e56`. El árbol original permaneció limpio en `8c02e56`.
+
+Topología nueva bajo `oe604-inmobiliaria-qa`: **Gunicorn/Django/WhiteNoise + PostgreSQL**, red interna, sin puertos de host. El cliente efímero fue el único componente unido además a la red privada del colector ML. La aplicación no recibió Redis, Celery, adaptadores ML ni middleware de captura. Se levantó la infraestructura ML existente, sin reconstrucción ni nuevas validaciones de su infraestructura, para administración y tres sondas del perfil vigente. Su web mantuvo la publicación existente en loopback.
+
+Versiones cotejadas contra `uv.lock`: Python **3.13.15**, Django **5.2.17**, Gunicorn **26.2.0**, psycopg **3.3.5**, django-environ **0.14.0**, WhiteNoise **6.12.0**, uuid6 **2025.0.1** y sentry-sdk **2.69.2**. PostgreSQL observado **17.11**. Se reutilizó el entorno virtual construido con uv (0.12.10), ejecutando gestión con `uv run --no-sync` y modo offline; no se actualizaron dependencias. Los assets se reconstruyeron sin red con Node 22 y la caché de dependencias cotejada con el lock (42 paquetes instalados coincidentes); la caché original se montó en solo lectura.
+
+**Adaptación de settings necesaria:** el perfil E2E original desactiva rate limiting, por lo que no se usó tal cual para esta evidencia. El módulo externo `qa_settings.py` parte de `config.settings.base`, conserva sus middleware y añade el WhiteNoise ya usado en despliegue, habilita helpers de datos E2E sin nuevas vistas/modelos, fija DEBUG falso, CSP en enforcement, Sentry deshabilitado y **rate limiting activo**. Se conservaron autenticación, sesiones, CSRF y resolución/permisos por workspace. HTTP solo interno; no es acreditación de TLS ni equivalencia productiva exhaustiva.
+
+La cuenta ficticia del fixture recibió una contraseña aleatoria fuera de Git **antes de iniciar Gunicorn**. Secretos de app, PostgreSQL e integración quedaron en archivos 0600 bajo directorio 0700. El fixture original contiene contactos/teléfonos declarados ficticios, usados solo dentro de QA; sus identidades no se trasladaron al modelo ni a la colección. Se generó un backup PostgreSQL custom del esquema `public` antes de mutar datos, siguiendo el formato de respaldo existente. Su huella consta en el informe; **no se repitió la auditoría histórica de restauración**.
+
+### Operaciones HTTP y postcondiciones
+
+El cliente ejecutó formularios reales con cookie de sesión, CSRF emitido por Django y parámetros de negocio explícitos. No se utilizó `Client.login`, autenticación forzada ni desactivación de middleware. El acceso privado anónimo redirigió al ingreso; luego se autenticó la cuenta ficticia con una única membresía activa. Solo se conservaron en memoria cookies, tokens y HTML necesarios; no se guardaron cuerpos ni se duplicaron requests hacia ML.
+
+| Área | Operaciones semánticas completadas |
+|---|---|
+| Proyectos | Consulta/búsqueda del proyecto ficticio |
+| Comercial | Detalle, perfil, historial, filtro por etapa/estado, transición nueva → seguimiento y nota |
+| Tareas | Creación de llamada, reprogramación y registro de resultado `contacted` |
+| Visitas | Programación con contacto exitoso, reprogramación y cancelación |
+| Agenda | Consulta del día que mostró la visita reprogramada antes de cancelarla |
+
+**Resultado:** 14 operaciones previstas completadas, 0 errores empresariales; 21 respuestas terminales 200 y 10 redirecciones 302 esperadas, incluidos prerrequisitos y navegación auxiliar. No se confunden esos conteos HTTP con número de escenarios independientes. La consulta ORM final confirmó: una oportunidad abierta en seguimiento, una nota y una llamada contactada, tarea completada, notas de reprogramación conservadas, visita cancelada, consistencia de workspace y cuatro transiciones en el historial. Es evidencia HTTP SSR; no se ejecutó navegador visual ni se acreditó toda la interacción JavaScript/HTMX.
+
+### Banco benigno nuevo, todavía sin inferencia
+
+Versión **`oe604.inmobiliaria.benign.bank.v1`**, SHA-256 **`328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8`**. Se congeló después de la preparación de datos y **antes de emitir las sondas ML**. El constructor usa el parser congelado, no el modelo, y registra anclajes/huellas de siete archivos del commit seleccionado. Las referencias benignas se fijaron por diseño y fuentes, no por predicciones.
+
+| Familia | Escenarios | Grupos de contexto |
+|---|---:|---:|
+| Proyectos | 1 | 1 |
+| Comercial | 6 | 2 |
+| Tareas | 3 | 1 |
+| Visitas | 3 | 1 |
+| Agenda | 1 | 1 |
+| **Total** | **14** | **6** |
+
+Formatos: tres GET con query, tres GET sin query, siete proyecciones de campos de formulario URL-encoded y una proyección POST de negocio vacía (cancelación cuyo único material de transporte omitido es CSRF). Las 14 entradas son únicas exacta/canónicamente y válidas para `oe4.http.v1`. No hubo cuota artificial ni barridos de IDs/valores. Los UUIDv7 del banco son **simbólicos/ficticios**, no los UUID generados para la ejecución HTTP; el banco no es replayable.
+
+Las 14 claves de operación del banco coinciden con las ramas semánticas ejecutadas; **eso no significa ejecución exacta de los catorce sobres congelados**. Las proyecciones excluyen CSRF, sesión, credenciales y datos personales que no deben remitirse al modelo; no son mensajes POST completos ni solicitudes capturadas. Cada caso exige su contexto/precondiciones, no una ejecución secuencial contra los UUID simbólicos. Un solo workspace, oportunidad y versión generan dependencia: seis grupos no son seis ensayos independientes, y el tamaño efectivo queda `null`.
+
+**Estado:** `frozen_not_inferred_pending_scope_ratification`. La ratificación del alcance y referencia por el tesista, con validación metodológica del asesor, precederá cualquier evaluación futura. No se ejecutó inferencia ni se calculó FAR sobre este banco; no se sumó con Fermenta ni con el piloto OE2. Se aprobaron cuatro pruebas de guardas metodológicas sobre duplicados, proyección vacía, exclusión de CSRF y ausencia de independencia acreditada, sin ejecutar Django ni F03 en esas pruebas.
+
+### Circuito común e identidad exclusiva
+
+Se registró **Inmobiliaria QA 8c02e56**, identidad **`int_1f860d0db3884da19bd50b807ca71c11`**, por el API administrativo autenticado existente. El cliente reutilizó la sonda de control ya acreditada `GET /products?category=fictional`, declarada e independiente del tráfico de Inmobiliaria. Fueron **tres sondas** enviadas con clave individual, no catorce entradas del nuevo banco ni solicitudes del negocio.
+
+Conciliación: tres respuestas 202, deltas de tres llamadas/elegibles/admitidos/procesados y tres filas `succeeded` (`benign`) bajo esa identidad. Se mantuvieron los conteos de resultados de las demás aplicaciones. El worker existente validó el modelo/contrato congelados; no se crearon endpoints ni normalizadores nuevos. Esto acredita comunicación/autenticación, admisión, cola Redis, worker, F03 y persistencia segregada **del circuito explícito**, no captura de Django ni efectividad predictiva en ese dominio.
+
+La identidad terminó **`revoked`** mediante el API existente. Se eliminaron secretos y dump temporales y se retiraron los contenedores/red/volumen PostgreSQL propios de QA; se conservaron los volúmenes históricos ML y las evidencias agregadas. La copia bajo `/tmp` es temporal, no un almacén persistente. No se atribuye una evaluación de seguridad nueva a la revocación ni se repitieron las campañas Fermenta.
+
+### Matriz de reutilización y adaptaciones
+
+| Componente | Resultado de portabilidad |
+|---|---|
+| F03, preprocesamiento, artefactos y `oe4.http.v1` | Reutilizados sin cambios; huellas originales conservadas. El parser acepta GET y proyecciones form sin adaptación al framework. |
+| Inferencia FastAPI, colector/allowlist, Redis, worker y SQLite | Reutilizados sin cambios de producto ni captura; tres sondas consumieron el circuito acreditado. |
+| Administración y segregación | API, registro, claves, revocación y conteos existentes; identidad exclusiva del segundo caso. No se duplicó Dashboard. |
+| Emisor de sondas | Se extrajo la misma función a un helper común sin cookies de negocio; reutilizada por los dos clientes. El cliente administrativo parametriza el alias, conservando su valor anterior por defecto. |
+| Topología y configuración | Nuevo Compose privado Django/PostgreSQL y settings QA externos; no se impusieron dependencias empresariales de Fermenta a Inmobiliaria. |
+| Cliente funcional | Adaptación de código de prueba a SSR/formularios/CSRF/redirecciones y workspace; no es un adaptador dentro de la lógica empresarial ni dentro del modelo. |
+| Datos de referencia | Helpers E2E comerciales existentes, credenciales temporales y nueva colección declarativa. Las formas/UUID de Inmobiliaria requieren contexto propio; no se copió el banco de Fermenta. |
+
+### Reproducción, cobertura y dictamen
+
+La receta reutiliza una copia del commit, excluyendo `.env*`, y dependencias con locks cotejados. `benchmarks/inmobiliaria_qa/run.py` espera `/tmp/opencode/inmobiliaria-qa-8c02e56` con assets construidos y directorio privado vacío. Las imágenes/runtime exactos constan en la evidencia. Para otra ejecución expresamente autorizada, recrear esos prerrequisitos, usar un volumen QA nuevo y un nombre de informe distinto; no sobrescribir ni reclasificar esta evidencia. El constructor/verificador se invoca con:
+
+```bash
+python3 benchmarks/inmobiliaria_qa/collection.py check
+python3 -m unittest discover -s benchmarks/inmobiliaria_qa -p test_collection.py -v
+# Solo para una nueva ejecución autorizada con QA y dependencias preparados:
+python3 benchmarks/inmobiliaria_qa/run.py reports/oe6/nueva_portabilidad_inmobiliaria.json
+```
+
+**Cobertura/limitaciones:** un caso Django/PostgreSQL además del caso Laravel/MySQL, una cuenta/workspace y un recorrido comercial relacionado; no muestra aleatoria de arquitecturas, usuarios o sesiones. No se ejercitó la captación pública porque requiere material firmado y datos de identidad, ni se probó tráfico real, compatibilidad universal, navegador completo, rendimiento, degradación o monitorización transparente. El perfil del Gateway continúa acotado a su fixture original, no a las rutas/formularios empresariales nuevos. La colección aún no tiene resultados predictivos ni fidelidad de mensajes completos acreditada; sus contextos y referencias deben ratificarse antes de inferir.
+
+**Dictamen técnico:** portabilidad funcional **acotada del plano administrativo, contrato y procesamiento explícito** acreditada en el segundo caso, conservando lógica empresarial y controles propios; fue necesario adaptar despliegue y cliente de prueba, no F03 ni su contrato. No se acredita portabilidad de captura transparente ni generalización predictiva entre frameworks. El resultado no cierra **OE6.02**, no modifica objetivos aprobados y **E3–E5 permanecen sin ejecutar**. El tesista conserva las decisiones de investigación y el asesor su validación metodológica.

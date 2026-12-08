@@ -1,0 +1,48 @@
+name: oe604-inmobiliaria-qa
+
+services:
+  db:
+    image: postgres:17-alpine
+    env_file: ${INMOBILIARIA_QA_PRIVATE:?}/postgres.env
+    volumes:
+      - qa-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U qa -d inmobiliaria_oe604_qa']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [qa]
+
+  app:
+    image: inmobiliaria:fase04
+    user: "1000:1000"
+    working_dir: /workspace/inmobiliaria
+    env_file: ${INMOBILIARIA_QA_PRIVATE:?}/app.env
+    volumes:
+      - ${INMOBILIARIA_QA_SOURCE:?}:/workspace/inmobiliaria
+      - ./:/qa:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      qa:
+        aliases: [inmobiliaria.qa.test]
+
+  client:
+    image: python:3.13-slim
+    profiles: [client]
+    entrypoint: [python, /qa/http_client.py]
+    volumes:
+      - ./:/qa:ro
+      - ../fermenta_qa:/reuse:ro
+    networks: [qa, explicit-probes]
+
+networks:
+  qa:
+    internal: true
+  explicit-probes:
+    external: true
+    name: ml-security-center_oe6-observation
+
+volumes:
+  qa-postgres:

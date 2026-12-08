@@ -1,0 +1,605 @@
+{
+  "collection_version": "oe604.inmobiliaria.benign.bank.v1",
+  "source_commit": "8c02e56d2104b13e44486036acb713d3a91789df",
+  "reference_date": "2026-12-08",
+  "population": "Banco intencional de descriptores explícitos de operaciones privadas QA, no tráfico observado ni reserva externa.",
+  "symbolic_identifiers": "UUIDv7 ficticios por recurso; no son los UUID generados por PostgreSQL para la ejecución HTTP y no autorizan acceso.",
+  "representation": "GET declarados y proyecciones URL-encoded de campos de negocio, con CSRF/sesión e identidad personal excluidos. No son mensajes POST completos ni replayables.",
+  "reference_scope": "Referencia benigna previa a predicciones. La evidencia HTTP posterior corrobora ramas semánticas, no la ejecución exacta de estos sobres simbólicos. Alcance pendiente de ratificación.",
+  "limitations": [
+    "Una aplicación/versión, workspace y flujo relacionado; sin muestreo probabilístico ni independencia",
+    "Contextos por escenario, no una secuencia ejecutable",
+    "No cubre autenticación ni captura pública con tokens o datos personales",
+    "No sustenta FAR poblacional ni monitorización transparente"
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "IQA-P01",
+      "family": "projects",
+      "dependency_group": "projects.list",
+      "semantic_http_operation_key": "projects_query",
+      "preconditions": "Proyecto QA activo con nombre comercial ficticio y miembro autorizado.",
+      "expected_functional_result": "Listado filtrado por proyecto ficticio.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/projects/views.py",
+        "anchor": "def project_list(",
+        "line": 71
+      },
+      "format": "http-query",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/proyectos/"
+          },
+          "query": {
+            "state": "present",
+            "raw": "q=Residencial+E2E"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-C01",
+      "family": "commercial",
+      "dependency_group": "sales.list",
+      "semantic_http_operation_key": "prospect_filter",
+      "preconditions": "Oportunidad QA abierta en seguimiento, del workspace autorizado.",
+      "expected_functional_result": "Filtro por estado/etapa sin identidades personales.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/sales/forms.py",
+        "anchor": "class ProspectListFilterForm(",
+        "line": 116
+      },
+      "format": "http-query",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/prospectos/"
+          },
+          "query": {
+            "state": "present",
+            "raw": "stage=follow_up&status=open"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-C02",
+      "family": "commercial",
+      "dependency_group": "sales.opportunity",
+      "semantic_http_operation_key": "commercial_detail",
+      "preconditions": "UUID simbólico enlazado a oportunidad ficticia del workspace, sesión válida.",
+      "expected_functional_result": "Detalle de oportunidad autorizado.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/sales/views.py",
+        "anchor": "def opportunity_detail(",
+        "line": 68
+      },
+      "format": "http-get",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/oportunidades/00000000-0000-7000-8000-000000000001/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-C03",
+      "family": "commercial",
+      "dependency_group": "sales.opportunity",
+      "semantic_http_operation_key": "commercial_profile",
+      "preconditions": "Oportunidad ficticia accesible; ningún dato de la respuesta se incorpora al predictor.",
+      "expected_functional_result": "Perfil comercial consultado sin Body.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/sales/views.py",
+        "anchor": "def opportunity_profile(",
+        "line": 75
+      },
+      "format": "http-get",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/oportunidades/00000000-0000-7000-8000-000000000001/perfil/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-C04",
+      "family": "commercial",
+      "dependency_group": "sales.opportunity",
+      "semantic_http_operation_key": "commercial_history",
+      "preconditions": "Historial QA de notas y transiciones del workspace.",
+      "expected_functional_result": "Historial consultado sin exportar datos personales.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/sales/views.py",
+        "anchor": "def opportunity_history(",
+        "line": 97
+      },
+      "format": "http-get",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/oportunidades/00000000-0000-7000-8000-000000000001/historial/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-C05",
+      "family": "commercial",
+      "dependency_group": "sales.opportunity",
+      "semantic_http_operation_key": "stage_change",
+      "preconditions": "Oportunidad nueva/abierta y transición manual permitida.",
+      "expected_functional_result": "Etapa follow_up e historial de transición.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/sales/forms.py",
+        "anchor": "class OpportunityStageForm(",
+        "line": 59
+      },
+      "format": "form-business-projection",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/oportunidades/00000000-0000-7000-8000-000000000001/etapa/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "to_stage_code=follow_up&reason=Seguimiento+QA+OE6"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-C06",
+      "family": "commercial",
+      "dependency_group": "sales.opportunity",
+      "semantic_http_operation_key": "interaction_note",
+      "preconditions": "Oportunidad abierta del workspace; nota sin resultado de llamada.",
+      "expected_functional_result": "Una interacción de tipo note.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/sales/forms.py",
+        "anchor": "class InteractionCreateForm(",
+        "line": 9
+      },
+      "format": "form-business-projection",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/oportunidades/00000000-0000-7000-8000-000000000001/interacciones/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "type_code=note&notes=Nota+QA+OE6"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-T01",
+      "family": "tasks",
+      "dependency_group": "agenda.tasks",
+      "semantic_http_operation_key": "task_create",
+      "preconditions": "Miembro activo y vencimiento futuro en zona America/Lima.",
+      "expected_functional_result": "Tarea de llamada pendiente.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/agenda/forms.py",
+        "anchor": "class TaskCreateForm(",
+        "line": 74
+      },
+      "format": "form-business-projection",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/oportunidades/00000000-0000-7000-8000-000000000001/seguimientos/nuevo/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "type_code=call&due_at=2026-12-09T10%3A00&notes=Llamada+ficticia+QA"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-T02",
+      "family": "tasks",
+      "dependency_group": "agenda.tasks",
+      "semantic_http_operation_key": "task_reschedule",
+      "preconditions": "Tarea pendiente del workspace; nueva fecha futura.",
+      "expected_functional_result": "Vencimiento y notas actualizados; sigue pendiente.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/agenda/forms.py",
+        "anchor": "class TaskRescheduleForm(",
+        "line": 108
+      },
+      "format": "form-business-projection",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/tareas/00000000-0000-7000-8000-000000000002/reprogramar/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "due_at=2026-12-10T10%3A00&notes=Reprogramaci%C3%B3n+QA"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-T03",
+      "family": "tasks",
+      "dependency_group": "agenda.tasks",
+      "semantic_http_operation_key": "task_complete_call",
+      "preconditions": "Llamada QA pendiente, simulada como realizada antes del vencimiento; miembro autorizado.",
+      "expected_functional_result": "Tarea completada, interacción contacted y transición correspondiente.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/agenda/services/tasks.py",
+        "anchor": "def complete_call_task(",
+        "line": 99
+      },
+      "format": "form-business-projection",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/tareas/00000000-0000-7000-8000-000000000002/completar/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "outcome_code=contacted&notes=Contacto+ficticio+QA"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-V01",
+      "family": "visits",
+      "dependency_group": "agenda.visits",
+      "semantic_http_operation_key": "visit_schedule",
+      "preconditions": "Oportunidad abierta con evidencia de contacto exitoso; fecha futura.",
+      "expected_functional_result": "Visita programada y etapa visit_scheduled.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/agenda/services/visits.py",
+        "anchor": "def schedule_visit(",
+        "line": 16
+      },
+      "format": "form-business-projection",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/oportunidades/00000000-0000-7000-8000-000000000001/visitas/nueva/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "scheduled_at=2026-12-09T11%3A00&notes=Visita+ficticia+QA"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-V02",
+      "family": "visits",
+      "dependency_group": "agenda.visits",
+      "semantic_http_operation_key": "visit_reschedule",
+      "preconditions": "Visita programada del workspace y nueva fecha futura.",
+      "expected_functional_result": "Visita reprogramada manteniendo estado scheduled.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/agenda/forms.py",
+        "anchor": "class VisitRescheduleForm(",
+        "line": 134
+      },
+      "format": "form-business-projection",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/visitas/00000000-0000-7000-8000-000000000003/reprogramar/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "scheduled_at=2026-12-10T14%3A00&notes=Visita+QA+reprogramada"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-V03",
+      "family": "visits",
+      "dependency_group": "agenda.visits",
+      "semantic_http_operation_key": "visit_cancel",
+      "preconditions": "Última visita programada; cancelación autorizada.",
+      "expected_functional_result": "Visita cancelada y retorno a seguimiento.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/agenda/services/visits.py",
+        "anchor": "def cancel_visit(",
+        "line": 77
+      },
+      "format": "empty-business-projection",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/visitas/00000000-0000-7000-8000-000000000003/cancelar/"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "empty",
+            "raw": ""
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "IQA-A01",
+      "family": "agenda",
+      "dependency_group": "agenda.daily",
+      "semantic_http_operation_key": "agenda_query",
+      "preconditions": "Visita QA reprogramada para la fecha consultada; zona de workspace declarada.",
+      "expected_functional_result": "Proyección diaria refleja la visita antes de su cancelación.",
+      "reference": {
+        "label": "benign",
+        "basis": "diseño funcional y fuente fijada",
+        "prediction_used": false,
+        "exact_payload_executed": false,
+        "scope_ratification": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "apps/agenda/views.py",
+        "anchor": "def agenda_index(",
+        "line": 42
+      },
+      "format": "http-query",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/agenda/"
+          },
+          "query": {
+            "state": "present",
+            "raw": "date=2026-12-10"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "evidence_id": "OE604-OPERATIVE-PRELIMINARY-20261207",
+  "plan": {
+    "version": "oe604.operational.preliminary.v1",
+    "modalities": {
+      "A": "Ambas pilas encendidas; sin eventos explícitos",
+      "B": "Mismas pilas y flujos; sondas explícitas independientes"
+    },
+    "measured_order": [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    "warmup": {
+      "runs": 1,
+      "mode": "B",
+      "excluded_from_measured_results": true
+    },
+    "flows": [
+      "products",
+      "clients",
+      "orders",
+      "inventory",
+      "sales",
+      "queries"
+    ],
+    "business_concurrency": 1,
+    "probe_sender_concurrency": 1,
+    "probes_per_flow_in_B": 2,
+    "pause_after_each_flow_seconds": 0.5,
+    "drain_timeout_seconds": 20,
+    "state_restoration": "Mismo snapshot MySQL QA antes de cada corrida; Redis exclusivo de Fermenta vaciado; sin reiniciar F03 ni borrar evidencias ML",
+    "probe": {
+      "method": "GET",
+      "uri": "/products?category=fictional",
+      "observed_content_length": "0"
+    },
+    "probe_provenance": "Sonda benigna ya definida en OE6.03 y observation/tests/test_observation.py; no procede del tráfico ni de los cuerpos de Fermenta",
+    "http_latency_scope": "Tiempo cliente de get/update, lectura y procesamiento local; login excluido; misma instrumentación en A/B",
+    "flow_latency_scope": "Flujo de negocio completo en cliente; excluye envío explícito previo, login y pausas",
+    "resource_sampling": "docker stats continuo sobre los 11 servicios persistentes, filtrado por ventanas de corrida; generador y herramientas excluidos",
+    "admission_reconciliation": "Deltas de contadores y filas SQLite segregadas por identidad; calentamiento separado; todos los fallos/pendientes conservados",
+    "statistical_scope": "Dos corridas por modalidad; comparación descriptiva, sin prueba causal, SLO ni experimento E3–E5",
+    "capture_changes": false,
+    "twelve_business_projections_used_as_collector_events": false
+  },
+  "plan_sha256": "13958f03d5e72bc66ecd86075a717119594e68117d188aeeab37ca7230f42e09",
+  "reference_commit": "d051323",
+  "fermenta_commit": "fb7e385",
+  "definitive_e3_e4_e5": false,
+  "mysql_baseline_sha256": "ce7d9d0656ba060a8bd3d918ddecb2a26a8c7732361dbc2e971ec006d9a780bd",
+  "engine": {
+    "cpus": 12,
+    "memory_limit_bytes": 10427711488,
+    "os_type": "linux"
+  },
+  "runtime_images": {
+    "oe604-fermenta-http-nginx-1": "sha256:db35bfc6b2951e7f8a72db5db120288c127ffaeeb4a6d4b95a26fead017d5913",
+    "oe604-fermenta-http-queue-1": "sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf",
+    "oe604-fermenta-http-reverb-1": "sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf",
+    "oe604-fermenta-http-php-1": "sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf",
+    "oe604-fermenta-http-redis-1": "sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf",
+    "oe604-fermenta-http-mysql-1": "sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b",
+    "ml-security-center-web-1": "sha256:dae31eb1302666447097e6e217b24d9f962e0572407136b036902375d45071ef",
+    "ml-security-center-observation-worker-1": "sha256:0fc2e5657a3721cbfa00ffc30e2b79c88882252e414fbeaeab37af2a84ddcae5",
+    "ml-security-center-observation-collector-1": "sha256:0fc2e5657a3721cbfa00ffc30e2b79c88882252e414fbeaeab37af2a84ddcae5",
+    "ml-security-center-inference-1": "sha256:24425761aa1baa0e08ec92ed235a358bb76e367af5d20a5b677d23a0d823dbb4",
+    "ml-security-center-observation-redis-1": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
+  },
+  "warmup": {
+    "business_errors": 0,
+    "postconditions": {
+      "postconditions": {
+        "product_updated": true,
+        "client_updated": true,
+        "order_created": true,
+        "sale_confirmed_and_paid": true,
+        "sale_amount": true,
+        "stock_reconciled": true,
+        "stock_movements": true,
+        "no_failed_jobs": true
+      },
+      "all_passed": true
+    },
+    "counter_deltas": {
+      "receiver_calls": 12,
+      "eligible": 12,
+      "admitted": 12,
+      "processed": 12,
+      "rejected_unauthorized": 0
+    },
+    "persisted_states": {
+      "succeeded": 12
+    }
+  },
+  "modalities": {
+    "A": {
+      "runs": 2,
+      "business_errors": 0,
+      "postconditions_all_passed": true,
+      "business_http_ms": {
+        "n": 38,
+        "mean": 62.0878,
+        "median": 57.5542,
+        "p95": 102.6469,
+        "min": 37.0965,
+        "max": 153.8384
+      },
+      "flows_ms": {
+        "products": {
+          "n": 2,
+          "mean": 212.2688,
+          "median": 212.2688,
+          "p95": 217.5064,
+          "min": 207.0311,
+          "max": 217.5064
+        },
+        "clients": {
+          "n": 2,
+          "mean": 169.406,
+          "median": 169.406,
+          "p95": 183.1248,
+          "min": 155.6871,
+          "max": 183.1248
+        },
+        "orders": {
+          "n": 2,
+          "mean": 270.1677,
+          "median": 270.1677,
+          "p95": 270.6815,
+          "min": 269.6538,
+          "max": 270.6815
+        },
+        "inventory": {
+          "n": 2,
+          "mean": 169.5125,
+          "median": 169.5125,
+          "p95": 182.7713,
+          "min": 156.2537,
+          "max": 182.7713
+        },
+        "sales": {
+          "n": 2,
+          "mean": 261.4334,
+          "median": 261.4334,
+          "p95": 309.6889,
+          "min": 213.1779,
+          "max": 309.6889
+        },
+        "queries": {
+          "n": 2,
+          "mean": 97.1583,
+          "median": 97.1583,
+          "p95": 102.8867,
+          "min": 91.4298,
+          "max": 102.8867
+        }
+      },
+      "counter_deltas": {
+        "receiver_calls": 0,
+        "eligible": 0,
+        "admitted": 0,
+        "processed": 0,
+        "rejected_unauthorized": 0
+      },
+      "probe_acknowledgements": {},
+      "persisted_states": {},
+      "prediction_counts": {},
+      "observation_ms": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "queue_ms": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "inference_ms": {
+        "n": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "events_with_admission_completion_interval_overlapping_flow": 0,
+      "resources": {}
+    },
+    "B": {
+      "runs": 2,
+      "business_errors": 0,
+      "postconditions_all_passed": true,
+      "business_http_ms": {
+        "n": 38,
+        "mean": 63.1037,
+        "median": 60.386,
+        "p95": 113.125,
+        "min": 37.3587,
+        "max": 122.0563
+      },
+      "flows_ms": {
+        "products": {
+          "n": 2,
+          "mean": 201.7009,
+          "median": 201.7009,
+          "p95": 204.3724,
+          "min": 199.0293,
+          "max": 204.3724
+        },
+        "clients": {
+          "n": 2,
+          "mean": 204.7534,
+          "median": 204.7534,
+          "p95": 221.7833,
+          "min": 187.7235,
+          "max": 221.7833
+        },
+        "orders": {
+          "n": 2,
+          "mean": 291.8409,
+          "median": 291.8409,
+          "p95": 310.3785,
+          "min": 273.3032,
+          "max": 310.3785
+        },
+        "inventory": {
+          "n": 2,
+          "mean": 183.7535,
+          "median": 183.7535,
+          "p95": 192.4971,
+          "min": 175.0099,
+          "max": 192.4971
+        },
+        "sales": {
+          "n": 2,
+          "mean": 226.2084,
+          "median": 226.2084,
+          "p95": 231.0171,
+          "min": 221.3997,
+          "max": 231.0171
+        },
+        "queries": {
+          "n": 2,
+          "mean": 90.9627,
+          "median": 90.9627,
+          "p95": 93.1445,
+          "min": 88.7809,
+          "max": 93.1445
+        }
+      },
+      "counter_deltas": {
+        "receiver_calls": 24,
+        "eligible": 24,
+        "admitted": 24,
+        "processed": 24,
+        "rejected_unauthorized": 0
+      },
+      "probe_acknowledgements": {
+        "202": 24
+      },
+      "persisted_states": {
+        "succeeded": 24
+      },
+      "prediction_counts": {
+        "benign": 24
+      },
+      "observation_ms": {
+        "n": 24,
+        "mean": 109.9017,
+        "median": 92.156,
+        "p95": 206.426,
+        "min": 34.047,
+        "max": 210.28
+      },
+      "queue_ms": {
+        "n": 24,
+        "mean": 52.9972,
+        "median": 31.796,
+        "p95": 159.169,
+        "min": 16.162,
+        "max": 162.31
+      },
+      "inference_ms": {
+        "n": 24,
+        "mean": 1.6158,
+        "median": 1.503,
+        "p95": 2.551,
+        "min": 1.3015,
+        "max": 2.6875
+      },
+      "events_with_admission_completion_interval_overlapping_flow": 22,
+      "resources": {}
+    }
+  },
+  "run_summaries": [
+    {
+      "label": "run-1",
+      "mode": "A",
+      "http_ms": {
+        "n": 19,
+        "mean": 66.0998,
+        "median": 61.4116,
+        "p95": 153.8384,
+        "min": 37.9451,
+        "max": 153.8384
+      },
+      "business_errors": 0,
+      "consistent": true,
+      "counter_deltas": {
+        "receiver_calls": 0,
+        "eligible": 0,
+        "admitted": 0,
+        "processed": 0,
+        "rejected_unauthorized": 0
+      }
+    },
+    {
+      "label": "run-2",
+      "mode": "B",
+      "http_ms": {
+        "n": 19,
+        "mean": 60.264,
+        "median": 56.9126,
+        "p95": 113.125,
+        "min": 39.1396,
+        "max": 113.125
+      },
+      "business_errors": 0,
+      "consistent": true,
+      "counter_deltas": {
+        "receiver_calls": 12,
+        "eligible": 12,
+        "admitted": 12,
+        "processed": 12,
+        "rejected_unauthorized": 0
+      }
+    },
+    {
+      "label": "run-3",
+      "mode": "B",
+      "http_ms": {
+        "n": 19,
+        "mean": 65.9435,
+        "median": 61.7427,
+        "p95": 122.0563,
+        "min": 37.3587,
+        "max": 122.0563
+      },
+      "business_errors": 0,
+      "consistent": true,
+      "counter_deltas": {
+        "receiver_calls": 12,
+        "eligible": 12,
+        "admitted": 12,
+        "processed": 12,
+        "rejected_unauthorized": 0
+      }
+    },
+    {
+      "label": "run-4",
+      "mode": "A",
+      "http_ms": {
+        "n": 19,
+        "mean": 58.0757,
+        "median": 55.1624,
+        "p95": 102.6469,
+        "min": 37.0965,
+        "max": 102.6469
+      },
+      "business_errors": 0,
+      "consistent": true,
+      "counter_deltas": {
+        "receiver_calls": 0,
+        "eligible": 0,
+        "admitted": 0,
+        "processed": 0,
+        "rejected_unauthorized": 0
+      }
+    }
+  ],
+  "execution_completed": true,
+  "integration": {
+    "integration_id": "int_4c70bdb946e34063b6b4f3e5e0b35bfd",
+    "status": "revoked",
+    "total_rows_including_warmup": 36,
+    "total_states": {
+      "succeeded": 36
+    }
+  },
+  "qa_temporary_stack_removed": true,
+  "ml_historical_volumes_preserved": true,
+  "cleanup_errors": [],
+  "measured_runs_completed": 4
+}

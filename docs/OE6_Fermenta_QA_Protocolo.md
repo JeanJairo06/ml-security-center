@@ -1,6 +1,6 @@
 # OE6.04 · Preparación de Fermenta QA y protocolo propuesto
 
-**Versión:** 1.1 · 7 de diciembre de 2026. **Estado vigente:** validación HTTP QA y evaluación nativa explícita realizadas por canales independientes; E3–E5 no ejecutados. **Referencias ML Security Center:** preparación `dfd0796`–`3821e11`, rama `feature/oe6-gateway`. [Plan Maestro](Plan_Maestro_OE6.md), secciones 23–24. [Preparación histórica](../reports/oe6/oe604_fermenta_preparacion.json) · [Validación HTTP y nativa](../reports/oe6/oe604_fermenta_validacion_20261207.json). Las secciones 1–7 conservan el corte preparatorio; la sección 8 actualiza resultados y pendientes.
+**Versión:** 1.2 · mediciones del 7 de diciembre y cierre del 8 de diciembre de 2026. **Estado vigente:** validación HTTP, evaluación nativa y comparación operativa preliminar por sondas explícitas realizadas; E3–E5 no ejecutados. **Referencias ML Security Center:** preparación `dfd0796`–`3821e11`, validación `d051323`, rama `feature/oe6-gateway`. [Plan Maestro](Plan_Maestro_OE6.md), secciones 23–25. [Preparación histórica](../reports/oe6/oe604_fermenta_preparacion.json) · [Validación HTTP y nativa](../reports/oe6/oe604_fermenta_validacion_20261207.json). Las secciones 1–7 conservan el corte preparatorio; las secciones 8–9 actualizan resultados y pendientes.
 
 ## 1. Autorización, versión y aislamiento
 
@@ -200,3 +200,94 @@ La identidad `int_81505426fff04eb79888f7a46a528af9` se **revocó mediante el API
 Quedan acreditadas la topología representativa para HTTP, las seis postcondiciones funcionales y la inferencia explícita acotada. Permanecen pendientes: fidelidad de representación y perfil de elegibilidad (la exclusión histórica 0/12 no cambió), criterios operativos abiertos de OE6.02, presupuestos y diseño muestral ratificados, cuentas/custodia de campaña, segregación persistente de resultados explícitos y configuración comparable de E3/E4/E5. No se verificaron rendimiento, degradación, entrega WebSocket ni navegador visual completo.
 
 **Dictamen vigente:** progreso funcional y predictivo descriptivo acreditado, con incidencias preparatorias registradas; **no listo para el experimento definitivo E3–E5**. No se amplió captura, no se modificó la lógica empresarial ni se conectó Fermenta al Gateway ML. F03 y las doce fixtures mantienen su integridad. OE6.02 continúa abierto e Inmobiliaria permanece fuera del alcance.
+
+## 9. Evaluación operativa preliminar: ejecución simultánea A/B
+
+**Objeto y preespecificación.** Se midió el cliente empresarial ya acreditado con Fermenta QA y ML Security Center encendidos simultáneamente. [Plan congelado antes de medir](../benchmarks/fermenta_qa/operational_plan.json), hash `13958f03…0f42e09`. No es una auditoría nueva de funcionalidad, una prueba de estrés ni ejecución definitiva E3–E5.
+
+### 9.1. Alcance de eventos y modalidades
+
+El colector no admite las doce proyecciones JSON de negocio. Para evaluar su recorrido real sin cambiar exclusiones se reutilizó la sonda benigna de OE6.03: **`GET /products?category=fictional`, longitud observada 0**, enviada directamente al receptor autenticado. Su contenido está fijado en el plan y no se obtiene del request, respuesta, sesión, snapshot ni resultado funcional de Fermenta. La representación la produce el colector vigente, incluido Body `not_captured`. No se enviaron las doce proyecciones al colector ni se cambió su elegibilidad histórica 0/12.
+
+| Condición | Modalidad A | Modalidad B |
+|---|---|---|
+| Fermenta y ML Security Center | Once servicios persistentes encendidos | Los mismos once servicios encendidos |
+| Negocio | Seis flujos originales, un cliente serial | Los mismos flujos, orden y cliente serial |
+| Eventos explícitos | Ninguno | Dos repeticiones de la sonda por flujo, emisor serial independiente |
+| Captura empresarial | Ninguna | Ninguna |
+| Reset antes de corrida | Mismo snapshot MySQL QA y vaciado del Redis exclusivo de Fermenta | Igual |
+
+Por ejecución: un calentamiento B excluido, seguido de **A–B–B–A**, dos corridas medidas por modalidad, pausa fija de 0,5 s tras cada flujo y drenaje máximo de 20 s. Concurrencia empresarial 1, emisor de sondas 1 y worker existente serial; sin saturación ni fallos inducidos. Cada corrida medida produjo 19 medidas de `get/update`: 6 GET y 13 POST Livewire, excluyendo login. Los flujos completos se midieron aparte, sin login, pausas ni coste de encolar previamente las sondas en el cliente. Los eventos se emitieron de forma asíncrona durante esos flujos.
+
+Se conservaron imágenes/versiones del despliegue anterior y las protecciones originales. Solo el cliente de prueba se conectó a ambas redes privadas; los servicios de Fermenta no se conectaron al observador. ML Security Center conservó su publicación web en loopback; no se inició el Gateway de investigación. La restauración no borró ni reinició los resultados, contadores o modelo de ML Security Center. El snapshot fue común dentro de cada ejecución; sus hashes se registran sin publicar sus datos ficticios ni hashes de contraseñas.
+
+### 9.2. Primera comparación: latencias y continuidad
+
+[Evidencia primaria](../reports/oe6/oe604_operacion_preliminar_20261207.json). Las cuatro corridas completaron los seis flujos y las postcondiciones de negocio: producto y cliente actualizados, pedido y venta válidos, stock 101, dos movimientos y cero jobs fallidos. **Cero errores empresariales**; son 12 ejecuciones de flujo por modalidad, repeticiones del mismo conjunto y no muestras empresariales independientes.
+
+| Tiempo cliente de `get/update`, ms | A, sin sondas | B, con sondas |
+|---|---:|---:|
+| N de medidas | 38 | 38 |
+| Media | 62,0878 | 63,1037 |
+| Mediana | 57,5542 | 60,3860 |
+| p95, rango más próximo | 102,6469 | 113,1250 |
+| Máximo | 153,8384 | 122,0563 |
+
+La diferencia descriptiva B−A fue **+1,0159 ms en media (+1,636 %) y +10,4781 ms en p95**. Se conservan las corridas individuales en el JSON: la variación entre corridas supera la pequeña diferencia de medias. No se atribuye causalmente esa diferencia a F03 ni se contrasta con un presupuesto/SLO aprobado. Las medidas incluyen lectura y procesamiento local del cliente HTTP; no son tiempo puro de servidor ni telemetría de navegador.
+
+### 9.3. Demora de sondas y conciliación
+
+Primera comparación, B: **24 respuestas 202, 24 elegibles, 24 admitidas, 24 procesadas y 24 filas `succeeded`**, todas `benign`, sin rechazo, fallo o pendiente al cierre. A tuvo delta cero de eventos. El calentamiento quedó separado: 12 filas exitosas adicionales, no incluidas en los indicadores medidos. La identidad de esta ejecución contiene 36 resultados segregados.
+
+| Métrica existente del worker/servicio, ms, N=24 | Media | Mediana | p95 |
+|---|---:|---:|---:|
+| `observation_ms` | 109,9017 | 92,1560 | 206,4260 |
+| `queue_ms` | 52,9972 | 31,7960 | 159,1690 |
+| `inference_ms` informado por FastAPI | 1,6158 | 1,5030 | 2,5510 |
+
+`observation_ms` va desde `accepted_at` hasta el cálculo del resultado en el worker **antes de su escritura final**; no incluye disponibilidad del Dashboard ni es demora desde la solicitud empresarial. `queue_ms` incluye el tiempo desde esa aceptación hasta empezar a procesar el evento. `inference_ms` de FastAPI comprende transformación/predicción, con parsing fuera de ese tramo; no es exactamente la misma medida que la pasada nativa de la sección 8. Los intervalos registrados `occurred_at`–`completed_at` de 22/24 sondas se solaparon con ventanas de flujo empresarial, sin demostrar por sí solos coincidencia exacta de CPU.
+
+Esta conciliación acredita el circuito de **sondas de prueba** por colector → Redis → worker → F03 → SQLite. No acredita detección sobre las operaciones empresariales, cobertura de Livewire, monitorización transparente ni una nueva estimación predictiva de la población de Fermenta.
+
+### 9.4. Captura de recursos y repetición instrumentada
+
+La primera ejecución produjo `resources: {}`: el lector descartaba el JSON de `docker stats` por los códigos ANSI que Docker añadió al flujo. Eso significa **recurso no acreditado**, no CPU/RAM cero. Se mantuvo íntegro ese archivo. Se corrigió únicamente el lector de telemetría y se verificó la decodificación en un contenedor auxiliar aislado, retirado al terminar.
+
+Para completar el requisito afectado se hizo una [repetición instrumentada separada](../reports/oe6/oe604_operacion_recursos_20261207.json), con el **mismo plan/hash A–B–B–A**, calentamiento, flujos y carga acotada, y otra identidad temporal. No se seleccionó la repetición por sus latencias ni se combinaron ambos conjuntos como una muestra única. La repetición obtuvo 3.850 lecturas globales de CLI durante la sesión, sin errores de decodificación; tras filtrar ventanas medidas hubo **22 lecturas por servicio en A y 17 en B**, para los once servicios (429 lecturas seleccionadas). Los refrescos del CLI pueden repetir datos de un intervalo: no son observaciones estadísticas independientes.
+
+Motor Docker observado: 12 CPU lógicas y 10.427.711.488 bytes de memoria disponible al motor. No hubo reservas exclusivas de CPU/RAM ni control de otras cargas del host. CPU es el porcentaje informado por Docker; memoria es uso informado por el CLI con caché descontada en Linux, **no RSS ni máximo absoluto del proceso**. El generador y las herramientas de medición no se incluyeron entre los once servicios.
+
+| Servicio, repetición instrumentada | CPU media A / B, % Docker | Memoria máxima muestreada A / B, MiB |
+|---|---:|---:|
+| PHP-FPM Fermenta | 37,1173 / 21,8094 | 82,66 / 83,16 |
+| MySQL Fermenta | 17,0200 / 5,1553 | 530,70 / 503,60 |
+| Motor F03 | 0,3541 / 4,6418 | 104,60 / 104,90 |
+| Colector ML | 13,8009 / 4,1194 | 34,24 / 25,61 |
+| Worker ML | 0,0155 / 0,7494 | 24,85 / 25,52 |
+
+El JSON contiene los demás servicios y conteos de lectura. Las ventanas de CPU del CLI son aproximadas y pueden incluir actividad cercana a los límites de corrida; estos valores no identifican el consumo exclusivo de cada operación ni una sobrecarga causal del observador.
+
+La repetición también terminó sin errores ni inconsistencias: B tuvo 24 sondas medidas exitosas más 12 de calentamiento. Su demora media registrada fue 107,6229 ms (p95 167,2070); 21/24 intervalos se solaparon con ventanas de flujo. **Sus latencias no reprodujeron el pequeño cambio de la primera comparación:** A media 121,8907 ms y p95 383,1848; B media 60,3169 ms y p95 106,6931. La última corrida A tuvo media 181,0649 ms y un máximo de 1.281,1124 ms. Se retuvo ese valor sin descartarlo y sin atribuirlo a una causa no verificada; no se afirma una mejora por procesar sondas. Esta variabilidad refuerza el límite de interpretación causal y la necesidad de un diseño definitivo ratificado.
+
+### 9.5. Segregación, cierre y dictamen
+
+| Ejecución | Identidad exclusiva | Medidas / calentamiento / total persistido | Estado final |
+|---|---|---|---|
+| Comparación inicial | `int_4c70bdb946e34063b6b4f3e5e0b35bfd` | 24 / 12 / 36 `succeeded` | `revoked` |
+| Repetición instrumentada | `int_fbd92e7f7c2f437aadd2b097f9c2a72a` | 24 / 12 / 36 `succeeded` | `revoked` |
+
+Las 72 filas de resultado permanecen segregadas en SQLite, sin cuerpos ni solicitudes: las primeras 12 de cada identidad corresponden al calentamiento, según el orden prefijado y los deltas registrados. Los dos conjuntos de rendimiento no se agrupan. Las identidades se revocaron por el API existente; secretos y dumps ficticios temporales se eliminaron, se retiraron contenedores/redes y los volúmenes MySQL nuevos de QA. Los scripts no eliminaron la baseline SQLite previa y se verificó la conservación de todos los volúmenes históricos de ML Security Center. No se alteraron F03, sus doce fixtures, el contrato, datasets, captura ni cambios locales preexistentes de Fermenta.
+
+**Estado temporal al cierre:** una inspección posterior encontró `/tmp/opencode` vacío; no se determinó aquí la causa de esa retirada. Por tanto no se acredita que la copia QA ni su baseline local sigan disponibles. Los informes del repositorio y los volúmenes Docker históricos sí permanecen. Una consulta final, con el volumen montado en solo lectura y sin servicios escritores activos, confirmó **36 filas `succeeded` y estado `revoked` para cada identidad**. Antes de otra corrida debe recrearse la copia autorizada y sus datos conforme a la sección 2; `/tmp` no se considera almacenamiento persistente de evidencias. No se repitieron los experimentos para reponer esos temporales.
+
+Reproducción autorizada, desde el repositorio, tras recrear la copia/baseline de la sección 2 si ya no existen. Se requieren las imágenes declaradas y assets compilados; si faltan, construirlos desde el lock sin copiar un `.env` real. Usar nombres nuevos de salida (nunca sobrescribir evidencia):
+
+```bash
+QA=/tmp/opencode/fermenta-qa-fb7e385
+test -f "$QA/public/build/manifest.json" || docker run --rm --user "$(id -u):$(id -g)" --mount "type=bind,src=$QA,dst=/app" --workdir /app node:20-alpine sh -c 'npm ci --ignore-scripts && npm run build'
+python3 benchmarks/fermenta_qa/operational_run.py reports/oe6/nueva_comparacion.json
+# Solo si una incidencia concreta justifica una ejecución suplementaria:
+python3 benchmarks/fermenta_qa/operational_run.py reports/oe6/nuevo_suplemento.json nueva_comparacion.json
+```
+
+**Dictamen:** se acredita continuidad funcional **nominal** de la carga pequeña y procesamiento simultáneo de sondas explícitas, con admisión/procesamiento conciliados y una captura de recursos acreditada en la repetición. Las condiciones funcionales fueron equivalentes dentro de cada ejecución, pero las pocas corridas y la variabilidad observada impiden estimar una sobrecarga causal, aprobar un SLO o afirmar generalización. Los presupuestos, concurrencia/muestreo definitivos, fidelidad/elegibilidad y escenarios de degradación siguen pendientes. **OE6.02 permanece abierto y E3–E5 no se declaran ejecutados.** Inmobiliaria permanece fuera del alcance.

@@ -1,0 +1,9 @@
+services:
+  client:
+    entrypoint: [python, /qa/operational_client.py]
+    networks: [qa, explicit-events]
+
+networks:
+  explicit-events:
+    external: true
+    name: ml-security-center_oe6-observation

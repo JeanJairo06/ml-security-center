@@ -85,6 +85,40 @@ class FunctionalClient:
         self.update("auth.login", {"email": "qa-operator@example.test", "password": password}, "login")
         assert not self.get("/profile").endswith("/login"), "Login HTTP no completado"
 
+    def perform_flow(self, stage):
+        if stage == "products":
+            self.get("/products/purchase-sales")
+            self.modal("products.product-form", {"id": 1, "type": "purchase_sale"})
+            self.update("products.product-form", {"state.name": "Producto QA A HTTP"}, "save")
+        elif stage == "clients":
+            self.get("/clients")
+            self.modal("clients.client-form", {"clientId": 1})
+            self.update("clients.client-form", {"state.last_name": "Ficticio HTTP"}, "save")
+        elif stage == "orders":
+            self.get("/orders/create")
+            self.update("orders.order-form", {
+                "state.client_id": 1, "state.pickup_date": (date.today() + timedelta(days=2)).isoformat(),
+            }, "nextStep")
+            self.update("orders.order-form", {"selectedProductId": 1, "calculatedQuantity": 2}, "confirmAddProduct")
+            self.update("orders.order-form", method="nextStep")
+            self.update("orders.order-form", {"state.delivery_type": "pickup"}, "save")
+        elif stage == "inventory":
+            self.get("/production/stock-movements")
+            self.modal("products.stock-adjustment-form", {"productId": 1, "mode": "adjustment"})
+            self.update("products.stock-adjustment-form", {
+                "adjustmentMode": "direct", "quantity": "2.000", "reason": "Recuento ficticio HTTP QA",
+            }, "save")
+        elif stage == "sales":
+            self.get("/sales-point")
+            self.update("sales.sales-point", method="addProduct", params=[1])
+            _, effects = self.update("sales.sales-point", method="confirmSale", params=["10.00", False, None])
+            assert any(event["name"] == "sale-completed" for event in effects.get("dispatches", [])), "Venta no confirmada"
+        elif stage == "queries":
+            self.get("/sales/accounts-receivable")
+            self.update("sales.accounts-receivable", {"search": "Cliente QA"})
+        else:
+            raise ValueError("Flujo fuera del protocolo")
+
 
 def main():
     credentials = json.load(sys.stdin)
@@ -96,38 +130,7 @@ def main():
         del credentials
         requested = sys.argv[1:] or ["products", "clients", "orders", "inventory", "sales", "queries"]
         for stage in requested:
-            if stage == "products":
-                client.get("/products/purchase-sales")
-                client.modal("products.product-form", {"id": 1, "type": "purchase_sale"})
-                client.update("products.product-form", {"state.name": "Producto QA A HTTP"}, "save")
-            elif stage == "clients":
-                client.get("/clients")
-                client.modal("clients.client-form", {"clientId": 1})
-                client.update("clients.client-form", {"state.last_name": "Ficticio HTTP"}, "save")
-            elif stage == "orders":
-                client.get("/orders/create")
-                client.update("orders.order-form", {
-                    "state.client_id": 1, "state.pickup_date": (date.today() + timedelta(days=2)).isoformat(),
-                }, "nextStep")
-                client.update("orders.order-form", {"selectedProductId": 1, "calculatedQuantity": 2}, "confirmAddProduct")
-                client.update("orders.order-form", method="nextStep")
-                client.update("orders.order-form", {"state.delivery_type": "pickup"}, "save")
-            elif stage == "inventory":
-                client.get("/production/stock-movements")
-                client.modal("products.stock-adjustment-form", {"productId": 1, "mode": "adjustment"})
-                client.update("products.stock-adjustment-form", {
-                    "adjustmentMode": "direct", "quantity": "2.000", "reason": "Recuento ficticio HTTP QA",
-                }, "save")
-            elif stage == "sales":
-                client.get("/sales-point")
-                client.update("sales.sales-point", method="addProduct", params=[1])
-                _, effects = client.update("sales.sales-point", method="confirmSale", params=["10.00", False, None])
-                assert any(event["name"] == "sale-completed" for event in effects.get("dispatches", [])), "Venta no confirmada"
-            elif stage == "queries":
-                client.get("/sales/accounts-receivable")
-                client.update("sales.accounts-receivable", {"search": "Cliente QA"})
-            else:
-                raise ValueError("Flujo fuera del protocolo")
+            client.perform_flow(stage)
             completed.append(stage)
         print(json.dumps({"completed_flows": completed, "http_counts": client.counts, "errors": 0,
                           "controls": "login, sesión, CSRF, snapshots firmados y permisos originales; sin bypass"}))

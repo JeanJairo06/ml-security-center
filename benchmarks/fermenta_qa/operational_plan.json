@@ -1,0 +1,22 @@
+{
+  "version": "oe604.operational.preliminary.v1",
+  "modalities": {"A": "Ambas pilas encendidas; sin eventos explícitos", "B": "Mismas pilas y flujos; sondas explícitas independientes"},
+  "measured_order": ["A", "B", "B", "A"],
+  "warmup": {"runs": 1, "mode": "B", "excluded_from_measured_results": true},
+  "flows": ["products", "clients", "orders", "inventory", "sales", "queries"],
+  "business_concurrency": 1,
+  "probe_sender_concurrency": 1,
+  "probes_per_flow_in_B": 2,
+  "pause_after_each_flow_seconds": 0.5,
+  "drain_timeout_seconds": 20,
+  "state_restoration": "Mismo snapshot MySQL QA antes de cada corrida; Redis exclusivo de Fermenta vaciado; sin reiniciar F03 ni borrar evidencias ML",
+  "probe": {"method": "GET", "uri": "/products?category=fictional", "observed_content_length": "0"},
+  "probe_provenance": "Sonda benigna ya definida en OE6.03 y observation/tests/test_observation.py; no procede del tráfico ni de los cuerpos de Fermenta",
+  "http_latency_scope": "Tiempo cliente de get/update, lectura y procesamiento local; login excluido; misma instrumentación en A/B",
+  "flow_latency_scope": "Flujo de negocio completo en cliente; excluye envío explícito previo, login y pausas",
+  "resource_sampling": "docker stats continuo sobre los 11 servicios persistentes, filtrado por ventanas de corrida; generador y herramientas excluidos",
+  "admission_reconciliation": "Deltas de contadores y filas SQLite segregadas por identidad; calentamiento separado; todos los fallos/pendientes conservados",
+  "statistical_scope": "Dos corridas por modalidad; comparación descriptiva, sin prueba causal, SLO ni experimento E3–E5",
+  "capture_changes": false,
+  "twelve_business_projections_used_as_collector_events": false
+}

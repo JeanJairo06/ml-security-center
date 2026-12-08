@@ -1,0 +1,57 @@
+services:
+  mysql:
+    image: sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    cpus: 2.0
+    mem_limit: 1g
+  redis:
+    image: sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf
+    cpus: 0.5
+    mem_limit: 128m
+  php:
+    image: sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf
+    cpus: 2.0
+    mem_limit: 768m
+  queue:
+    image: sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf
+    cpus: 0.5
+    mem_limit: 256m
+  reverb:
+    image: sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf
+    cpus: 0.5
+    mem_limit: 256m
+  nginx:
+    image: sha256:db35bfc6b2951e7f8a72db5db120288c127ffaeeb4a6d4b95a26fead017d5913
+    cpus: 0.5
+    mem_limit: 128m
+  client:
+    image: sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+    entrypoint: [python, /qa/proxy_cost_client.py]
+    cpus: 1.0
+    mem_limit: 256m
+
+  gateway:
+    image: sha256:f5e54acfa8b696525ef4637f4c014e5a1fab1bf72cb2bc57a5cc4fb0da320bb3
+    entrypoint: [nginx, -c, /etc/nginx/proxy-only.conf, -g, 'daemon off;']
+    volumes:
+      - ./proxy_only.conf:/etc/nginx/proxy-only.conf:ro
+    depends_on: [nginx]
+    cpus: 0.5
+    mem_limit: 128m
+    networks:
+      qa: {}
+      proxy-front:
+        aliases: [app.fermenta.test]
+
+  client-gateway:
+    image: sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+    profiles: [client]
+    entrypoint: [python, /qa/proxy_cost_client.py]
+    volumes:
+      - ./:/qa:ro
+    cpus: 1.0
+    mem_limit: 256m
+    networks: [proxy-front]
+
+networks:
+  proxy-front:
+    internal: true

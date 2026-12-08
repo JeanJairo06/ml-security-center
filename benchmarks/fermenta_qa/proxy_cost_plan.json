@@ -1,0 +1,100 @@
+{
+  "version": "oe604.gateway.proxy-cost.paired.v1",
+  "state": "proposed_pending_tesista_ratification_and_advisor_methodological_validation",
+  "definitive_campaign_authorized": false,
+  "source_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+  "modalities": {
+    "E3": "Cliente en red qa -> Nginx empresarial -> PHP-FPM; Gateway detenido.",
+    "E4": "Mismo origen lógico; cliente en proxy-front -> Gateway proxy-only -> mismo Nginx/PHP-FPM."
+  },
+  "observation_enabled": false,
+  "inference_enabled": false,
+  "e5_enabled": false,
+  "functional_feasibility_budget": {
+    "order": ["E3", "E4"],
+    "suites_per_mode": 1,
+    "warmup_suites": 0,
+    "latency_use": "Diagnóstico de instrumentación, excluido de estimación de coste y elección del tamaño muestral.",
+    "acceptance": "Seis flujos, 19 llamadas get/update sin error, ocho postcondiciones originales y estado inicial restaurado por modalidad; ruta y ausencia de observación verificadas."
+  },
+  "flows": ["products", "clients", "orders", "inventory", "sales", "queries"],
+  "business_concurrency": 1,
+  "pause_after_each_flow_seconds": 0.5,
+  "http_timeout_seconds": 20,
+  "paired_blocks": 12,
+  "measured_suites_per_cell": 5,
+  "warmup_suites_per_cell": 1,
+  "order_generation": "random.Random(20261208).shuffle sobre seis E3-E4 y seis E4-E3; secuencia literal autoritativa.",
+  "block_orders": [
+    ["E4", "E3"], ["E3", "E4"], ["E4", "E3"], ["E3", "E4"],
+    ["E3", "E4"], ["E4", "E3"], ["E4", "E3"], ["E3", "E4"],
+    ["E4", "E3"], ["E3", "E4"], ["E3", "E4"], ["E4", "E3"]
+  ],
+  "state_restoration": "Mismo dump MySQL antes de cada suite (incluido calentamiento); detener worker, importar dump verificado, FLUSHALL solo Redis QA exclusivo, verificar estado inicial y arrancar worker. Nueva sesión HTTP por suite. Nunca borrar volúmenes históricos.",
+  "warmup": "Una suite completa por celda, excluida, seguida de restore antes de medir; calienta código/OS/InnoDB, no preserva sesión/cache Redis. No reiniciar backend entre modalidades. E4 usa Gateway arrancado y calentado; E3 lo mantiene detenido.",
+  "budget": {
+    "measured_cells": 24,
+    "measured_suites": 120,
+    "warmup_suites": 24,
+    "total_suites": 144,
+    "measured_http_method_calls": 2280,
+    "warmup_http_method_calls": 456,
+    "login_method_calls_excluded": 432,
+    "total_http_method_calls_including_login": 3168,
+    "wire_http_requests": "No equiparar a métodos cliente: redirecciones/prerrequisitos internos pueden añadir intercambios.",
+    "measured_business_flows": 720,
+    "warmup_business_flows": 144,
+    "state_restorations": 144,
+    "maximum_wall_minutes_including_setup": 90,
+    "automatic_retries": 0,
+    "adaptive_sample_size_increase": false
+  },
+  "primary_estimand": "Media de d_b=p95(E4,b)-p95(E3,b), ms, 12 bloques; cada p95 de celda usa 95 llamadas de cinco suites, mezcla fija de operaciones.",
+  "secondary_estimands": [
+    "Diferencia entre p95 agrupados por modalidad (1140 llamadas por modalidad), sin tratarlas como unidades independientes.",
+    "Media de r_b=100*d_b/p95(E3,b), solo con bases positivas; reportar también bases y diferencias por bloque.",
+    "Media/mediana/p95/p99 por celda y modalidad, distribución de diferencias emparejadas y duración de los seis flujos.",
+    "Tasa de flujos correctos por tiempo activo (sin login/pausas/restauración); no estimación de capacidad máxima.",
+    "CPU/RAM por servicio y suma de backend más Gateway, con diferencias emparejadas de medias temporales y máximos."
+  ],
+  "quantiles": "Rango más próximo ceil(q*n); en celda n=95, p95 rango 91 y p99 rango 95. Los p95 por flujo con cinco suites son máximos exploratorios.",
+  "uncertainty": {
+    "statistical_unit": "Bloque emparejado, no request, flujo, suite anidada ni lectura de recursos.",
+    "conditional_interval": "Media(d_b) +/- t_0.975,11*s_d/sqrt(12), t=2.201; solo bajo supuesto defendible de bloques aproximadamente independientes/estables. Mostrar secuencia y efecto de orden; si no se sostiene, solo descriptivo y aceptación estadística no concluyente.",
+    "precision_not_guaranteed": true,
+    "target_half_width_ms": 10,
+    "required_paired_sd_for_target_ms_approx": 15.74,
+    "sensitivity_half_width_ms": {"paired_sd_10ms": 6.35, "paired_sd_20ms": 12.71, "paired_sd_50ms": 31.77},
+    "population_generalization_claimed": false,
+    "power_or_population_error_rate_claimed": false,
+    "if_precision_insufficient": "Declarar imprecisión; no ampliar ni repetir por conveniencia. Un presupuesto posterior requeriría decisión nueva y otra evidencia."
+  },
+  "proposed_acceptance_criteria": {
+    "functional": "Cero errores HTTP/de negocio, todas las postcondiciones y los seis flujos correctos en todas las suites; conservar fallos y no reemplazar bloques.",
+    "isolation": "Sin puertos publicados, redes internas, sin claves/servicios/emisores ML, mirror off y ningún upstream observacional en nginx -T.",
+    "absolute_proxy_overhead_ms": 20,
+    "relative_proxy_overhead_percent": 10,
+    "latency_decision": "Ambos límites deben cubrir los extremos superiores de los intervalos condicionales del promedio de diferencias p95 absolutas y relativas. Si falta validez/precisión, no concluyente; no fijar PASS desde estos dos recorridos funcionales.",
+    "gateway_mean_cpu_cores_max": 0.1,
+    "gateway_max_sampled_ram_mib": 64,
+    "incremental_stack_mean_cpu_cores_max": 0.1,
+    "incremental_stack_mean_ram_mib_max": 128,
+    "resource_interpretation": "Guardas de ingeniería propuestas para carga secuencial; CPU/RAM muestreadas, no picos instantáneos ni consumo energético. No son SLO aprobados.",
+    "resource_coverage": "Cada servicio backend en cada celda: al menos cinco filas con marca temporal dentro de ventanas medidas y ningún hueco mayor de 5 s; Gateway E4 igual, E3 detenido/N-A. Duplicación del CLI no implica nuevas muestras independientes. Si falta cobertura, criterio de recursos no evaluable.",
+    "host_condition": "Sin otras cargas Docker y host dedicado durante sesión; registrar 12 vCPU/10427703296 bytes del motor o declarar cambio antes de empezar. Cuotas por servicio fijadas en Compose; sin pinning de CPU.",
+    "stop": "Primer fallo funcional, cambio de integridad/aislamiento, OOM/reinicio, timeout o 90 minutos: parar, conservar parciales/pendientes, no reemplazar ni reintentar. Recursos incompletos invalidan su indicador, no borran latencias."
+  },
+  "resource_limits": {
+    "mysql": {"cpus": 2.0, "memory_mib": 1024},
+    "php": {"cpus": 2.0, "memory_mib": 768},
+    "redis": {"cpus": 0.5, "memory_mib": 128},
+    "queue": {"cpus": 0.5, "memory_mib": 256},
+    "reverb": {"cpus": 0.5, "memory_mib": 256},
+    "nginx": {"cpus": 0.5, "memory_mib": 128},
+    "gateway": {"cpus": 0.5, "memory_mib": 128},
+    "client": {"cpus": 1.0, "memory_mib": 256}
+  },
+  "resource_measurement": "Reutilizar Resources/docker stats continuo durante cada celda; mismas herramientas, incluir seis servicios backend y Gateway (E3 detenido). Indicador primario de recursos sobre ventanas de suites medidas, incluidas pausas fijas de 0.5 s; excluir preparación/restauración/calentamiento/login. Ventanas activas de flujo, sin pausas, solo exploratorias si hay muestras. Media CPU temporal ponderada cuando marcas/intervalos lo permitan; no sumar máximos no simultáneos. Reportar muestras, huecos, errores, host y generador por separado.",
+  "publication": "Agregados por celda/bloque/modalidad, denominadores y errores; ningún cuerpo, URL, cookie, snapshot, token ni credencial. Login/restauración/calientamiento separados. Todos los parciales conservados.",
+  "oe602_closed": false
+}

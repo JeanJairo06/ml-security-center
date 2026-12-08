@@ -1,0 +1,405 @@
+{
+  "evidence_id": "OE604-E3-E4-FUNCTIONAL-FEASIBILITY",
+  "reference_commit": "9a02efb0b6163430e2a057d8f03f974809cc34c8",
+  "source_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+  "started_at_utc": "2026-12-08T20:26:12.639431+00:00",
+  "purpose": "Dos recorridos funcionales; no estimación confirmatoria del coste del proxy.",
+  "functional_order": [
+    "E3",
+    "E4"
+  ],
+  "full_suites_per_mode": 1,
+  "warmup_suites": 0,
+  "definitive_campaign_executed": false,
+  "e5_executed": false,
+  "oe602_closed": false,
+  "observation_or_inference_services_started": false,
+  "native_predictive_evaluations_repeated": false,
+  "source_tree_before": {
+    "tracked_files_verified": 1298,
+    "git_blob_map_sha256": "5f0be3cf07a54c69f7a341f19cd9611226617150ff7f1e67ff32d68a73cd3517",
+    "excluded": [
+      ".env*",
+      ".github/",
+      "CHANGELOG.md",
+      ".styleci.yml (export-ignore)"
+    ]
+  },
+  "original_worktree_before": {
+    "head": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+    "status_sha256": "363ba4d7c5300cf064748cf388283dcffac641623cdc928a3005bff392f11ec7",
+    "diff_sha256": "2495cb5db12b926e6e96b4f003ff40c446262690f44cf3364c3e3d4e3ea342d4",
+    "untracked_sha256": {
+      "Docs/architecture/PHP_SECURITY_PATCH_2026-10-21.md": "c7b31c98a6447d32268f976f44555d022274ba3146cff4ec54a9cf704bc6eed0",
+      "promote-php-runtime.sh": "df2dadd0919ceadc40091cb470fb7955e570a514ddb56ee2a6de547dbdb36833"
+    }
+  },
+  "protected_sha256_before": {
+    "inference/models/F03/model.joblib": "9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f",
+    "inference/models/F03/manifest.json": "cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20",
+    "benchmarks/fermenta_qa/benign_v1/collection.json": "85c125533c46a42cf74d5a15d0b7523d4b20a4b2097dfdfd3a646143d2b65ce8",
+    "benchmarks/fermenta_qa/benign_v1/freeze.json": "f0ca85e8a6ccdf595f31116e7caa4cbb988812895852262ff17363e51e762680",
+    "benchmarks/inmobiliaria_qa/benign_v1/collection.json": "328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8",
+    "benchmarks/inmobiliaria_qa/benign_v1/freeze.json": "418d206d87581ef755da730d05557e48f265b2ec78304891f7ef0c02cc87b4d4",
+    "reports/oe6/benign_v1_evaluation/results.json": "7d9b858aac3ba9897dcfbba1d533e39df652dac5cfa4f67935254b6c380d8973",
+    "reports/oe6/inmobiliaria_benign_v1_evaluation/results.json": "617ca98e591ddc5053fbe116fbcb7995738cfbdecff26a7fc364b4ef6d356b62"
+  },
+  "modalities": {
+    "E3": {
+      "initial_state": {
+        "checks": {
+          "single_company": true,
+          "single_user": true,
+          "three_products_including_bakery_fixture": true,
+          "original_product": true,
+          "initial_stock": true,
+          "no_orders": true,
+          "no_sales": true,
+          "no_stock_movements": true,
+          "no_failed_jobs": true
+        },
+        "all_passed": true
+      },
+      "postconditions": {
+        "postconditions": {
+          "product_updated": true,
+          "client_updated": true,
+          "order_created": true,
+          "sale_confirmed_and_paid": true,
+          "sale_amount": true,
+          "stock_reconciled": true,
+          "stock_movements": true,
+          "no_failed_jobs": true
+        },
+        "all_passed": true
+      },
+      "route_target_verified": true,
+      "active_services": [
+        "mysql",
+        "nginx",
+        "php",
+        "queue",
+        "redis",
+        "reverb"
+      ],
+      "business_errors": 0,
+      "completed_flows": 6,
+      "planned_flows": 6,
+      "timed_http_calls": 19,
+      "timed_http_failures": 0,
+      "http_counts_including_login": {
+        "get_200": 8,
+        "livewire_post_200": 14
+      },
+      "http_diagnostic_ms": {
+        "n": 19,
+        "mean": 72.1777,
+        "median": 69.7537,
+        "p95": 125.1774,
+        "min": 39.1245,
+        "max": 125.1774
+      },
+      "flows_diagnostic_ms": {
+        "products": 266.3485,
+        "clients": 214.7287,
+        "orders": 338.5368,
+        "inventory": 192.7088,
+        "sales": 259.6663,
+        "queries": 99.6721
+      },
+      "resources": {
+        "oe604-fermenta-proxy-cost-mysql-1": {
+          "samples": 9,
+          "cpu_percent_mean": 6.3367,
+          "cpu_percent_max": 9.41,
+          "used_mib_mean": 525.578,
+          "used_mib_max": 525.8
+        },
+        "oe604-fermenta-proxy-cost-nginx-1": {
+          "samples": 9,
+          "cpu_percent_mean": 0.32,
+          "cpu_percent_max": 0.45,
+          "used_mib_mean": 13.699,
+          "used_mib_max": 14.32
+        },
+        "oe604-fermenta-proxy-cost-php-1": {
+          "samples": 9,
+          "cpu_percent_mean": 36.4133,
+          "cpu_percent_max": 83.81,
+          "used_mib_mean": 108.911,
+          "used_mib_max": 118.4
+        },
+        "oe604-fermenta-proxy-cost-queue-1": {
+          "samples": 9,
+          "cpu_percent_mean": 0.0711,
+          "cpu_percent_max": 0.12,
+          "used_mib_mean": 38.734,
+          "used_mib_max": 39.17
+        },
+        "oe604-fermenta-proxy-cost-redis-1": {
+          "samples": 9,
+          "cpu_percent_mean": 0.8289,
+          "cpu_percent_max": 1.06,
+          "used_mib_mean": 6.051,
+          "used_mib_max": 6.129
+        },
+        "oe604-fermenta-proxy-cost-reverb-1": {
+          "samples": 9,
+          "cpu_percent_mean": 0.3044,
+          "cpu_percent_max": 1.06,
+          "used_mib_mean": 41.517,
+          "used_mib_max": 41.85
+        }
+      },
+      "resource_decode_errors": 0,
+      "all_active_services_have_samples": true
+    },
+    "E4": {
+      "initial_state": {
+        "checks": {
+          "single_company": true,
+          "single_user": true,
+          "three_products_including_bakery_fixture": true,
+          "original_product": true,
+          "initial_stock": true,
+          "no_orders": true,
+          "no_sales": true,
+          "no_stock_movements": true,
+          "no_failed_jobs": true
+        },
+        "all_passed": true
+      },
+      "postconditions": {
+        "postconditions": {
+          "product_updated": true,
+          "client_updated": true,
+          "order_created": true,
+          "sale_confirmed_and_paid": true,
+          "sale_amount": true,
+          "stock_reconciled": true,
+          "stock_movements": true,
+          "no_failed_jobs": true
+        },
+        "all_passed": true
+      },
+      "route_target_verified": true,
+      "active_services": [
+        "gateway",
+        "mysql",
+        "nginx",
+        "php",
+        "queue",
+        "redis",
+        "reverb"
+      ],
+      "business_errors": 0,
+      "completed_flows": 6,
+      "planned_flows": 6,
+      "timed_http_calls": 19,
+      "timed_http_failures": 0,
+      "http_counts_including_login": {
+        "get_200": 8,
+        "livewire_post_200": 14
+      },
+      "http_diagnostic_ms": {
+        "n": 19,
+        "mean": 61.6751,
+        "median": 57.704,
+        "p95": 112.3608,
+        "min": 40.7915,
+        "max": 112.3608
+      },
+      "flows_diagnostic_ms": {
+        "products": 182.2152,
+        "clients": 189.4887,
+        "orders": 292.0282,
+        "inventory": 175.2468,
+        "sales": 238.835,
+        "queries": 94.2651
+      },
+      "resources": {
+        "oe604-fermenta-proxy-cost-gateway-1": {
+          "samples": 8,
+          "cpu_percent_mean": 0.22,
+          "cpu_percent_max": 0.32,
+          "used_mib_mean": 2.964,
+          "used_mib_max": 3.156
+        },
+        "oe604-fermenta-proxy-cost-mysql-1": {
+          "samples": 8,
+          "cpu_percent_mean": 5.8425,
+          "cpu_percent_max": 12.12,
+          "used_mib_mean": 541.3,
+          "used_mib_max": 541.5
+        },
+        "oe604-fermenta-proxy-cost-nginx-1": {
+          "samples": 8,
+          "cpu_percent_mean": 0.2375,
+          "cpu_percent_max": 0.38,
+          "used_mib_mean": 13.89,
+          "used_mib_max": 14.13
+        },
+        "oe604-fermenta-proxy-cost-php-1": {
+          "samples": 8,
+          "cpu_percent_mean": 22.87,
+          "cpu_percent_max": 40.95,
+          "used_mib_mean": 120.475,
+          "used_mib_max": 121.1
+        },
+        "oe604-fermenta-proxy-cost-queue-1": {
+          "samples": 8,
+          "cpu_percent_mean": 0.0575,
+          "cpu_percent_max": 0.07,
+          "used_mib_mean": 38.525,
+          "used_mib_max": 38.95
+        },
+        "oe604-fermenta-proxy-cost-redis-1": {
+          "samples": 8,
+          "cpu_percent_mean": 0.7125,
+          "cpu_percent_max": 0.91,
+          "used_mib_mean": 7.807,
+          "used_mib_max": 8.023
+        },
+        "oe604-fermenta-proxy-cost-reverb-1": {
+          "samples": 8,
+          "cpu_percent_mean": 0.05,
+          "cpu_percent_max": 0.12,
+          "used_mib_mean": 42.013,
+          "used_mib_max": 42.21
+        }
+      },
+      "resource_decode_errors": 0,
+      "all_active_services_have_samples": true
+    }
+  },
+  "timings_are_instrumentation_diagnostics_only": true,
+  "code_sha256": {
+    "proxy_cost_feasibility.py": "c4d4c5f9b1158c8b339f0aa884c0ec995b0970638090ed498a86084557b131b2",
+    "proxy_cost_client.py": "5732aa7b13046ae138d1719ff0e59d7039b3f5b0a1554507b9179a6cf8a6f4be",
+    "compose.proxy-cost.yaml": "9010add0a3863304b6b5b3ba29885791331ea85a0c436433f83e3eaf218ab70e",
+    "proxy_only.conf": "0f59076090672fbfa1da69af8766f81027de5f0719d625cae7e43eba7c2431ed",
+    "verify_proxy_initial.php": "eea1541bd1886ba42db4c850ad610ad599ae0b5da72b71b01c0f16b72ea37b00",
+    "proxy_cost_plan.json": "cab150e3e905eb77cad805223d6fd54e747921584b7eb079536b9d38bc7bec77",
+    "proxy_cost_analysis.py": "01df236a8ad73be8fe334bd1129f8f45c445985656009195169338bf6793e8f1",
+    "http_client.py": "a300efe10b4f45b5b871969bc567e3af978b82caac7ebc14bbf6a90a5ec5b8b1",
+    "operational_client.py": "d07cbc702fb1acab7ee33618350c8f430dd092eb9c833f4619cfa0953aa5b4e9",
+    "operational_run.py": "acce85035da4dea51a344f544d0f9f700858b205c7c033056d17cd379ac3ebcd"
+  },
+  "dependency_preparation": {
+    "composer_packages_verified": 162,
+    "installed_node_packages_verified": 93,
+    "composer_lock_sha256": "07a7642a737971b2031dc3ef08521ce84bba0785220e07f237a760326cc3a208",
+    "package_lock_sha256": "c6b6a9afe743a72f8f34e64c399ad03dfb1af3634863e80b9028553be27661be",
+    "assets_manifest_sha256": "ccaf45285b97900fd8e9e5dfd98d096442705bd133929553b39d0dcb384044dc",
+    "php_dependencies": "Copia de vendor local cotejada con los 162 paquetes lock, sin modificar original.",
+    "asset_build": "Caché original discordante en axios/follow-redirects; preparación offline incompleta por tarballs/metadatos ausentes. npm ci exacto con scripts de instalación/auditoría deshabilitados y build en contenedor de construcción separado con acceso al registro, antes de crear secretos/datos QA; runtime QA solo en redes internas.",
+    "dependency_versions_changed": false
+  },
+  "backend_deployment_config_sha256": "81abbbaba281ede4b1c94793a3dcae5a5ef4b6f9ae57f805e5d58f0c34c4dfae",
+  "engine": "12 10427703296 linux",
+  "mysql_baseline_sha256": "ede2fb8707f1e6b46d9cfb3a2998f4a14507591bef2c5c04af74ebf3e5b6421b",
+  "baseline_fixture": {
+    "checks": {
+      "single_company": true,
+      "single_user": true,
+      "three_products_including_bakery_fixture": true,
+      "original_product": true,
+      "initial_stock": true,
+      "no_orders": true,
+      "no_sales": true,
+      "no_stock_movements": true,
+      "no_failed_jobs": true
+    },
+    "all_passed": true
+  },
+  "runtime_images": {
+    "mysql": "sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b",
+    "nginx": "sha256:db35bfc6b2951e7f8a72db5db120288c127ffaeeb4a6d4b95a26fead017d5913",
+    "php": "sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf",
+    "queue": "sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf",
+    "redis": "sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf",
+    "reverb": "sha256:93095539acec5d82b0149c2b3a3f3bee85f100d1277d3d417d74beae9bac76bf",
+    "gateway": "sha256:f5e54acfa8b696525ef4637f4c014e5a1fab1bf72cb2bc57a5cc4fb0da320bb3"
+  },
+  "resource_limits": {
+    "mysql": {
+      "nano_cpus": 2000000000,
+      "memory_bytes": 1073741824
+    },
+    "nginx": {
+      "nano_cpus": 500000000,
+      "memory_bytes": 134217728
+    },
+    "php": {
+      "nano_cpus": 2000000000,
+      "memory_bytes": 805306368
+    },
+    "queue": {
+      "nano_cpus": 500000000,
+      "memory_bytes": 268435456
+    },
+    "redis": {
+      "nano_cpus": 500000000,
+      "memory_bytes": 134217728
+    },
+    "reverb": {
+      "nano_cpus": 500000000,
+      "memory_bytes": 268435456
+    },
+    "gateway": {
+      "nano_cpus": 500000000,
+      "memory_bytes": 134217728
+    }
+  },
+  "gateway_configuration": {
+    "effective_sha256": "3013fc2d812dca669ab341d3421f90745d2d70ce099481d37c858f92b8fedcbc",
+    "mirror_disabled": true,
+    "observer_upstreams": 0,
+    "proxy_upstreams": 1,
+    "integration_credentials_configured": false,
+    "request_buffering": false,
+    "response_buffering": false,
+    "access_logging": false
+  },
+  "network_isolation": {
+    "all_internal": true,
+    "host_ports_published": false
+  },
+  "functional_feasibility_passed": true,
+  "execution_completed": true,
+  "qa_stack_and_new_volume_removed": true,
+  "source_tree_after": {
+    "tracked_files_verified": 1298,
+    "git_blob_map_sha256": "5f0be3cf07a54c69f7a341f19cd9611226617150ff7f1e67ff32d68a73cd3517",
+    "excluded": [
+      ".env*",
+      ".github/",
+      "CHANGELOG.md",
+      ".styleci.yml (export-ignore)"
+    ]
+  },
+  "original_worktree_after": {
+    "head": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+    "status_sha256": "363ba4d7c5300cf064748cf388283dcffac641623cdc928a3005bff392f11ec7",
+    "diff_sha256": "2495cb5db12b926e6e96b4f003ff40c446262690f44cf3364c3e3d4e3ea342d4",
+    "untracked_sha256": {
+      "Docs/architecture/PHP_SECURITY_PATCH_2026-10-21.md": "c7b31c98a6447d32268f976f44555d022274ba3146cff4ec54a9cf704bc6eed0",
+      "promote-php-runtime.sh": "df2dadd0919ceadc40091cb470fb7955e570a514ddb56ee2a6de547dbdb36833"
+    }
+  },
+  "original_worktree_unchanged": true,
+  "protected_sha256_after": {
+    "inference/models/F03/model.joblib": "9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f",
+    "inference/models/F03/manifest.json": "cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20",
+    "benchmarks/fermenta_qa/benign_v1/collection.json": "85c125533c46a42cf74d5a15d0b7523d4b20a4b2097dfdfd3a646143d2b65ce8",
+    "benchmarks/fermenta_qa/benign_v1/freeze.json": "f0ca85e8a6ccdf595f31116e7caa4cbb988812895852262ff17363e51e762680",
+    "benchmarks/inmobiliaria_qa/benign_v1/collection.json": "328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8",
+    "benchmarks/inmobiliaria_qa/benign_v1/freeze.json": "418d206d87581ef755da730d05557e48f265b2ec78304891f7ef0c02cc87b4d4",
+    "reports/oe6/benign_v1_evaluation/results.json": "7d9b858aac3ba9897dcfbba1d533e39df652dac5cfa4f67935254b6c380d8973",
+    "reports/oe6/inmobiliaria_benign_v1_evaluation/results.json": "617ca98e591ddc5053fbe116fbcb7995738cfbdecff26a7fc364b4ef6d356b62"
+  },
+  "protected_artifacts_unchanged": true,
+  "cleanup_errors": [],
+  "private_files_removed": true,
+  "completed_at_utc": "2026-12-08T20:30:07.993571+00:00"
+}

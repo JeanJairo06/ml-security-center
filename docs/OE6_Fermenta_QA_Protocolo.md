@@ -1,6 +1,6 @@
 # OE6.04 · Preparación de Fermenta QA y protocolo propuesto
 
-**Versión:** 1.4 · 8 de diciembre de 2026; evaluación descriptiva del banco benigno. **Estado vigente:** banco congelado de 34 entradas evaluado una vez con inferencia nativa; 34 concordancias con referencia declarada, cero falsas alarmas observadas y cero errores. No se amplían las garantías estáticas de la referencia ni se atribuye independencia. E3–E5 no ejecutados. **Referencias ML Security Center:** preparación `dfd0796`–`3821e11`, validación `d051323`, operación `a619db0`, banco `ab32de4`, rama `feature/oe6-gateway`. [Plan Maestro](Plan_Maestro_OE6.md), secciones 23–27. Las secciones 1–10 conservan sus cortes históricos, incluida la congelación anterior a inferir; la sección 11 documenta esta evaluación autorizada por separado.
+**Versión:** 1.5 · 8 de diciembre de 2026; viabilidad funcional E3–E4 y diseño comparativo propuesto. **Estado vigente:** se conservan las evaluaciones predictivas históricas. E3 y E4 completaron una comprobación funcional mínima por modalidad; E4 operó como proxy convencional, sin observación/inferencia. Campaña definitiva y criterios propuestos pendientes de ratificación; E5 no ejecutado y OE6.02 abierto. **Referencias ML Security Center:** preparación `dfd0796`–`3821e11`, validación `d051323`, operación `a619db0`, banco `ab32de4`, base actual `9a02efb`, rama `feature/oe6-gateway`. [Plan Maestro](Plan_Maestro_OE6.md), sección 30. Las secciones 1–11 conservan sus cortes históricos; la sección 12 fija la evidencia y propuesta nuevas.
 
 ## 1. Autorización, versión y aislamiento
 
@@ -436,3 +436,142 @@ Las huellas de modelo (`9cd217ef…3ff243f`), manifiesto F03 (`cb5cec21…0afa20
 **Limitaciones obligatorias:** selección intencional de una aplicación/versión; referencias condicionadas al diseño y revisión estática; ocho grupos de dependencia y 33 plantillas sin independencia demostrada; contexto de escenario omitido de las proyecciones; ausencia de validación empresarial individual, muestreo productivo y clases de ataque. No se estimó tamaño efectivo, intervalo binomial poblacional, recall de ataques o macro-F1 triclase. Las nuevas cifras no se suman a las doce fixtures ni a las sondas repetidas para aumentar artificialmente soporte independiente.
 
 **Dictamen:** F03 v1.2 procesó las 34 entradas congeladas sin errores y produjo salidas benignas concordantes con todas las referencias declaradas. Se observó **FAR descriptiva 0/34 para este banco**, sin demostrar FAR poblacional cero o inferior a 1 %, capacidad triclase externa, fidelidad transaccional ni monitorización transparente. No se investigaron condiciones de evasión ni debilidades explotables. **OE6.02 sigue abierto, E3–E5 no se ejecutaron y permanecen las decisiones metodológicas del tesista y validación del asesor.**
+
+## 12. Coste arquitectónico del Gateway: viabilidad E3–E4 y propuesta emparejada
+
+### 12.1. Alcance autorizado y topología
+
+**Base:** ML Security Center `9a02efb`, Plan Maestro v1.11 y Fermenta `fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789`. El tesista autorizó preparar E3/E4, acreditar su viabilidad funcional y preespecificar una campaña acotada **para ratificación posterior**, sin E5 ni repetición de las evaluaciones benignas. Este corte sustituye el pendiente de viabilidad funcional E3/E4; no aprueba la campaña definitiva ni cierra OE6.02.
+
+[Evidencia](../reports/oe6/oe604_e3_e4_viabilidad.json) · [Override de topología](../benchmarks/fermenta_qa/compose.proxy-cost.yaml) · [Perfil proxy-only](../benchmarks/fermenta_qa/proxy_only.conf) · [Cliente](../benchmarks/fermenta_qa/proxy_cost_client.py) · [Ejecutor de viabilidad](../benchmarks/fermenta_qa/proxy_cost_feasibility.py) · [Diseño propuesto](../benchmarks/fermenta_qa/proxy_cost_plan.json) · [Análisis emparejado](../benchmarks/fermenta_qa/proxy_cost_analysis.py).
+
+Se reutiliza `compose.http.yaml`, el cliente funcional, `TimedClient`, `Resources`, el fixture `seed_http.php` y las ocho postcondiciones `verify_http.php`, bajo un proyecto nuevo **`oe604-fermenta-proxy-cost`**, con MySQL/Redis propios. La configuración nueva solo adapta despliegue y código de evaluación:
+
+| Modalidad | Ruta efectiva | Servicios persistentes |
+|---|---|---|
+| E3 | Cliente en red `qa` → Nginx empresarial → PHP-FPM | MySQL, Redis, PHP, queue, Reverb y Nginx; Gateway ausente/detenido |
+| E4 | Cliente en red `proxy-front` → Gateway → mismo Nginx/PHP-FPM | Los seis anteriores más Gateway |
+
+Las dos redes son internas y no publican puertos. El origen lógico permanece **`http://app.fermenta.test`**: su alias pertenece al Nginx empresarial en `qa` y al Gateway en `proxy-front`. El cliente E4 solo se conecta a `proxy-front`; se verificó que la dirección resuelta corresponde al Gateway. El proxy conserva `Host`, cookies y cabeceras de negocio mediante el reenvío convencional; no altera la lógica de tenancy ni el cliente funcional. La aplicación conserva autenticación, sesión Redis, CSRF, snapshots firmados, permisos y middleware originales. La acreditación funcional corresponde al operador/tenant ficticio; no es una nueva auditoría adversarial de aislamiento entre tenants.
+
+Se reutilizó la **imagen del Gateway** `sha256:f5e54acfa8b696525ef4637f4c014e5a1fab1bf72cb2bc57a5cc4fb0da320bb3`, iniciando Nginx con un archivo de configuración exclusivo, sin cargar el entrypoint/template observacional. `nginx -T` confirmó **`mirror off`**, un solo upstream hacia Nginx empresarial y ningún destino observacional. No se configuraron claves de integración, emisores, colector, Redis observacional, worker ML ni inferencia. Esto acredita ausencia de observación por configuración efectiva y topología; no es una medición de contadores de un colector activo.
+
+El Gateway tiene acceso y error logs deshabilitados, request/response buffering desactivados y cache/store off. El Nginx empresarial también deshabilita logs de solicitudes y buffering FastCGI hacia disco en ambos modos, mediante configuración externa. No se guardan cuerpos, cabeceras, cookies, snapshots ni URLs; su uso transitorio en memoria corresponde al proxy/cliente convencional. La persistencia de **efectos empresariales ficticios** en MySQL y sesiones en Redis es parte del funcionamiento autorizado, no un archivo de mensajes HTTP.
+
+### 12.2. Preparación y evidencia funcional mínima
+
+La copia QA previa ya no existía bajo `/tmp`; se recreó con `git archive` del commit, excluyendo `.env*` y respetando los `export-ignore` originales. Se verificaron **1.298 archivos exportados contra sus blobs Git antes y después**. El mapa de blobs mantuvo SHA-256 `5f0be3cf07a54c69f7a341f19cd9611226617150ff7f1e67ff32d68a73cd3517`; los cambios locales y archivos no versionados del repositorio original conservaron sus huellas.
+
+Se cotejaron los 162 paquetes PHP del vendor local contra el lock. La caché Node original tenía axios/follow-redirects distintos del lock y faltaban tarballs/metadatos para una instalación offline completa. Se resolvió con **`npm ci` de versiones exactas y build en un contenedor de construcción separado**, con acceso al registro antes de crear secretos o datos QA, scripts de instalación y auditoría deshabilitados. Los 93 paquetes Node instalados coincidieron con el lock; este no cambió. El runtime empresarial funcionó después exclusivamente en redes internas. La primera guarda de fuente se ajustó a los `export-ignore` del commit antes de iniciar servicios o tráfico; no hubo una corrida empresarial descartada por ello.
+
+Se reutilizó el fixture HTTP con proveedor/empleado/caja y producto de panadería. Se creó un dump MySQL ficticio y se restauró **el mismo dump antes de E3 y de E4**, deteniendo el worker y vaciando solo Redis QA. Las nueve guardas iniciales comprobaron empresa/usuario únicos, tres productos —incluido el de panadería—, nombre/stock iniciales y ausencia de pedidos, ventas, movimientos y jobs fallidos. La igualdad se acredita respecto de esta baseline, no entre fixtures aleatorias de sesiones históricas distintas.
+
+La comprobación autorizada, **2026-12-08 20:26:12–20:30:07 UTC**, tuvo orden **E3→E4**, una suite completa por modalidad, concurrencia 1, pausas de 0,5 s y **cero calentamientos**. No es una campaña preliminar extensa ni la campaña emparejada propuesta.
+
+| Indicador funcional | E3 | E4 |
+|---|---:|---:|
+| Flujos previstos/completados | 6/6 | 6/6 |
+| Llamadas empresariales medidas `get/update` | 19 | 19 |
+| Fallos HTTP/de negocio | 0/0 | 0/0 |
+| Postcondiciones originales satisfactorias | 8/8 | 8/8 |
+| Guardas de restauración inicial | 9/9 | 9/9 |
+| Respuestas terminales, incluido login | 8 GET + 14 POST, todas 200 | 8 GET + 14 POST, todas 200 |
+| Servicios con lecturas de recursos | 6/6 | 7/7 |
+| Filas de recursos por servicio en ventana | 9 | 8 |
+| Errores de decodificación de recursos | 0 | 0 |
+
+Los seis flujos son productos, clientes, pedidos, inventario, venta pagada y cuentas por cobrar. En ambos casos persistieron las ediciones, un pedido de 20, una venta pagada de 10 y stock **101 = 100 + 2 − 1**, con dos movimientos y cero jobs fallidos. Login protege previamente el área privada y su tiempo queda excluido. Los 19 métodos no se equiparan al número de intercambios de red: pueden seguir redirecciones.
+
+Se conservaron las latencias diagnósticas agregadas en el JSON: p95 E3 **125,1774 ms**, E4 **112,3608 ms**, ambos máximos con N=19. **No se calcula sobrecarga ni se afirma mejora del Gateway** a partir de estas dos suites: E3 fue primero, sin calentamiento equilibrado, y E4 pudo beneficiarse de caches de código/OS/InnoDB. Los recursos confirman funcionamiento de la instrumentación; sus filas CLI pueden repetir actualizaciones y no son observaciones independientes ni una estimación de picos instantáneos. No se usan estos tiempos/lecturas para recalcular el presupuesto o aprobar los límites siguientes.
+
+La topología, sus nuevos volúmenes, dump y secretos temporales se retiraron; el directorio privado terminó vacío. F03/manifiesto, ambos bancos congelados y ambos informes predictivos mantuvieron sus huellas. Los volúmenes históricos no pertenecieron al proyecto y no se eliminaron. No se repitió inferencia ni se ejecutó E5.
+
+### 12.3. Diseño definitivo propuesto: unidades, orden y restauración
+
+**Propuesta v1**, SHA-256 **`cab150e3e905eb77cad805223d6fd54e747921584b7eb079536b9d38bc7bec77`**, fijada antes de los recorridos de viabilidad y pendiente de ratificación del tesista/validación metodológica del asesor. No está autorizada su ejecución definitiva por esta actividad.
+
+- **12 bloques emparejados**, dos celdas por bloque: una E3 y una E4 contiguas temporalmente. Concurrencia empresarial **1**, mismo cliente/origen, seis flujos en orden fijo y pausa de 0,5 s después de cada flujo. Sin carga abierta, niveles crecientes ni estrés.
+- **Cinco suites medidas por celda**, más **una suite de calentamiento por celda** excluida. Cada suite abre sesión nueva y restaura la misma baseline MySQL/Redis previamente verificada. No se reutiliza un estado empresarial ya mutado.
+- Backend, versiones, cuotas y herramientas constantes durante la sesión. E3 mantiene Gateway detenido; E4 lo arranca y lo calienta antes de medir. No se reinicia PHP/MySQL para favorecer un modo. El calentamiento calienta código/OS/InnoDB; la restauración deja sesión/cache Redis en su estado inicial, por lo que no se promete un cache global idéntico bit a bit.
+- **Orden equilibrado:** seis bloques E3–E4 y seis E4–E3, barajados con semilla `20261208`; secuencia literal del plan: **43, 34, 43, 34, 34, 43, 43, 34, 43, 34, 34, 43**, donde 34=E3→E4 y 43=E4→E3. No se decide el orden a partir de resultados.
+- Restaurar antes de **cada suite**, incluido calentamiento: detener queue, comprobar huella del dump, importar, `FLUSHALL` solo Redis QA exclusivo, verificar nueve guardas, arrancar queue. Postcondiciones después de cada suite, sin sustituir validación empresarial por HTTP 200.
+- Registrar por celda/bloque/modalidad latencias, conteos, errores, postcondiciones, integridad, recursos y orden. Mantener calentamiento/login/restauración identificados y excluidos de latencia empresarial. Conservar todos los parciales y valores extremos, sin reintentos, reemplazo de bloques o selección por rendimiento.
+
+**Unidad de análisis:** bloque emparejado; las cinco suites anidadas, seis flujos, 95 llamadas por celda y lecturas Docker no son unidades independientes adicionales. El único host/versionado y la posible dependencia temporal limitan cualquier generalización.
+
+### 12.4. Presupuesto y precisión alcanzable
+
+| Presupuesto máximo propuesto | Cantidad |
+|---|---:|
+| Bloques / celdas medidas | 12 / 24 |
+| Suites medidas / calentamiento / total | 120 / 24 / 144 |
+| Llamadas medidas / calentamiento, excluido login | 2.280 / 456 |
+| Métodos de login excluidos | 432 |
+| Total de métodos cliente incluido login | 3.168 |
+| Flujos medidos / calentamiento | 720 / 144 |
+| Restauraciones de baseline | 144 |
+| Concurrencia / duración máxima, incluida preparación | 1 / 90 minutos |
+
+Las 3.168 invocaciones son métodos del cliente, no una cuota de requests de red ni muestras predictivas. El límite temporal es una guarda, no una duración ya medida ni promesa de completar el presupuesto. Si se alcanza, se conservan los bloques completos/parciales y pendientes sin ampliar automáticamente.
+
+**Estimando principal:** para cada bloque, `d_b = p95(E4,b) − p95(E3,b)` en ms; reportar la **media de los doce `d_b`**, su dispersión y la secuencia. Cada p95 de celda utiliza **95 llamadas** de cinco suites con la misma mezcla de operaciones. Por rango más próximo, p95 ocupa la posición 91 y p99 la 95; p99 coincide con el máximo y es exploratorio. Los p95 por flujo con cinco duraciones también son máximos exploratorios. Como indicador adicional se reportará `p95(E4 agrupado) − p95(E3 agrupado)`, sobre 1.140 llamadas por modalidad, **distinto de la media de diferencias emparejadas** y sin utilizar 1.140 como N independiente.
+
+Con un supuesto externo defendible de bloques aproximadamente independientes y estables, el intervalo t bilateral aproximado del 95 % para la media emparejada tiene semiancho **`2,201 × s_d / √12`** (11 grados de libertad). Sensibilidad de planificación:
+
+| Desviación emparejada hipotética `s_d` | Semiancho aproximado |
+|---|---:|
+| 10 ms | 6,35 ms |
+| 20 ms | 12,71 ms |
+| 50 ms | 31,77 ms |
+
+El objetivo de semiancho **10 ms** solo sería alcanzable con `s_d ≲ 15,74 ms`; **no se estima esa desviación a partir de las dos suites de viabilidad ni se garantiza precisión/potencia**. Deben examinarse secuencia, diferencias por orden y plausibilidad de independencia/estabilidad. Con solo doce bloques, la aproximación t requiere además diferencias razonablemente compatibles con su supuesto de distribución normal; colas marcadas o dependencia temporal pueden invalidarla y no se resuelven aumentando el número de requests anidados. Si no se sostiene, se publican descriptivos y la aceptación estadística queda no concluyente; el analizador deja los intervalos en `null` por defecto y exige justificación externa explícita para calcularlos. Una precisión insuficiente no habilita añadir corridas a conveniencia. No se calculan tasas poblacionales de seguridad ni se suman resultados predictivos a estos bloques.
+
+### 12.5. Indicadores, recursos y aceptación propuestos
+
+Los siguientes son **presupuestos de ingeniería pendientes de ratificación**, elegidos antes de la comprobación funcional; no son SLO aprobados ni límites derivados de sus latencias.
+
+| Dimensión | Indicador / criterio propuesto |
+|---|---|
+| Integridad y aislamiento | Fuente/locks/configuración/dump fijados; puertos publicados cero, redes internas, Gateway E4 proxy-only y ausencia de servicios/claves ML |
+| Funcionalidad | Todos los flujos, guardas iniciales y postcondiciones correctos, cero errores HTTP/de negocio en todas las suites |
+| Sobrecarga p95 principal | Extremo superior del intervalo condicional de la media `d_b` **≤20 ms** |
+| Cambio relativo | Media de `r_b=100×d_b/p95(E3,b)` con bases positivas; extremo superior del intervalo condicional **≤10 %**, además del límite absoluto |
+| CPU Gateway / incremento de pila | Media temporal Gateway **≤0,10 core**; incremento medio E4−E3 de backend+Gateway **≤0,10 core** |
+| Memoria Gateway / incremento de pila | Máximo **muestreado** Gateway **≤64 MiB**; incremento de RAM media de pila **≤128 MiB** |
+| Instrumentación | Cada servicio backend por celda: ≥5 filas temporales en ventanas medidas y sin hueco >5 s; Gateway igual en E4, detenido/N-A en E3. Errores/huecos explícitos, sin imputar muestras como independientes |
+| Continuidad de sesión | Sin OOM/reinicios ni otras cargas Docker; detener ante primer fallo funcional, aislamiento/integridad, timeout o límite temporal; conservar fallos/pendientes sin reemplazar bloques |
+
+Para la decisión de latencia se requieren **ambos** límites y los prerrequisitos funcionales/de validez. Los intervalos son marginales aproximados; no se atribuye cobertura conjunta del 95 % ni aprobación productiva. Si no se sostiene el supuesto o falta precisión, el resultado es **no concluyente**, no un PASS por comparación puntual. Recursos incompletos hacen ese indicador no evaluable; no eliminan latencias ya obtenidas. Los indicadores de CPU/RAM son descriptivos del muestreo/ciclo de trabajo, no cotas de picos instantáneos, energía ni capacidad máxima.
+
+Cuotas verificadas en la viabilidad y fijadas en Compose:
+
+| Servicio | CPU máxima | Memoria máxima |
+|---|---:|---:|
+| MySQL | 2 | 1.024 MiB |
+| PHP-FPM | 2 | 768 MiB |
+| Redis | 0,5 | 128 MiB |
+| queue / Reverb, cada uno | 0,5 | 256 MiB |
+| Nginx empresarial / Gateway, cada uno | 0,5 | 128 MiB |
+| Cliente | 1 | 256 MiB |
+
+Motor observado: **12 vCPU, 10.427.703.296 bytes de memoria, Linux**. La suma de techos E4 más cliente es 7,5 CPU y 2.944 MiB; no son reservas ni consumo medido. Sin afinidad de CPU ni host físico dedicado acreditado; antes de la campaña se exige disponibilidad del host y registrar cargas ajenas al motor/virtualización. Si cambia el entorno, declararlo y ratificarlo antes de medir.
+
+Se reutilizará el muestreador `Resources/docker stats`, con seis servicios backend y Gateway identificado como detenido en E3. La ventana primaria de recursos abarca suites medidas **incluidas pausas fijas**, excluyendo preparación, restauración, login y calentamiento; las ventanas de flujo sin pausas son exploratorias si tienen lecturas. Reportar cobertura temporal, repeticiones CLI, errores y agregados por servicio; ponderar por tiempo cuando los intervalos lo permitan, no sumar máximos no simultáneos. CPU Docker/100 se expresa en cores equivalentes. Generador y herramientas se describen aparte de los servicios, con sus límites y consumo si se instrumenta; el diagnóstico actual excluye sus lecturas. La tasa de operaciones sobre tiempo activo se publica como tasa de esta carga cerrada secuencial, no throughput máximo.
+
+### 12.6. Reproducción, limitaciones y dictamen
+
+La evidencia fija imágenes por ID, overrides, perfil efectivo, fuente, locks, assets, cuotas y huellas de ejecutores. Para otra comprobación expresamente autorizada se requiere nueva copia QA/volumen vacío, dependencias de los locks, assets compilados y directorio privado vacío; el ejecutor recibe un **nombre nuevo de informe** y rechaza sobrescribir. No volver a lanzar para reemplazar esta evidencia. Comprobaciones sin campaña:
+
+```bash
+python3 -m unittest discover -s benchmarks/fermenta_qa -p test_proxy_cost.py -v
+php -l benchmarks/fermenta_qa/verify_proxy_initial.php
+git diff --check
+```
+
+Pasaron cinco pruebas con tiempos sintéticos: presupuesto/orden, intervalos deshabilitados sin justificación, intervalo por bloque, distinción entre cuantiles agrupados y diferencias emparejadas, y rechazo de bloques/celdas incompletos. Nginx validó la sintaxis del perfil antes de iniciar negocio. No se ejecutó el analizador sobre una campaña definitiva inexistente.
+
+**Limitaciones:** una aplicación/versión, operador/tenant, host virtualizado y carga relacionada a concurrencia 1. HTTP interno, sin TLS, navegador visual, descarga/ejecución de assets ni cliente WebSocket acreditados en estos recorridos. El coste futuro será del salto local/configuración convencional aquí fijados, incluidos conexión y red de contenedores; no un coste universal de Nginx ni extrapolación a red distribuida. La instrumentación del cliente incluye lectura/decodificación y procesamiento local, igual que en el antecedente operativo. Restaurar datos/Redis no reinicia caches de OS/InnoDB; balanceo y calentamiento atenúan, sin garantizar eliminar, ese efecto.
+
+La fidelidad/elegibilidad de mensajes para observación de E5 **no es prerrequisito del contraste proxy-only E3/E4**, porque no hay captura ni ML en sus modalidades; esos pendientes siguen vigentes para E5 y OE6.02. Ningún resultado de esta actividad acredita degradación, saturación, coste observacional o generalización predictiva.
+
+**Dictamen:** viabilidad funcional local **E3/E4 acreditada** para los seis flujos, con postcondiciones equivalentes, restauración y ruta E4 efectivas y observación/inferencia ausentes. **Diseño comparativo, presupuesto y criterios listos para ratificación**, con precisión condicionada explícita; coste arquitectónico definitivo aún no estimado. El tesista conserva la decisión de investigación y el asesor su validación metodológica. **E5 no ejecutado, OE6.02 abierto y sin fusión de ramas.**

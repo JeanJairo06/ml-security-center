@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.11 · evaluación descriptiva del banco benigno de Inmobiliaria y comparación entre aplicaciones
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.11, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
+**Versión:** 1.12 · viabilidad funcional E3–E4 y diseño emparejado propuesto del coste del Gateway
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.12, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado; OE6.02 mantiene validación parcial y pendiente. OE6.03 tiene validación integrada local. Inmobiliaria QA completó la portabilidad funcional acotada (sección 28). Tras ratificación expresa, su banco congelado fue evaluado una vez: 14/14 concordancias benignas, 0 falsas alarmas observadas y 0 errores. Se compara descriptivamente con el resultado histórico de Fermenta (34/34), sin repetirlo ni agrupar denominadores (sección 29). Identidades temporales revocadas. No se acredita monitorización transparente, independencia poblacional, generalización predictiva ni ejecución E3–E5.
+**Estado vigente:** OE6.01 cerrado; OE6.02 mantiene validación parcial y pendiente. OE6.03 tiene validación integrada local. Se conservan la portabilidad de Inmobiliaria y ambas evaluaciones benignas (secciones 28–29). E3/E4 acreditaron viabilidad funcional mínima en Fermenta, seis flujos por modalidad, sin observación/inferencia; el diseño definitivo de coste por 12 bloques emparejados queda propuesto para ratificación (sección 30). Coste causal aún no estimado; E5 no ejecutado. Identidades temporales previas revocadas. No se acredita monitorización transparente, independencia poblacional ni generalización predictiva.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -1057,3 +1057,49 @@ Son dos bancos intencionales, una aplicación/versión por arquitectura y contex
 Antes de inferir pasaron cuatro pruebas del agregador con doble y siete pruebas de Inmobiliaria: guardas de integridad/ratificación/pasada única y metodología de la colección, sin cargar F03. Se comprobó asimismo que el agregador, resumen temporal y revisión previa de Fermenta conservaron su estructura lógica. Se preservaron todas las salidas agregadas e integridad antes/después, sin selección ni repetición por resultados.
 
 **Dictamen científico:** F03 v1.2 mostró **concordancia total con las referencias benignas declaradas y ausencia de falsas alarmas/errores observados** en las 14 representaciones congeladas de Inmobiliaria. Junto con el resultado histórico de Fermenta, aporta evidencia descriptiva de procesamiento nativo satisfactorio en dos bancos de aplicaciones tecnológicamente distintas, cada uno con su denominador y límites. No demuestra generalización predictiva ni garantías poblacionales. **OE6.02 continúa abierto y E3–E5 permanecen sin ejecutar.**
+
+## 30. OE6.04 · Viabilidad E3–E4 y diseño del coste arquitectónico del Gateway
+
+**Base:** `9a02efb`, Fermenta `fb7e385`, Plan Maestro v1.11. La solicitud actual autorizó acreditar el contraste de rutas empresariales **E3 directo / E4 Gateway convencional sin observación** y establecer diseño, presupuesto y criterios antes de la campaña definitiva, para ratificación. El [protocolo v1.5, sección 12](OE6_Fermenta_QA_Protocolo.md#12-coste-arquitectónico-del-gateway-viabilidad-e3e4-y-propuesta-emparejada) contiene la especificación completa; las secciones anteriores preservan sus cortes históricos.
+
+[Evidencia funcional agregada](../reports/oe6/oe604_e3_e4_viabilidad.json) · [Topología](../benchmarks/fermenta_qa/compose.proxy-cost.yaml) · [Perfil sin observación](../benchmarks/fermenta_qa/proxy_only.conf) · [Plan propuesto](../benchmarks/fermenta_qa/proxy_cost_plan.json) · [Análisis emparejado](../benchmarks/fermenta_qa/proxy_cost_analysis.py).
+
+### Viabilidad acreditada y ausencia de ML
+
+Se recreó una copia QA del commit autorizado sin los cambios locales preexistentes de Fermenta ni `.env*`, verificando **1.298 archivos exportados contra blobs Git antes/después**. Se reutilizaron topología Nginx/PHP-FPM/MySQL/Redis/queue/Reverb, fixture y seis flujos HTTP, `TimedClient`, `Resources` y conciliación empresarial. Los 162 paquetes PHP y 93 Node instalados coincidieron con locks. La preparación offline de assets tuvo dependencias ausentes/discordantes: se hizo build separado con versiones exactas, antes de crear secretos/datos QA; el runtime empresarial quedó en redes internas, sin puertos publicados. Los cambios locales del repositorio original permanecieron idénticos.
+
+En E3, el cliente llega al Nginx empresarial sin Gateway activo. En E4, una segunda red interna hace resolver el mismo origen `app.fermenta.test` al Gateway; se verificó que la ruta termina en él y que reenvía al mismo backend preservando `Host` y los controles originales. La imagen del Gateway ejecuta un perfil Nginx exclusivo, con **`mirror off`, un upstream empresarial y cero destinos observacionales**, sin entrypoint/template de observación, claves de integración ni servicios ML. Logs y buffering hacia disco deshabilitados mediante configuración externa en ambos recorridos; no se archivó contenido HTTP.
+
+El **8 de diciembre de 2026, 20:26:12–20:30:07 UTC**, se ejecutó exclusivamente una suite de seis flujos por modo, orden **E3→E4**, sin calentamiento ni repetición extensa. Se restauró el mismo dump MySQL y Redis QA antes de cada suite; nueve guardas iniciales pasaron en ambas. Resultado:
+
+| Indicador | E3 | E4 |
+|---|---:|---:|
+| Flujos correctos | 6/6 | 6/6 |
+| Llamadas HTTP medidas sin error | 19/19 | 19/19 |
+| Postcondiciones empresariales | 8/8 | 8/8 |
+| Errores de negocio | 0 | 0 |
+| Servicios con recursos muestreados | 6/6 | 7/7 |
+| Filas por servicio / errores de decodificación | 9 / 0 | 8 / 0 |
+
+Persistieron producto/cliente editados, pedido de 20, venta pagada de 10, stock 101, dos movimientos y cero jobs fallidos. El JSON conserva latencias diagnósticas; **no se estima sobrecarga ni se interpreta causalmente la menor latencia puntual E4**. El orden fijo, ausencia de calentamiento equilibrado y caches hacen improcedente tal conclusión. Las lecturas CLI acreditan instrumentación, no independencia ni picos instantáneos.
+
+### Propuesta definitiva pendiente de ratificación
+
+Plan **`oe604.gateway.proxy-cost.paired.v1`**, SHA-256 **`cab150e3e905eb77cad805223d6fd54e747921584b7eb079536b9d38bc7bec77`**, fijado antes de la comprobación funcional:
+
+- **12 bloques emparejados**, seis E3→E4 y seis E4→E3, orden barajado prefijado con semilla `20261208`. Cinco suites medidas más una de calentamiento por celda; concurrencia 1, pausas de 0,5 s y restauración/sesión nueva antes de cada suite. Backend constante; Gateway detenido en E3 y calentado en E4.
+- **Presupuesto:** 24 celdas, 120 suites medidas + 24 de calentamiento; 2.280 llamadas medidas, 456 de calentamiento y 432 métodos de login excluidos. 144 restauraciones; **90 minutos máximos** incluida preparación, sin ampliación adaptativa ni reintentos. Son métodos cliente, no muestras independientes ni conteos de mensajes de red.
+- **Estimando principal:** media de diferencias de p95 E4−E3 por bloque, cada p95 de celda sobre 95 llamadas con mezcla fija. Reportar también cuantiles agrupados, diferencias relativas con base positiva, flujos, errores, tasa de operaciones y CPU/RAM por servicio/pila. No confundir diferencia de cuantiles agrupados con media de diferencias emparejadas.
+- **Precisión condicionada:** bajo independencia/estabilidad aproximada defendible de los doce bloques y diferencias compatibles con la aproximación normal de la t, semiancho t95 ≈`2,201×s_d/√12`; con `s_d` hipotética de 10/20/50 ms, semianchos **6,35/12,71/31,77 ms**. Objetivo 10 ms exige `s_d≲15,74 ms`, no garantizado ni inferido de estas dos suites. Sin supuesto defendible: descriptivos e intervalos `null`, aceptación estadística no concluyente.
+- **Criterios propuestos:** cero errores y postcondiciones completas; extremos superiores de intervalos condicionales de sobrecarga media p95 **≤20 ms y ≤10 %**, ambos. Guardas de recursos: Gateway media ≤0,10 core y máximo muestreado ≤64 MiB; incremento medio de pila ≤0,10 core y ≤128 MiB. Son presupuestos de ingeniería sin aprobación/SLO implícitos; los intervalos marginales no acreditan confianza conjunta del 95 %.
+- **Recursos y calidad:** imágenes fijadas, cuotas por servicio y motor 12 vCPU/10.427.703.296 bytes registrados. Muestreo primario durante suites medidas incluidas pausas fijas, sin preparación/restauración/login/calentamiento; cobertura mínima por servicio/celda y huecos fijados en el protocolo. Parar ante fallo funcional/aislamiento/integridad, timeout, OOM/reinicio o plazo; conservar parciales sin reemplazar bloques. El bloque es la unidad de análisis, no sus requests, suites o lecturas.
+
+El presupuesto prioriza precisión descriptiva por bloques y resolución mínima del p95 de celda; no promete potencia, independencia, FAR poblacional ni una campaña de capacidad/estrés. El p99 de celda, rango 95/95, coincide con el máximo y queda exploratorio. La validación con cinco pruebas sintéticas protege orden, presupuesto, denominadores, intervalos condicionados y preservación de celdas incompletas; no ejecuta QA ni F03.
+
+### Integridad, límites y dictamen
+
+Fuente empresarial, F03/manifiesto, bancos e informes predictivos conservaron sus huellas. Se retiraron contenedores/redes/volumen MySQL propios y secretos/dump temporales; no se iniciaron servicios ML ni se tocaron sus volúmenes históricos. La copia `/tmp` y sus dependencias son efímeras y deben recrearse para otra ejecución autorizada.
+
+Se acredita únicamente el recorrido HTTP de un operador/tenant, local y sin TLS ni cliente visual/WebSocket completo. La futura comparación medirá el salto/configuración convencional fijados, incluida red de contenedores, sin extrapolación a despliegue distribuido o universal. Restaurar datos/Redis no elimina caches de OS/InnoDB y el host virtualizado comparte recursos. La fidelidad/elegibilidad pendiente de captura **no bloquea E3/E4 proxy-only**, pero permanece como pendiente para E5 y OE6.02.
+
+**Dictamen:** **viabilidad funcional mínima E3/E4 acreditada** y **diseño comparativo listo para ratificación del tesista**, con validación metodológica del asesor y precisión condicionada explícita. La campaña definitiva y la cuantificación del coste arquitectónico siguen pendientes; no se aprueban presupuestos por los dos recorridos diagnósticos. **E5 no ejecutado, OE6.02 abierto y sin fusión de ramas.**

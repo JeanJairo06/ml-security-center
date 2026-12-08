@@ -1,0 +1,1571 @@
+{
+  "schema_version": 1,
+  "collection_version": "oe604.fermenta.benign.bank.v1",
+  "fermenta_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+  "policy": {
+    "population": "Banco finito intencional de predictores declarados para acciones ordinarias de seis flujos QA de Fermenta fb7e385; no tráfico ni población productiva SaaS.",
+    "unit_of_analysis": "Un escenario/intención con una única proyección de predictores incluida, evaluable una vez si se autoriza posteriormente.",
+    "inclusion": [
+      "Operación ordinaria reconocida en código fijado",
+      "Estado previo QA ficticio, tenant y permisos declarados",
+      "Referencia benigna previa a toda predicción",
+      "Contrato vigente y ausencia de datos prohibidos",
+      "Proyección no duplicada ni ya evaluada en las doce fixtures históricas"
+    ],
+    "exclusion": [
+      "Credenciales, sesión, snapshots o valores personales",
+      "Ataques o entradas orientadas a evasión",
+      "Variantes repetitivas de IDs/textos/valores de una misma intención",
+      "Referencia funcional ambigua sin precondiciones",
+      "Otra versión, aplicación o módulo no seleccionado",
+      "Predictores duplicados o ya expuestos"
+    ],
+    "shared_preconditions": "Solo QA ficticio; mismo tenant para entidades; autenticación, autorización y CSRF conservados fuera de los predictores. Estado de contexto legítimo omitido de las proyecciones, nunca forjado.",
+    "reference_clock": "2026-12-08; marco QA declarado, no ejecución en vivo",
+    "reference_review": "Etiquetas benignas por diseño/revisión estática del autor; pendientes de validación funcional independiente del tesista. El asesor valida alineación metodológica.",
+    "representation": "GET declarados y proyecciones updates/calls; las proyecciones no son mensajes Livewire completos ni equivalentes a su ejecución HTTP.",
+    "limitations": [
+      "Una aplicación/versión y selección intencional, sin muestreo poblacional",
+      "Dependencia compartida por flujo, componente y transporte; ningún grupo equivale a observaciones IID",
+      "No se verificó individualmente la ejecución de escenarios nuevos",
+      "Clientes: solo consultas/controles de listado; altas con identidad personal fuera del alcance",
+      "No cubre edición de producto sin proveedor, cuya incidencia conocida se conserva",
+      "Los grupos y hashes detectan dependencias, no certifican independencia ni fidelidad"
+    ],
+    "statistical_scope": "FAR descriptiva futura del banco finito y por estrato; sin cota binomial poblacional ni objetivo FAR<1% acreditable con este diseño.",
+    "approval_and_inference": "frozen_for_review; not_authorized_to_execute_by_this_preparation",
+    "changes_after_freeze": "Nueva versión y nuevas huellas, conservando esta; nunca editar para obtener predicciones favorables."
+  },
+  "scenarios": [
+    {
+      "scenario_id": "FQB-P01",
+      "family": "products",
+      "dependency_group": "products.catalogue",
+      "source_component": "products.purchase-sales",
+      "semantic_key": "products.catalogue:buscar producto por denominación comercial ficticia",
+      "functional_intent": "buscar producto por denominación comercial ficticia",
+      "preconditions": "Catálogo QA con producto Harina QA; permiso listar productos.",
+      "expected_functional_result": "El listado queda limitado por la búsqueda, sin escribir stock.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Products/PurchaseSales/Index.php",
+        "anchor": "public function updatingSearch(",
+        "line": 79
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/products/purchase-sales"
+          },
+          "query": {
+            "state": "present",
+            "raw": "search=Harina+QA"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-P02",
+      "family": "products",
+      "dependency_group": "products.catalogue",
+      "source_component": "products.purchase-sales",
+      "semantic_key": "products.catalogue:combinar categoría y proveedor de catálogo",
+      "functional_intent": "combinar categoría y proveedor de catálogo",
+      "preconditions": "Categoría 1 y proveedor ficticio 1 del mismo tenant; productos en ambas condiciones.",
+      "expected_functional_result": "Se aplica la intersección de filtros de categoría/proveedor.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Products/PurchaseSales/Index.php",
+        "anchor": "public function updatingSupplier(",
+        "line": 89
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/products/purchase-sales"
+          },
+          "query": {
+            "state": "present",
+            "raw": "category=1&supplier=1"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-P03",
+      "family": "products",
+      "dependency_group": "products.catalogue",
+      "source_component": "products.purchase-sales",
+      "semantic_key": "products.catalogue:consultar productos desactivados",
+      "functional_intent": "consultar productos desactivados",
+      "preconditions": "Existen productos QA desactivados; permiso listar productos.",
+      "expected_functional_result": "Se consulta el subconjunto inactivo sin reactivar productos.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Products/PurchaseSales/Index.php",
+        "anchor": "public string $state",
+        "line": 37
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/products/purchase-sales"
+          },
+          "query": {
+            "state": "present",
+            "raw": "state=inactivos"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-P04",
+      "family": "products",
+      "dependency_group": "products.form",
+      "source_component": "products.product-form",
+      "semantic_key": "products.form:actualizar precio comercial de venta",
+      "functional_intent": "actualizar precio comercial de venta",
+      "preconditions": "Producto de compra/venta editable, compra 5, venta 10, proveedor 1 y resto del formulario válido; sin PII.",
+      "expected_functional_result": "Precio de venta 12.50, manteniendo proveedor y stock.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Products/ProductForm.php",
+        "anchor": "public function save(",
+        "line": 88
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"save\",\"params\":[],\"path\":\"\"}],\"updates\":{\"state.sale_price\":\"12.50\",\"state.supplier_id\":1}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-P05",
+      "family": "products",
+      "dependency_group": "products.form",
+      "source_component": "products.product-form",
+      "semantic_key": "products.form:configurar unidad de compra y conversión",
+      "functional_intent": "configurar unidad de compra y conversión",
+      "preconditions": "Producto editable sin transacciones, unidad base 1 y caja 2 válidas, proveedor 1, formulario restante válido.",
+      "expected_functional_result": "Unidad de compra 2 y factor 12 almacenados; no se registra una compra.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Services/Products/Validation/ProductValidationService.php",
+        "anchor": "\"{$p}conversion_factor\"",
+        "line": 215
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"save\",\"params\":[],\"path\":\"\"}],\"updates\":{\"state.conversion_factor\":\"12\",\"state.purchase_unit_of_measure_id\":2}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-P06",
+      "family": "products",
+      "dependency_group": "products.form",
+      "source_component": "products.product-form",
+      "semantic_key": "products.form:ajustar umbral operativo de stock mínimo",
+      "functional_intent": "ajustar umbral operativo de stock mínimo",
+      "preconditions": "Producto editable con stock 100, proveedor 1 y resto del formulario válido.",
+      "expected_functional_result": "Stock mínimo 15, sin modificar el saldo 100.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Services/Products/Validation/ProductValidationService.php",
+        "anchor": "\"{$p}minimum_stock\"",
+        "line": 212
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"save\",\"params\":[],\"path\":\"\"}],\"updates\":{\"state.minimum_stock\":\"15\"}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-C01",
+      "family": "clients",
+      "dependency_group": "clients.index",
+      "source_component": "clients.index",
+      "semantic_key": "clients.index:buscar cliente por alias empresarial ficticio",
+      "functional_intent": "buscar cliente por alias empresarial ficticio",
+      "preconditions": "Organización cliente ficticia con alias CLI-QA-A; sin nombres personales, contactos o documentos en la entrada.",
+      "expected_functional_result": "Se aplica la búsqueda al listado; no se consulta un proveedor documental externo.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Clients/Index.php",
+        "anchor": "public function updatingSearch(",
+        "line": 63
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/clients"
+          },
+          "query": {
+            "state": "present",
+            "raw": "search=CLI-QA-A"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-C02",
+      "family": "clients",
+      "dependency_group": "clients.index",
+      "source_component": "clients.index",
+      "semantic_key": "clients.index:filtrar clientes por tipo de catálogo documental incluyendo archivados",
+      "functional_intent": "filtrar clientes por tipo de catálogo documental incluyendo archivados",
+      "preconditions": "Tipo de documento de catálogo 2 y clientes QA activos/archivados; no se transmite número documental.",
+      "expected_functional_result": "Se filtra por tipo 2 con ámbito de estado todos.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Clients/Index.php",
+        "anchor": "public function updatingDocumentType(",
+        "line": 68
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/clients"
+          },
+          "query": {
+            "state": "present",
+            "raw": "documentType=2&state=todos"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-C03",
+      "family": "clients",
+      "dependency_group": "clients.index",
+      "source_component": "clients.index",
+      "semantic_key": "clients.index:consultar clientes archivados",
+      "functional_intent": "consultar clientes archivados",
+      "preconditions": "Clientes QA archivados y permiso listar clientes.",
+      "expected_functional_result": "Solo se muestran clientes archivados sin restaurarlos.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Clients/Index.php",
+        "anchor": "public string $state",
+        "line": 26
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/clients"
+          },
+          "query": {
+            "state": "present",
+            "raw": "state=inactivos"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-C04",
+      "family": "clients",
+      "dependency_group": "clients.index",
+      "source_component": "clients.index",
+      "semantic_key": "clients.index:ordenar listado por identidad visible sin transmitir identidades",
+      "functional_intent": "ordenar listado por identidad visible sin transmitir identidades",
+      "preconditions": "Listado QA autorizado; orden distinto de display_name; sin datos personales en el sobre.",
+      "expected_functional_result": "Se solicita orden por display_name y reinicio de página; compatibilidad SQL no comprobada en este escenario nuevo.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Clients/Index.php",
+        "anchor": "public function sortBy(",
+        "line": 104
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"sortBy\",\"params\":[\"display_name\"],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-C05",
+      "family": "clients",
+      "dependency_group": "clients.index",
+      "source_component": "clients.index",
+      "semantic_key": "clients.index:restablecer filtros de listado de clientes",
+      "functional_intent": "restablecer filtros de listado de clientes",
+      "preconditions": "Listado con búsqueda/filtros no predeterminados; actor autorizado.",
+      "expected_functional_result": "Búsqueda y tipo vacíos, estado activos y orden por defecto.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Clients/Index.php",
+        "anchor": "public function resetFilters(",
+        "line": 125
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"resetFilters\",\"params\":[],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-O01",
+      "family": "orders",
+      "dependency_group": "orders.form",
+      "source_component": "orders.order-form",
+      "semantic_key": "orders.form:abrir creación de pedido único",
+      "functional_intent": "abrir creación de pedido único",
+      "preconditions": "Tenant QA activo, cuenta con permiso crear pedidos y configuración MAIN válida.",
+      "expected_functional_result": "Wizard de pedido único disponible, sin guardar un pedido.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Orders/OrderForm.php",
+        "anchor": "public function mount(",
+        "line": 149
+      },
+      "format": "http-get",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/orders/create"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-O02",
+      "family": "orders",
+      "dependency_group": "orders.form",
+      "source_component": "orders.order-form",
+      "semantic_key": "orders.form:validar cliente y fecha de recogida para avanzar",
+      "functional_intent": "validar cliente y fecha de recogida para avanzar",
+      "preconditions": "Wizard en paso 1, cliente ficticio 1 del tenant, reloj QA 2026-12-08 y formulario de pedido único.",
+      "expected_functional_result": "Avanza al paso 2 con recogida válida el 2026-12-10.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Orders/OrderForm.php",
+        "anchor": "public function nextStep(",
+        "line": 678
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"nextStep\",\"params\":[],\"path\":\"\"}],\"updates\":{\"state.client_id\":1,\"state.pickup_date\":\"2026-12-10\"}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-O03",
+      "family": "orders",
+      "dependency_group": "orders.form",
+      "source_component": "orders.order-form",
+      "semantic_key": "orders.form:volver al paso previo para revisar pedido",
+      "functional_intent": "volver al paso previo para revisar pedido",
+      "preconditions": "Wizard en paso 3 con borrador y elementos QA válidos.",
+      "expected_functional_result": "Retorna al paso 2 y conserva el borrador, sin crear un pedido.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Orders/OrderForm.php",
+        "anchor": "public function previousStep(",
+        "line": 690
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"previousStep\",\"params\":[],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-O04",
+      "family": "orders",
+      "dependency_group": "orders.form",
+      "source_component": "orders.order-form",
+      "semantic_key": "orders.form:aplicar descuento ordinario al pedido en borrador",
+      "functional_intent": "aplicar descuento ordinario al pedido en borrador",
+      "preconditions": "Borrador con subtotal 50, sin impuestos y descuento 0; descuento 3 por debajo del máximo de 10%.",
+      "expected_functional_result": "Descuento efectivo 3 y total 47, sin guardar todavía.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Orders/OrderForm.php",
+        "anchor": "public function updatedStateDiscount(",
+        "line": 888
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[],\"updates\":{\"state.discount\":\"3.00\"}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-O05",
+      "family": "orders",
+      "dependency_group": "orders.form",
+      "source_component": "orders.order-form",
+      "semantic_key": "orders.form:guardar pedido con recogida en tienda",
+      "functional_intent": "guardar pedido con recogida en tienda",
+      "preconditions": "Wizard con cliente 1, dos unidades de panadería QA a precio 10, fecha válida, resto del estado válido y permiso crear pedidos.",
+      "expected_functional_result": "Se crea un pedido de recogida con total 20; no se transmite dirección ni identidad personal.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Orders/OrderForm.php",
+        "anchor": "public function save(",
+        "line": 931
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"save\",\"params\":[],\"path\":\"\"}],\"updates\":{\"state.delivery_type\":\"pickup\"}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-O06",
+      "family": "orders",
+      "dependency_group": "orders.form",
+      "source_component": "orders.order-form",
+      "semantic_key": "orders.form:descartar borrador de pedido sin confirmar",
+      "functional_intent": "descartar borrador de pedido sin confirmar",
+      "preconditions": "Wizard de creación con borrador no persistido; sesión QA válida.",
+      "expected_functional_result": "Se borra el borrador de sesión y se retorna al listado sin crear pedido.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Orders/OrderForm.php",
+        "anchor": "public function cancel(",
+        "line": 1249
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"cancel\",\"params\":[],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-S01",
+      "family": "sales",
+      "dependency_group": "sales.cart",
+      "source_component": "sales.sales-point",
+      "semantic_key": "sales.cart:incrementar cantidad de una línea del carrito",
+      "functional_intent": "incrementar cantidad de una línea del carrito",
+      "preconditions": "POS autorizado, línea 0 con una unidad y precio 10.",
+      "expected_functional_result": "La cantidad de la línea pasa a dos y se conserva en la sesión QA.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Traits/WithCartManagement.php",
+        "anchor": "public function incrementQuantity(",
+        "line": 95
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"incrementQuantity\",\"params\":[0],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-S02",
+      "family": "sales",
+      "dependency_group": "sales.cart",
+      "source_component": "sales.sales-point",
+      "semantic_key": "sales.cart:reducir cantidad conservando la línea",
+      "functional_intent": "reducir cantidad conservando la línea",
+      "preconditions": "Línea 0 con tres unidades; producto y precios válidos.",
+      "expected_functional_result": "La cantidad pasa de tres a dos, sin eliminar la línea.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Traits/WithCartManagement.php",
+        "anchor": "public function decrementQuantity(",
+        "line": 106
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"decrementQuantity\",\"params\":[0],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-S03",
+      "family": "sales",
+      "dependency_group": "sales.cart",
+      "source_component": "sales.sales-point",
+      "semantic_key": "sales.cart:retirar una línea de un carrito con varios productos",
+      "functional_intent": "retirar una línea de un carrito con varios productos",
+      "preconditions": "Carrito con dos líneas válidas; retirada autorizada de la primera.",
+      "expected_functional_result": "Se elimina la línea 0, se reindexa y se conserva la otra línea.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Traits/WithCartManagement.php",
+        "anchor": "public function removeItem(",
+        "line": 121
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"removeItem\",\"params\":[0],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-S04",
+      "family": "sales",
+      "dependency_group": "sales.cart",
+      "source_component": "sales.sales-point",
+      "semantic_key": "sales.cart:aplicar descuento comercial de línea",
+      "functional_intent": "aplicar descuento comercial de línea",
+      "preconditions": "Línea 0 con importe bruto 20 y descuento inicial 0.",
+      "expected_functional_result": "Descuento 2.50 y neto de línea 17.50, sin confirmar venta.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Traits/WithCartManagement.php",
+        "anchor": "public function updateItemDiscount(",
+        "line": 153
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"updateItemDiscount\",\"params\":[0,\"2.50\"],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-S05",
+      "family": "sales",
+      "dependency_group": "sales.cart",
+      "source_component": "sales.sales-point",
+      "semantic_key": "sales.cart:aplicar redondeo ordinario al total",
+      "functional_intent": "aplicar redondeo ordinario al total",
+      "preconditions": "Carrito válido con total 20.75 y descuento previo 0.",
+      "expected_functional_result": "Se aplica descuento de redondeo 0.75 para obtener 20.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Traits/WithCartManagement.php",
+        "anchor": "public function applyRounding(",
+        "line": 217
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"applyRounding\",\"params\":[],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-S06",
+      "family": "sales",
+      "dependency_group": "sales.cart",
+      "source_component": "sales.sales-point",
+      "semantic_key": "sales.cart:vaciar carrito no confirmado",
+      "functional_intent": "vaciar carrito no confirmado",
+      "preconditions": "Carrito con varias líneas y ninguna venta confirmada para ese borrador.",
+      "expected_functional_result": "Carrito vacío y estado de venta de borrador restablecido.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Traits/WithCartManagement.php",
+        "anchor": "public function clearCart(",
+        "line": 178
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"clearCart\",\"params\":[],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-S07",
+      "family": "sales",
+      "dependency_group": "sales.cart",
+      "source_component": "sales.sales-point",
+      "semantic_key": "sales.cart:confirmar venta al contado con caja abierta",
+      "functional_intent": "confirmar venta al contado con caja abierta",
+      "preconditions": "Caja QA abierta, empleado asociado, pago efectivo y comprobante válidos; dos unidades a precio 10, saldo inicial 100.",
+      "expected_functional_result": "Una venta confirmada y pagada de 20, stock 98 y movimiento correspondiente.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Sales/SalesPoint.php",
+        "anchor": "public function confirmSale(",
+        "line": 400
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"confirmSale\",\"params\":[\"20.00\",false,null],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-I01",
+      "family": "inventory",
+      "dependency_group": "inventory.history",
+      "source_component": "production.stock-movements-list",
+      "semantic_key": "inventory.history:consultar movimientos de venta de un producto",
+      "functional_intent": "consultar movimientos de venta de un producto",
+      "preconditions": "Movimientos QA de varios tipos, producto 1 del tenant; permiso listar productos.",
+      "expected_functional_result": "Se combinan los filtros de tipo sale y producto 1, sin modificar stock.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Production/StockMovementsList.php",
+        "anchor": "if ($this->movementType)",
+        "line": 123
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/production/stock-movements"
+          },
+          "query": {
+            "state": "present",
+            "raw": "movementType=sale&productId=1"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-I02",
+      "family": "inventory",
+      "dependency_group": "inventory.history",
+      "source_component": "production.stock-movements-list",
+      "semantic_key": "inventory.history:consultar auditoría de stock por periodo",
+      "functional_intent": "consultar auditoría de stock por periodo",
+      "preconditions": "Movimientos QA dentro/fuera del 1 al 8 de diciembre; zona horaria empresarial fija.",
+      "expected_functional_result": "Se consulta el intervalo de fechas según la zona horaria de la empresa.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Production/StockMovementsList.php",
+        "anchor": "if ($this->dateFrom)",
+        "line": 138
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/production/stock-movements"
+          },
+          "query": {
+            "state": "present",
+            "raw": "dateFrom=2026-12-01&dateTo=2026-12-08"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-I03",
+      "family": "inventory",
+      "dependency_group": "inventory.form",
+      "source_component": "products.stock-adjustment-form",
+      "semantic_key": "inventory.form:reconciliar stock mediante conteo físico",
+      "functional_intent": "reconciliar stock mediante conteo físico",
+      "preconditions": "Modal adjustment autorizado, producto con saldo 100 y clave operativa generada por el servidor.",
+      "expected_functional_result": "Conteo 103 implica ajuste +3 y saldo 103.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Products/StockAdjustmentForm.php",
+        "anchor": "public function save(",
+        "line": 64
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"save\",\"params\":[],\"path\":\"\"}],\"updates\":{\"adjustmentMode\":\"count\",\"countedStock\":\"103.000\",\"reason\":\"Recuento QA\"}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-I04",
+      "family": "inventory",
+      "dependency_group": "inventory.form",
+      "source_component": "products.stock-adjustment-form",
+      "semantic_key": "inventory.form:registrar disminución ordinaria con confirmación",
+      "functional_intent": "registrar disminución ordinaria con confirmación",
+      "preconditions": "Modal adjustment autorizado, saldo 100 y clave operativa de servidor; disminución confirmada sin saldo negativo.",
+      "expected_functional_result": "Ajuste -2, saldo final 98 y trazabilidad del movimiento.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Products/StockAdjustmentForm.php",
+        "anchor": "private function validateDecreaseConfirmation(",
+        "line": 125
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"save\",\"params\":[],\"path\":\"\"}],\"updates\":{\"adjustmentMode\":\"direct\",\"confirmDecrease\":true,\"quantity\":\"-2.000\",\"reason\":\"Salida QA\"}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-I05",
+      "family": "inventory",
+      "dependency_group": "inventory.form",
+      "source_component": "products.stock-adjustment-form",
+      "semantic_key": "inventory.form:registrar saldo inicial de producto sin actividad",
+      "functional_intent": "registrar saldo inicial de producto sin actividad",
+      "preconditions": "Modal montado con mode=opening, producto QA sin actividad y saldo 0, permiso registrar saldo inicial productos; modo no alterado por el sobre.",
+      "expected_functional_result": "Saldo inicial 12.500 y un movimiento de apertura.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Products/StockAdjustmentForm.php",
+        "anchor": "public function mount(",
+        "line": 47
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"save\",\"params\":[],\"path\":\"\"}],\"updates\":{\"quantity\":\"12.500\"}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-Q01",
+      "family": "queries",
+      "dependency_group": "queries.receivables",
+      "source_component": "sales.accounts-receivable",
+      "semantic_key": "queries.receivables:consultar deudas sin abonos",
+      "functional_intent": "consultar deudas sin abonos",
+      "preconditions": "Ventas QA confirmadas pendientes con y sin abonos; permiso de cuentas por cobrar.",
+      "expected_functional_result": "Solo aparecen cuentas que cumplen sin_abonos.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Sales/AccountsReceivable.php",
+        "anchor": "private array $allowedSituations",
+        "line": 30
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/sales/accounts-receivable"
+          },
+          "query": {
+            "state": "present",
+            "raw": "situation=sin_abonos"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-Q02",
+      "family": "queries",
+      "dependency_group": "queries.receivables",
+      "source_component": "sales.accounts-receivable",
+      "semantic_key": "queries.receivables:consultar deuda por antigüedad",
+      "functional_intent": "consultar deuda por antigüedad",
+      "preconditions": "Reloj QA 2026-12-08 y deudas ficticias de distintas antigüedades.",
+      "expected_functional_result": "Se aplica el filtro documentado de antigüedad de 15 días.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Sales/AccountsReceivable.php",
+        "anchor": "private array $allowedDebtAges",
+        "line": 32
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/sales/accounts-receivable"
+          },
+          "query": {
+            "state": "present",
+            "raw": "debtAge=15"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-Q03",
+      "family": "queries",
+      "dependency_group": "queries.receivables",
+      "source_component": "sales.accounts-receivable",
+      "semantic_key": "queries.receivables:consultar saldos dentro de un intervalo monetario",
+      "functional_intent": "consultar saldos dentro de un intervalo monetario",
+      "preconditions": "Saldos QA positivos de distintos importes, mínimo no mayor que máximo.",
+      "expected_functional_result": "Se filtra el saldo pendiente entre 50 y 500.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Sales/AccountsReceivable.php",
+        "anchor": "private function sanitizeBalance(",
+        "line": 312
+      },
+      "format": "http-query",
+      "representation_scope": "solicitud GET declarada, no capturada; autenticación fuera de los predictores",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "GET"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/sales/accounts-receivable"
+          },
+          "query": {
+            "state": "present",
+            "raw": "minimumBalance=50.00&maximumBalance=500.00"
+          },
+          "body": {
+            "state": "absent",
+            "raw": null
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-Q04",
+      "family": "queries",
+      "dependency_group": "queries.receivables",
+      "source_component": "sales.accounts-receivable",
+      "semantic_key": "queries.receivables:ordenar cuentas por saldo pendiente",
+      "functional_intent": "ordenar cuentas por saldo pendiente",
+      "preconditions": "Listado QA ordenado inicialmente por pending_balance descendente.",
+      "expected_functional_result": "El orden cambia a ascendente y se restablece la página.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Sales/AccountsReceivable.php",
+        "anchor": "public function sortBy(",
+        "line": 139
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"sortBy\",\"params\":[\"pending_balance\"],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    },
+    {
+      "scenario_id": "FQB-Q05",
+      "family": "queries",
+      "dependency_group": "queries.receivables",
+      "source_component": "sales.accounts-receivable",
+      "semantic_key": "queries.receivables:refrescar saldos después de un abono ficticio",
+      "functional_intent": "refrescar saldos después de un abono ficticio",
+      "preconditions": "Abono QA ya registrado por un flujo autorizado y listado montado; no se envían datos del pagador.",
+      "expected_functional_result": "Se incrementa refreshKey y se vuelve a consultar el saldo actualizado.",
+      "reference": {
+        "label": "benign",
+        "basis": "intención legítima y precondiciones declaradas, revisión estática del código fijado",
+        "prediction_used": false,
+        "individual_scenario_executed": false,
+        "independent_functional_review": "pending_tesista"
+      },
+      "source_reference": {
+        "path": "app/Livewire/Sales/AccountsReceivable.php",
+        "anchor": "public function refresh(",
+        "line": 108
+      },
+      "format": "livewire-business-projection-json",
+      "representation_scope": "updates/calls sin snapshot, memo, checksum ni CSRF; no es un mensaje Livewire completo",
+      "envelope": {
+        "contract_version": "oe4.http.v1",
+        "predictors": {
+          "method": {
+            "state": "present",
+            "raw": "POST"
+          },
+          "path": {
+            "state": "present",
+            "raw": "/livewire/update"
+          },
+          "query": {
+            "state": "absent",
+            "raw": null
+          },
+          "body": {
+            "state": "present",
+            "raw": "{\"components\":[{\"calls\":[{\"method\":\"refresh\",\"params\":[],\"path\":\"\"}],\"updates\":{}}]}"
+          }
+        }
+      }
+    }
+  ]
+}

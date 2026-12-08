@@ -1,0 +1,107 @@
+{
+  "collection_version": "oe604.fermenta.benign.bank.v1",
+  "collection_sha256": "85c125533c46a42cf74d5a15d0b7523d4b20a4b2097dfdfd3a646143d2b65ce8",
+  "builder_sha256": "2d879a73a158eb355e64d9ee17df769b9975d1d9282214f3c9bdc4be27540e2a",
+  "previous_fixtures_sha256": "cd4e3c432bf4b7f7b9616e86e3c4b256508187726c93b3cbefc74991ceac9c25",
+  "fermenta_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+  "source_sha256": {
+    "app/Livewire/Clients/Index.php": "da3d359a9368f4d4e997740e05b6fd6d6475706c8202e7a885df6045e433fba1",
+    "app/Livewire/Orders/OrderForm.php": "87f545fb4b4342571c96e12d7ce6151eb640c3f449858ddd34d6ca0e652a7a1b",
+    "app/Livewire/Production/StockMovementsList.php": "3b23404235e2d0351bc271f736713d0fae795809b62507a40af7f64ac70ced6f",
+    "app/Livewire/Products/ProductForm.php": "587a784ce96e564b1de84cbb08a4e7e69cfb9d91e5d2fee94f4f6a404ae29e65",
+    "app/Livewire/Products/PurchaseSales/Index.php": "80eb39fa76dc96b7d1fcbd79a8bace1e07ea9109015ae8ceea41ec0f77b6cc15",
+    "app/Livewire/Products/StockAdjustmentForm.php": "74f522bd37de825872bc84efe4a71025ddb219f0d56d45ed47a83d37cf24ee81",
+    "app/Livewire/Sales/AccountsReceivable.php": "3531ca2ded4f27c0f6e576cc5f8b1b033a09f4ec666f0064076c3d67b310a4aa",
+    "app/Livewire/Sales/SalesPoint.php": "cdd6cab2a410bcaa85248fe34395a725a0cfe787e745b66ed8177be88e64eaa2",
+    "app/Livewire/Traits/WithCartManagement.php": "2732d330f308e99f138ecf511dfa012993ecdcf058907fe746ca9c90930a2826",
+    "app/Services/Products/Validation/ProductValidationService.php": "a7079fcab71a82c5450a9acea9bb05143611d313592c5f7058d09e7724f42eb1"
+  },
+  "candidate_count": 36,
+  "budget_maximum": 300,
+  "exclusions": [
+    {
+      "scenario_id": "FQB-I06",
+      "family": "inventory",
+      "reason": "duplicate_projected_predictors",
+      "represented_by": "FQB-C05",
+      "functional_intent": "restablecer filtros de auditoría de stock"
+    },
+    {
+      "scenario_id": "FQB-Q06",
+      "family": "queries",
+      "reason": "duplicate_projected_predictors",
+      "represented_by": "FQB-C05",
+      "functional_intent": "restablecer filtros de cuentas por cobrar"
+    }
+  ],
+  "audit": {
+    "scenario_count": 34,
+    "unique_semantic_intents": 34,
+    "unique_exact_predictors": 34,
+    "unique_normalized_predictors": 34,
+    "families": {
+      "products": 6,
+      "clients": 5,
+      "orders": 6,
+      "sales": 7,
+      "inventory": 5,
+      "queries": 5
+    },
+    "formats": {
+      "http-query": 11,
+      "livewire-business-projection-json": 22,
+      "http-get": 1
+    },
+    "dependency_groups": {
+      "products.catalogue": 3,
+      "products.form": 3,
+      "clients.index": 5,
+      "orders.form": 6,
+      "sales.cart": 7,
+      "inventory.history": 2,
+      "inventory.form": 3,
+      "queries.receivables": 5
+    },
+    "transport_templates": {
+      "0f504a516cd9918d8e6415ab80aadef9ddf7e35574a8d782eccbe25cff257a8f": 1,
+      "8cc63e5b8690680461ae9b0d665984f73db08b7214a8373d3f4ff4254818c6d7": 1,
+      "9c52f58f542eb686ecc2a08c328cf042eae650920b0e4866b9ee1f607dac8a7c": 1,
+      "811942dca0762f04f0c8b5d3597cc292a625466a45d2d33cea0a3c8e08e38ea0": 1,
+      "2e3bee1d2e9b2b74708deb177e0c04d208f82d4ffb6b8ae1cf35a58964308a03": 1,
+      "2e8957d43f2406978fb940d1fe427204014493156d845aee0a048903918a220a": 1,
+      "c3165fe82eb7f3012df6d3689aa3b5b8b4f5965794a920e07dce2824f4164141": 1,
+      "e437d71efc9615b6083b362410d942e3dd095df07a6401c55cae4245228205c0": 1,
+      "add3f679aa9d4e3c727f0644eddc00115ce654b9a67ec96f4f054c16fc64dd40": 1,
+      "c2406277991845724b5604b9d7059817c0d0a8c17d5a221da8d42321dd49c8b7": 2,
+      "613ef514e7e045f7271ad206953ea5e011010f171430352fb3caf8b5a0a69849": 1,
+      "7242085d67e4948e125035c18c2f8d4592c745598ded8db7c44d2677b55e3c3c": 1,
+      "82a46e2477013566dc2d8324ff82c74dd90611ec5a33ac11e9a984850499d4d1": 1,
+      "a7f09922a3c87e7738de9c8af36f79d9577440e75c216b432a9016d6327b7737": 1,
+      "8c6f5290fa6919897ed985e30d141d4393124d8368958059e6313c550397dd8a": 1,
+      "99dfd10255dde5b8cf56896fd77022719f56008b350707d66ac601bfcf37a871": 1,
+      "565d4fa71b69720c28a1773521144fe4500b68b0256ec27f17e200287cda95db": 1,
+      "31a64848591c987efe1b0c24ea41875e8535d99bc5e28928794c3ff4504b6a5e": 1,
+      "155cea694397d73ee2d6e9169f1f7ae3bf4ef2883bf93f202420ce365b48839d": 1,
+      "2936773a4ef98be63b77778bf10854c6035cf49ced2bfda67c2d2aa10828f3ac": 1,
+      "a5cd2c3c0b1ecbfd611ae950f9215ba65a617c7a2d2cac8dcea0c7bcce0de1a0": 1,
+      "7fc7eb855e7b46bb79d1245fbfa9df806b25fd557190be0d8efcd82eb47b460e": 1,
+      "fc788da86deb171fd47a4508350af86e9a17f0fbe97e679e18de79c900032cf0": 1,
+      "0dc69e852e128a6c27bb5d0514bfd8b74bc78a729f158df5589fc7378cb78c17": 1,
+      "e0965735d14fa5bdea5c7727efee573246bfb10d9d28b61a5a38452eb648083f": 1,
+      "436114b1af8b4cc79744c70e5ee323c76cb0cb0bbfd195b505dd2623ec96e97d": 1,
+      "a395325b3d0931e587d22ea5898e2cc770e0aff140b4e1042eb1914b13747d7e": 1,
+      "992f8f049e39b3cfc776a27db99e57b76595fed92b2a0ddd5162c07b093be067": 1,
+      "72e1f6d131467e0cfece46bd63c0b808cd352008b343273b8f4a0a2814c6aa3e": 1,
+      "54dd6f1b026a6ba913d935c4229ae0c9806485b7a53d251bb190e75aca3aad9a": 1,
+      "719d09a9694926a13ea251b21b8b620b8a0b1962006fba8f348a4ae97e3f81f6": 1,
+      "c6e038a8f904332b1f333a9626e8f12b674cc246a1c1f7fa1be9ace49ed579d5": 1,
+      "512c42f51305052dc55842a80ccedc2233dac1adb56c8920d78d9bd93c4201bd": 1
+    },
+    "shared_application_groups": 1,
+    "statistical_independence": "not_established",
+    "effective_sample_size": null,
+    "model_loaded": false,
+    "inference_executed": false
+  },
+  "freeze_state": "frozen_for_review_before_inference"
+}

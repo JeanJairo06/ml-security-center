@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.7 · evaluación operativa preliminar por sondas explícitas independientes
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7, cierre del 8 de diciembre de 2026 con mediciones del día 7
+**Versión:** 1.8 · preparación y congelación del banco predictivo benigno
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.8, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación con/sin Gateway siguen pendientes. OE6.03 tiene validación integrada local (sección 22). Fermenta QA fijada tiene validación HTTP, inferencia explícita y comparación operativa preliminar A/B por sondas independientes (secciones 24–25), sin captura empresarial. Identidades temporales revocadas. E3–E5 no ejecutados; no iniciar el experimento definitivo con requisitos pendientes.
+**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación con/sin Gateway siguen pendientes. OE6.03 tiene validación integrada local (sección 22). Las evidencias históricas de Fermenta permanecen en las secciones 24–25. Se preparó un nuevo banco de 34 entradas benignas por diseño, congelado para revisión y todavía sin inferencia (sección 26). Independencia y suficiencia poblacional no acreditadas. E3–E5 no ejecutados; identidades temporales previas revocadas.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -821,3 +821,41 @@ Las demás lecturas constan en el JSON. La repetición tuvo cero errores/inconsi
 Se conservaron 36 resultados por identidad (24 medidos + 12 de calentamiento): `int_4c70bdb946e34063b6b4f3e5e0b35bfd` y `int_fbd92e7f7c2f437aadd2b097f9c2a72a`, **ambas revocadas**. Las 72 filas de resultado, sin solicitudes, siguen segregadas en SQLite; no se convierten en 72 muestras predictivas independientes. La consulta final del volumen en solo lectura confirmó 36 `succeeded` por identidad y ambos estados `revoked`. Se retiraron contenedores, redes, volúmenes MySQL QA nuevos y secretos/dumps temporales; se verificó la conservación de volúmenes históricos, F03 y cambios locales de Fermenta. Los scripts no eliminaron la baseline SQLite, pero una inspección posterior encontró `/tmp/opencode` vacío, sin causa determinada aquí: no se acredita la persistencia de esa copia/baseline temporal y debe recrearse antes de otra corrida. Los informes versionados y los volúmenes Docker históricos permanecen; no se repitió la evaluación para reponer temporales.
 
 **Dictamen técnico:** coexistencia y continuidad nominal de los seis flujos acreditadas para esta carga pequeña, con sondas explícitas conciliadas y evidencia preliminar de recursos en la repetición. No hubo estrés, captura de tráfico, monitorización transparente ni evaluación nueva de cobertura predictiva empresarial. El tamaño, variabilidad, instrumentación y alcance de sondas impiden aprobar presupuestos de sobrecarga, inferir causalidad o generalizar. **OE6.02 continúa abierto; E3–E5 no se declaran ejecutados**, y siguen pendientes fidelidad/elegibilidad, degradación, diseño definitivo y criterios ratificados por el tesista/asesor. Inmobiliaria no se incorporó.
+
+## 26. OE6.04 · Preparación de la colección predictiva benigna
+
+**Base:** `a619db0`, Fermenta `fb7e385`. [Protocolo v1.3, sección 10](OE6_Fermenta_QA_Protocolo.md#10-preparación-y-congelación-de-la-colección-predictiva-benigna) · [Colección](../benchmarks/fermenta_qa/benign_v1/collection.json) · [Congelación y auditoría](../benchmarks/fermenta_qa/benign_v1/freeze.json). Versión `oe604.fermenta.benign.bank.v1`, SHA-256 **`85c125533c46a42cf74d5a15d0b7523d4b20a4b2097dfdfd3a646143d2b65ce8`**.
+
+### Población, tamaño y distribución
+
+Se definió un banco finito intencional de predictores declarados para operaciones legítimas de los seis flujos QA, no una muestra de tráfico productivo. Cada unidad incluye intención, contexto ficticio, permisos/precondiciones, resultado esperado, referencia benigna previa a predicciones, anclaje de código y un sobre `oe4.http.v1`. Se excluyen datos personales/credenciales/transporte de sesión, ataques/evasión, otros módulos/versiones, duplicados, entradas ya evaluadas y variaciones repetitivas de la misma intención.
+
+Se redactaron **36 candidatos explícitos, sin multiplicar las doce fixtures previas**, y se congelaron **34 entradas únicas**. El límite de 300 fue un presupuesto, no una cuota para rellenar. Este tamaño describe el catálogo revisado de esta versión, no un máximo exhaustivo del dominio ni una suficiencia confirmatoria.
+
+| Familia | Incluidos | Grupos de componente/contexto |
+|---|---:|---:|
+| Productos | 6 | 2 |
+| Clientes | 5 | 1 |
+| Pedidos | 6 | 1 |
+| Ventas/POS | 7 | 1 |
+| Inventario | 5 | 2 |
+| Consultas | 5 | 1 |
+| **Total** | **34** | **8** |
+
+Formatos: **11 GET con query, 1 GET sin query y 22 POST con proyección JSON**. Se revisaron búsquedas/filtros, precios, unidades/conversión, stock mínimo, estados de wizard, descuentos, carrito, confirmación al contado, auditoría, conteo/disminución/apertura de stock y consultas financieras. La familia clientes se limita a controles de listado para excluir identidad personal. Los JSON no contienen snapshots, checksum, memo ni CSRF, y no son mensajes Livewire completos ni replayables.
+
+### Referencia, duplicados y dependencias
+
+La referencia `benign` se asignó por diseño/revisión estática de operaciones y precondiciones ordinarias, independiente de predicciones y de HTTP 200. El manifiesto conserva huellas de diez archivos leídos del commit fijado con `git show`, sin alterar los cambios locales. **Los escenarios nuevos no se ejecutaron individualmente**; la acreditación histórica de seis flujos no se trasladó como si fueran 34 pruebas nuevas aprobadas. La ratificación funcional del tesista y la validación metodológica del asesor siguen pendientes antes de inferir.
+
+Dos candidatos legítimos de `resetFilters` (inventario `FQB-I06` y consultas `FQB-Q06`) se mapearon a `FQB-C05`: sus predictores proyectados son idénticos. Se excluyeron del denominador como entradas nuevas, no por resultados del modelo. Los 34 incluidos son distintos en bytes de predictores y tras normalizar query/estructura JSON para auditoría; no colisionan con las doce fixtures previamente evaluadas. La normalización de auditoría no cambia los datos congelados ni el preprocesamiento de F03.
+
+Se identificaron **6 familias, 8 grupos de componente/contexto, 33 plantillas estructurales y 1 aplicación/versión**. Los ordenamientos de clientes y saldos comparten plantilla, y los 22 JSON comparten ruta/formato. Estas agrupaciones no acreditan independencia; `effective_sample_size` queda `null`. No se calcularon colisiones vectorizadas ni correlación de errores, porque no se cargó el modelo.
+
+### Justificación estadística, congelación y dictamen
+
+El alcance admisible es una futura FAR **descriptiva del banco finito**, con errores/pendientes y cobertura sobre 34 visibles, además de estratos por familia/formato. No hay base para aplicar una cota binomial poblacional o afirmar FAR <1 %. El presupuesto teórico de 299 observaciones con cero alarmas para una cota unilateral del 95 % <1 % exige condiciones IID que aquí no están establecidas. Repeticiones, nuevos IDs o sondas operativas no convierten este banco en esa muestra. Cualquier objetivo poblacional requiere un diseño adicional ratificado, sin modificar unilateralmente los objetivos científicos aprobados.
+
+El constructor y sus huellas, los 34 sobres y los anclajes de fuente quedaron congelados como `frozen_for_review_before_inference`. El verificador detecta cambios de datos/constructor/fuentes y rehúsa sobrescribir el directorio. Se aprobaron seis pruebas metodológicas de deduplicación, exposición previa, minimización y dependencia; **34/34 sobres pasaron el parser congelado, 0 inferencias**. Solo se usaron código fuente, metadatos y el parser existente: no se iniciaron QA, pilotos, campañas operativas ni E3–E5, ni se modificó F03, contrato, captura o datasets históricos.
+
+**Dictamen:** colección preparada para revisión y evaluación descriptiva posterior expresamente autorizada; **no evaluada ni acreditada como muestra poblacional independiente/suficiente**. El tesista decide sobre referencia, alcance y cualquier ampliación; el asesor valida su alineación metodológica. La ausencia de fidelidad completa, las dependencias, la aplicación única y las variantes funcionales no cubiertas deben permanecer en las conclusiones. OE6.02 sigue abierto e Inmobiliaria permanece fuera del alcance.

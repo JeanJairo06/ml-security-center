@@ -1,6 +1,6 @@
 # OE6.04 · Preparación de Fermenta QA y protocolo propuesto
 
-**Versión:** 1.2 · mediciones del 7 de diciembre y cierre del 8 de diciembre de 2026. **Estado vigente:** validación HTTP, evaluación nativa y comparación operativa preliminar por sondas explícitas realizadas; E3–E5 no ejecutados. **Referencias ML Security Center:** preparación `dfd0796`–`3821e11`, validación `d051323`, rama `feature/oe6-gateway`. [Plan Maestro](Plan_Maestro_OE6.md), secciones 23–25. [Preparación histórica](../reports/oe6/oe604_fermenta_preparacion.json) · [Validación HTTP y nativa](../reports/oe6/oe604_fermenta_validacion_20261207.json). Las secciones 1–7 conservan el corte preparatorio; las secciones 8–9 actualizan resultados y pendientes.
+**Versión:** 1.3 · 8 de diciembre de 2026; banco benigno congelado antes de inferir. **Estado vigente:** evidencias históricas de HTTP, inferencia y operación preliminar conservadas; nueva colección de 34 entradas preparada para revisión, todavía sin evaluación. E3–E5 no ejecutados. **Referencias ML Security Center:** preparación `dfd0796`–`3821e11`, validación `d051323`, operación `a619db0`, rama `feature/oe6-gateway`. [Plan Maestro](Plan_Maestro_OE6.md), secciones 23–26. [Preparación histórica](../reports/oe6/oe604_fermenta_preparacion.json) · [Validación HTTP y nativa](../reports/oe6/oe604_fermenta_validacion_20261207.json). Las secciones 1–9 conservan sus cortes de evidencia; la sección 10 fija el nuevo banco sin modificar las doce fixtures anteriores.
 
 ## 1. Autorización, versión y aislamiento
 
@@ -291,3 +291,89 @@ python3 benchmarks/fermenta_qa/operational_run.py reports/oe6/nuevo_suplemento.j
 ```
 
 **Dictamen:** se acredita continuidad funcional **nominal** de la carga pequeña y procesamiento simultáneo de sondas explícitas, con admisión/procesamiento conciliados y una captura de recursos acreditada en la repetición. Las condiciones funcionales fueron equivalentes dentro de cada ejecución, pero las pocas corridas y la variabilidad observada impiden estimar una sobrecarga causal, aprobar un SLO o afirmar generalización. Los presupuestos, concurrencia/muestreo definitivos, fidelidad/elegibilidad y escenarios de degradación siguen pendientes. **OE6.02 permanece abierto y E3–E5 no se declaran ejecutados.** Inmobiliaria permanece fuera del alcance.
+
+## 10. Preparación y congelación de la colección predictiva benigna
+
+**Base:** ML Security Center `a619db0`, Fermenta `fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789`. **Colección:** `oe604.fermenta.benign.bank.v1`. [Entradas y referencia declarada](../benchmarks/fermenta_qa/benign_v1/collection.json) · [Manifiesto de congelación/auditoría](../benchmarks/fermenta_qa/benign_v1/freeze.json) · [Constructor y verificador](../benchmarks/fermenta_qa/benign_collection.py).
+
+**SHA-256 de la colección:** `85c125533c46a42cf74d5a15d0b7523d4b20a4b2097dfdfd3a646143d2b65ce8`.
+
+### 10.1. Población, unidad y selección
+
+La población accesible de esta versión es un **banco finito e intencional de predictores declarados para operaciones ordinarias de seis flujos QA** de una aplicación/versión. No es una muestra aleatoria de tráfico productivo ni de SaaS en general. La unidad es un escenario con intención, precondiciones, resultado funcional esperado y **un único sobre de predictores**; no una sesión, usuario, acción completa o transacción capturada.
+
+Se incluyeron intenciones reconocibles en el código fijado, contexto QA ficticio del mismo tenant, permisos/precondiciones declarados, referencia benigna previa a cualquier predicción, contrato válido y ausencia de información prohibida. Se excluyeron ataques, evasión, credenciales/sesión, datos personales, referencias ambiguas sin contexto, otros módulos/versiones, duplicados y entradas ya evaluadas en las doce fixtures anteriores. No se consultaron resultados de F03 para seleccionar casos ni se cargó su vectorizador/estimador.
+
+El catálogo contiene **36 candidatos escritos explícitamente**, sin producto cartesiano ni bucles que multipliquen IDs, textos, fechas o cantidades. Se retuvieron **34 sobres distintos**. El presupuesto de hasta 300 no es una cuota: completar el número con variaciones escalares de estas intenciones aumentaría filas, no soporte independiente. Este es el tamaño defendido por el catálogo revisado, **no una afirmación de que Fermenta solo permita 34 escenarios**. Otra ampliación necesita justificar nuevas intenciones/contextos y referencias, preservando esta versión.
+
+| Familia | Incluidos | Diversidad funcional declarada |
+|---|---:|---|
+| Productos | 6 | Búsqueda, categoría/proveedor, inactivos, precio, unidad/conversión y umbral de stock |
+| Clientes | 5 | Búsqueda por alias empresarial ficticio, tipo documental de catálogo, archivados, orden y restablecimiento |
+| Pedidos | 6 | Apertura de creación, avance validado, retorno de paso, descuento, guardado con recogida y descarte de borrador |
+| Ventas/POS | 7 | Incremento, reducción, retirada de línea, descuento, redondeo, vaciado y confirmación al contado |
+| Inventario | 5 | Auditoría por tipo/producto, periodo, conteo físico, disminución confirmada y saldo inicial |
+| Consultas | 5 | Sin abonos, antigüedad, intervalo de saldo, orden financiero y refresco de saldos |
+| **Total** | **34** | Una entrada por escenario incluido |
+
+Formatos: **11 GET con query, 1 GET sin query y 22 POST con proyección JSON de negocio**. Query está presente en 11 entradas y ausente en 23; Body presente en 22 y ausente en 12. Todos incluyen Method, Path, Query y Body con `state/raw` y contrato `oe4.http.v1`. No se generan formatos sin respaldo en estos flujos solo para ampliar cobertura.
+
+Los IDs son referencias ficticias dentro del contexto definido, no empresas/usuarios reales ni un tenant por defecto del sistema. El marco temporal declarado es QA al **2026-12-08**; las precondiciones incluyen fecha válida, precios, stock, catálogos y estados de borrador/caja pertinentes. Es un contexto diseñado, no una base o sesión que se haya ejecutado en esta actividad. Los escenarios **no forman una secuencia ejecutable**: una futura comprobación funcional debe restaurar las precondiciones de cada caso, sin arrastrar cambios de precio, stock o borrador del anterior. Esa restauración no crea independencia estadística.
+
+### 10.2. Duplicados y dependencias
+
+La auditoría distingue tres planos:
+
+1. **Duplicado de predictores:** compara solo los campos enviados a F03, no IDs del escenario ni metadatos. También detecta equivalencia tras ordenar parámetros query y claves JSON o eliminar diferencias de espaciado. Esto se usa exclusivamente para auditoría: **no modifica el preprocesamiento ni los bytes congelados que se evaluarán**.
+2. **Intención funcional:** el autor revisó las operaciones y sus precondiciones; el verificador solo comprueba las claves de intención declaradas, no certifica automáticamente equivalencia semántica.
+3. **Dependencia estructural:** agrupa componentes y plantillas, sin confundir agrupación con independencia estadística ni con tamaño efectivo.
+
+Los candidatos `FQB-I06` y `FQB-Q06` (`resetFilters` de inventario y saldos) se excluyeron como observaciones nuevas: su proyección coincide exactamente con `FQB-C05` de clientes. El manifiesto conserva el mapeo. Son intenciones legítimas de componentes diferentes que **la proyección no permite distinguir**; no se añadieron campos ficticios al Body para separarlas. Los 34 incluidos no colisionan, exacta ni canónicamente, con las doce fixtures previamente inferidas. Esto no los convierte en una reserva externa independiente: comparten aplicación y familias ya conocidas.
+
+Grupos conservados:
+
+| Grupo por componente/contexto | N |
+|---|---:|
+| `products.catalogue` | 3 |
+| `products.form` | 3 |
+| `clients.index` | 5 |
+| `orders.form` | 6 |
+| `sales.cart` | 7 |
+| `inventory.history` | 2 |
+| `inventory.form` | 3 |
+| `queries.receivables` | 5 |
+
+Hay **6 familias, 8 grupos de componente/contexto, 33 plantillas de transporte y 1 grupo de aplicación/versión**. La plantilla común de ordenamiento reúne `FQB-C04` y `FQB-Q04`, aunque sus argumentos de negocio sean distintos. Los 22 POST comparten la ruta y la estructura general Livewire. Ninguna de esas cifras representa un número de ensayos independientes. La independencia está **no establecida** y `effective_sample_size` queda **null**, no 34 ni 8. No se calcularon colisiones de representación vectorizada ni correlaciones de errores: ello requeriría cargar el modelo, lo que no se hizo.
+
+### 10.3. Referencia benigna y límites de representación
+
+Cada entrada contiene referencia `benign`, intención, precondiciones y oráculo funcional esperado, además de archivo/anclaje/línea del código fijado. El manifiesto conserva SHA-256 de diez blobs de Fermenta leídos con `git show` del commit aprobado; no se usa el árbol con cambios locales como fuente de verdad. La referencia se basa en operaciones, campos/valores ordinarios y controles declarados, **nunca en una salida del clasificador ni en HTTP 200**.
+
+El nivel de evidencia de los escenarios nuevos es **diseño y revisión estática del autor**. Los seis flujos cuentan con acreditación histórica, pero eso no demuestra que estos 34 casos nuevos se hayan ejecutado. Los metadatos lo registran como `individual_scenario_executed: false` y revisión del tesista pendiente. Antes de inferir, el tesista debe ratificar las referencias sin conocer predicciones de candidatos y el asesor validar su alineación metodológica. Si se exige comprobación funcional individual adicional, debe autorizarse expresamente; aquí no se repitieron pilotos.
+
+Los 22 Body JSON son **proyecciones updates/calls**, sin snapshots, memo, checksum, CSRF, sesiones, credenciales ni datos personales. No son mensajes Livewire completos, ni replayables, ni representaciones fieles acreditadas de transacciones completas. Clientes cubre solo controles de listado, no altas/ediciones con datos de identidad. El tipo documental es un ID de catálogo, nunca un número de documento. La disminución de stock declara saldo suficiente y confirmación obligatoria; el saldo inicial declara producto sin actividad y modo legítimo establecido por el servidor, no alterado desde la proyección.
+
+La incidencia conocida del producto sin proveedor no se declara resuelta ni se reetiqueta como maliciosa. Esta versión delimita contextos con formulario completo/proveedor válido; no cubre todas las variantes del producto. Si una operación legítima falla funcionalmente, ese fallo se registrará separado de su referencia benigna. No debe ocultarse ni excluirse por una futura alarma de F03. Cuando un contexto/referencia no pueda sostenerse, se documentará antes de inferir y cualquier revisión emitirá una versión nueva.
+
+### 10.4. Justificación estadística y decisión previa a inferencia
+
+La colección permite una **evaluación descriptiva exhaustiva de este banco**, si se autoriza posteriormente: N planificadas, intentadas, clasificadas, errores, pendientes, falsas alarmas y FAR entre clasificadas con referencia conocida; acompañar siempre cobertura sobre 34. Publicar también estratos por familia y formato. Si se presentan promedios por familia, declarar los pesos; los conteos desiguales no representan frecuencias de producción.
+
+No procede aplicar una cota binomial poblacional a estas filas seleccionadas intencionalmente y dependientes. El resultado hipotético `0/34` no demostraría FAR <1 %. Como contraste de planificación, cero alarmas en **299 observaciones IID** permitirían una cota unilateral del 95 % por debajo de 1 %, usando `1 - 0.05^(1/n)`; esas condiciones no se cumplen en este banco. No se estiman potencia, correlación o tamaño efectivo a partir de nombres de grupos. Ni repetir escenarios, ni cambiar IDs, ni sumar las sondas operativas o el calentamiento solucionan esa falta de independencia.
+
+**Suficiencia:** 34 son unidades únicas preparadas para cobertura descriptiva del catálogo, no una muestra confirmatoria suficiente para FAR poblacional del 1 %, triclase o generalización. Un estudio con ese objetivo debe definir otra selección/muestreo, diversidad y estructura de dependencia, con autorización y revisión metodológica. No se modifican los objetivos aprobados para presentar este banco como si ya los alcanzara.
+
+### 10.5. Congelación, verificaciones y estado
+
+`collection.json` y `freeze.json` quedaron congelados antes de cargar F03. El manifiesto fija huellas de colección, constructor, fixtures históricas y fuentes. El constructor rehúsa sobrescribir el directorio. Cambios de datos, referencia o representación exigirán una nueva versión, sin adaptar entradas después de ver predicciones. Una ratificación puede quedar documentada contra esta huella sin reescribir los metadatos históricos de la congelación.
+
+Verificación reproducible, sin modelo ni aplicaciones QA:
+
+```bash
+python3 benchmarks/fermenta_qa/benign_collection.py check --source-repository "$HOME/projects/Fermenta"
+python3 -m unittest discover -s benchmarks/fermenta_qa -p test_benign_collection.py -v
+```
+
+Se aprobaron **seis pruebas metodológicas**: metadatos no crean inputs nuevos, equivalencias query/JSON se deduplican, orden de llamadas se conserva, entradas previas se excluyen, campos personales se rechazan y plantillas compartidas no se presentan como independencia. Las 34 entradas pasaron el parser congelado y se cotejaron las huellas de fuente. El verificador rechaza importar módulos de artefactos/inferencia o dependencias ML. No se cargó F03, no se calculó FAR, no hubo solicitudes a aplicaciones ni clasificación de candidatos.
+
+**Dictamen:** banco `frozen_for_review_before_inference`, preparado para ratificación de referencia y alcance descriptivo. No hay autorización de inferencia implícita en esta preparación ni suficiencia/independencia poblacional acreditadas. Las doce fixtures y las evidencias anteriores permanecen intactas. **OE6.02 continúa abierto; E3–E5 e Inmobiliaria no se ejecutan ni incorporan en esta actividad.**

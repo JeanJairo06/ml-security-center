@@ -1,0 +1,150 @@
+{
+  "evidence_id": "OE604-INMOBILIARIA-BENIGN-BANK-V1-NATIVE",
+  "execution_state": "completed",
+  "reference_commit": "9dfac9fc5e64076cb17b05244e636ee0cc514118",
+  "started_at_utc": "2026-12-08T20:00:22.590399+00:00",
+  "completed_at_utc": "2026-12-08T20:00:22.618853+00:00",
+  "collection_version": "oe604.inmobiliaria.benign.bank.v1",
+  "collection_sha256": "328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8",
+  "freeze_sha256": "418d206d87581ef755da730d05557e48f265b2ec78304891f7ef0c02cc87b4d4",
+  "static_review_sha256": "ecd079488249a97cce40f9f7e53095d3312147aec802211010c28c8c2626da13",
+  "evaluator_sha256": "94d3ba41c2f04399ddf464c6fe304cfefd7f3add195f130edcd62849223be66e",
+  "source_commit": "8c02e56d2104b13e44486036acb713d3a91789df",
+  "entrypoint_sha256": "7187018e7c663f5c9b68034903791ec6763de704fb33287beecbabbc90e731e1",
+  "functional_evidence_sha256": "14d831aa79b8846ca9c2759c44fa98dc54c57c6329df51b5db59f65629b8760b",
+  "model": {
+    "candidate_id": "F03",
+    "model_id": "M02",
+    "bundle_version": "1.2",
+    "contract_version": "oe4.http.v1",
+    "model_sha256": "9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f",
+    "manifest_sha256": "cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20"
+  },
+  "runtime_image_id": "sha256:24425761aa1baa0e08ec92ed235a358bb76e367af5d20a5b677d23a0d823dbb4",
+  "execution_profile": {
+    "network": "none",
+    "root_filesystem": "read-only",
+    "model_mount": "read-only",
+    "collection_and_code_mount": "read-only",
+    "evidence_mount": "read-write",
+    "passes": 1,
+    "warmup_inferences": 0,
+    "case_retries": 0,
+    "order": "frozen collection order"
+  },
+  "reference_scope": "Benignas por diseño, fuentes fijadas y ratificación expresa del tesista; catorce ramas HTTP acreditadas, no ejecución exacta de sobres simbólicos ni firma independiente del asesor.",
+  "timing_scope": "Parser, transformación, predict_with_scores y extracción de etiqueta; serialización/carga excluidas; primer intento incluido.",
+  "timing_methods": {
+    "median": "valor central o promedio de los dos centrales",
+    "p95": "rango más próximo ceil(0.95*n)"
+  },
+  "metrics": {
+    "planned": 14,
+    "attempted": 14,
+    "classified": 14,
+    "processing_errors": 0,
+    "pending": 0,
+    "prediction_counts": {
+      "benign": 14,
+      "sqli": 0,
+      "xss": 0
+    },
+    "concordant_with_declared_benign_reference": 14,
+    "concordance_denominator": 14,
+    "concordance_fraction": 1.0,
+    "false_alarms_observed": 0,
+    "false_alarm_denominator": 14,
+    "descriptive_false_alarm_fraction": 0.0,
+    "classification_coverage_fraction": 1.0,
+    "processing_error_codes": {},
+    "coverage": {
+      "families": {
+        "projects": {
+          "planned": 1,
+          "attempted": 1,
+          "classified": 1,
+          "processing_errors": 0
+        },
+        "commercial": {
+          "planned": 6,
+          "attempted": 6,
+          "classified": 6,
+          "processing_errors": 0
+        },
+        "tasks": {
+          "planned": 3,
+          "attempted": 3,
+          "classified": 3,
+          "processing_errors": 0
+        },
+        "visits": {
+          "planned": 3,
+          "attempted": 3,
+          "classified": 3,
+          "processing_errors": 0
+        },
+        "agenda": {
+          "planned": 1,
+          "attempted": 1,
+          "classified": 1,
+          "processing_errors": 0
+        }
+      },
+      "formats": {
+        "http-query": {
+          "planned": 3,
+          "attempted": 3,
+          "classified": 3,
+          "processing_errors": 0
+        },
+        "http-get": {
+          "planned": 3,
+          "attempted": 3,
+          "classified": 3,
+          "processing_errors": 0
+        },
+        "form-business-projection": {
+          "planned": 7,
+          "attempted": 7,
+          "classified": 7,
+          "processing_errors": 0
+        },
+        "empty-business-projection": {
+          "planned": 1,
+          "attempted": 1,
+          "classified": 1,
+          "processing_errors": 0
+        }
+      }
+    },
+    "native_attempt_ms": {
+      "n": 14,
+      "mean": 1.9528,
+      "median": 1.3514,
+      "p95_nearest_rank": 10.043,
+      "min": 0.9834,
+      "max": 10.043
+    },
+    "native_classified_ms": {
+      "n": 14,
+      "mean": 1.9528,
+      "median": 1.3514,
+      "p95_nearest_rank": 10.043,
+      "min": 0.9834,
+      "max": 10.043
+    }
+  },
+  "protected_artifacts_unchanged": true,
+  "dependency_groups": 6,
+  "unique_exact_envelopes": 14,
+  "unique_canonical_envelopes": 14,
+  "semantic_http_operations_previously_verified": 14,
+  "exact_frozen_payloads_executed_as_business_requests": false,
+  "statistical_independence_established": false,
+  "effective_sample_size": null,
+  "population_confidence_interval_computed": false,
+  "business_requests_observed": false,
+  "individual_predictions_published": false,
+  "e3_e4_e5_executed": false,
+  "oe602_closed": false
+}

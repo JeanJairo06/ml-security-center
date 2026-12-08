@@ -1,0 +1,94 @@
+{
+  "evidence_id": "OE604-BENIGN-BANKS-DESCRIPTIVE-COMPARISON",
+  "scope": "Comparación descriptiva de dos bancos finitos intencionales; denominadores separados, sin agregación poblacional ni nueva inferencia de Fermenta.",
+  "same_native_aggregation_and_timing_procedure": true,
+  "fermenta_inference_repeated": false,
+  "pooled_metrics_computed": false,
+  "statistical_independence_established": false,
+  "population_confidence_interval_computed": false,
+  "performance_ranking_claimed": false,
+  "applications": {
+    "fermenta": {
+      "source_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+      "architecture": "Laravel/MySQL",
+      "result_path": "reports/oe6/benign_v1_evaluation/results.json",
+      "result_sha256": "7d9b858aac3ba9897dcfbba1d533e39df652dac5cfa4f67935254b6c380d8973",
+      "collection_version": "oe604.fermenta.benign.bank.v1",
+      "collection_sha256": "85c125533c46a42cf74d5a15d0b7523d4b20a4b2097dfdfd3a646143d2b65ce8",
+      "metrics": {
+        "planned": 34,
+        "attempted": 34,
+        "classified": 34,
+        "processing_errors": 0,
+        "pending": 0,
+        "concordant_with_declared_benign_reference": 34,
+        "concordance_denominator": 34,
+        "concordance_fraction": 1.0,
+        "false_alarms_observed": 0,
+        "false_alarm_denominator": 34,
+        "descriptive_false_alarm_fraction": 0.0,
+        "classification_coverage_fraction": 1.0,
+        "native_attempt_ms": {
+          "n": 34,
+          "mean": 1.7789,
+          "median": 1.209,
+          "p95_nearest_rank": 2.3251,
+          "min": 1.0215,
+          "max": 16.1431
+        }
+      },
+      "family_count": 6,
+      "format_count": 3,
+      "dependency_groups": 8,
+      "reference_scope": "Benignas por diseño/revisión estática; sin ejecución empresarial individual de las 34 entradas. Incluye 22 proyecciones JSON Livewire incompletas.",
+      "effective_sample_size": null
+    },
+    "inmobiliaria": {
+      "source_commit": "8c02e56d2104b13e44486036acb713d3a91789df",
+      "architecture": "Django/PostgreSQL",
+      "result_path": "reports/oe6/inmobiliaria_benign_v1_evaluation/results.json",
+      "result_sha256": "617ca98e591ddc5053fbe116fbcb7995738cfbdecff26a7fc364b4ef6d356b62",
+      "collection_version": "oe604.inmobiliaria.benign.bank.v1",
+      "collection_sha256": "328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8",
+      "metrics": {
+        "planned": 14,
+        "attempted": 14,
+        "classified": 14,
+        "processing_errors": 0,
+        "pending": 0,
+        "concordant_with_declared_benign_reference": 14,
+        "concordance_denominator": 14,
+        "concordance_fraction": 1.0,
+        "false_alarms_observed": 0,
+        "false_alarm_denominator": 14,
+        "descriptive_false_alarm_fraction": 0.0,
+        "classification_coverage_fraction": 1.0,
+        "native_attempt_ms": {
+          "n": 14,
+          "mean": 1.9528,
+          "median": 1.3514,
+          "p95_nearest_rank": 10.043,
+          "min": 0.9834,
+          "max": 10.043
+        }
+      },
+      "family_count": 5,
+      "format_count": 4,
+      "dependency_groups": 6,
+      "reference_scope": "Referencias por diseño/fuentes ratificadas por el tesista; 14 ramas HTTP corroboradas, no los sobres exactos con UUID simbólicos. Incluye siete proyecciones form y una vacía, sin transporte completo.",
+      "effective_sample_size": null
+    }
+  },
+  "limitations": [
+    "No se suman entradas, grupos ni sondas para construir un soporte independiente mayor.",
+    "Cero alarmas observadas por banco no acredita FAR poblacional cero o menor de 1 por ciento.",
+    "No hay ataques etiquetados: no se estima recall de SQLi/XSS, macro-F1 triclase ni capacidad de detectar amenazas nuevas.",
+    "Una aplicación/versión por arquitectura, selección intencional y contextos relacionados; sin muestreo probabilístico ni independencia demostrada.",
+    "GET declarados y proyecciones de negocio; no se acredita fidelidad de mensajes completos, captura transparente ni generalización entre frameworks.",
+    "Tiempos nativos de una sola pasada por banco; primer intento incluido, sin calentamiento, carga y serialización excluidas; no son latencia extremo a extremo ni ensayo controlado de rendimiento.",
+    "p95 por rango más próximo: posición 33 de 34 para Fermenta y 14 de 14 para Inmobiliaria; las colas tienen distinta resolución y no justifican un ranking."
+  ],
+  "scientific_conclusion": "Ambos bancos finitos mostraron concordancia total con sus referencias benignas declaradas y ausencia de falsas alarmas/errores observados, cada uno con su propio denominador. Evidencia descriptiva compatible con procesamiento nativo de representaciones de dos aplicaciones; no acredita generalización predictiva ni garantías poblacionales.",
+  "oe602_closed": false,
+  "e3_e4_e5_executed": false
+}

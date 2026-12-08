@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.10 · portabilidad funcional acotada con Inmobiliaria QA
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.10, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
+**Versión:** 1.11 · evaluación descriptiva del banco benigno de Inmobiliaria y comparación entre aplicaciones
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.11, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado; OE6.02 mantiene validación parcial y pendiente. OE6.03 tiene validación integrada local. Se conservan los resultados de Fermenta (sección 27). Inmobiliaria QA autorizada en `8c02e56` completó 14 operaciones HTTP y tres sondas del circuito común; su nueva colección de 14 entradas quedó congelada sin inferencia, pendiente de ratificación de alcance (sección 28). Identidades temporales revocadas. No se acredita monitorización transparente, independencia poblacional ni ejecución E3–E5.
+**Estado vigente:** OE6.01 cerrado; OE6.02 mantiene validación parcial y pendiente. OE6.03 tiene validación integrada local. Inmobiliaria QA completó la portabilidad funcional acotada (sección 28). Tras ratificación expresa, su banco congelado fue evaluado una vez: 14/14 concordancias benignas, 0 falsas alarmas observadas y 0 errores. Se compara descriptivamente con el resultado histórico de Fermenta (34/34), sin repetirlo ni agrupar denominadores (sección 29). Identidades temporales revocadas. No se acredita monitorización transparente, independencia poblacional, generalización predictiva ni ejecución E3–E5.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -977,3 +977,83 @@ python3 benchmarks/inmobiliaria_qa/run.py reports/oe6/nueva_portabilidad_inmobil
 **Cobertura/limitaciones:** un caso Django/PostgreSQL además del caso Laravel/MySQL, una cuenta/workspace y un recorrido comercial relacionado; no muestra aleatoria de arquitecturas, usuarios o sesiones. No se ejercitó la captación pública porque requiere material firmado y datos de identidad, ni se probó tráfico real, compatibilidad universal, navegador completo, rendimiento, degradación o monitorización transparente. El perfil del Gateway continúa acotado a su fixture original, no a las rutas/formularios empresariales nuevos. La colección aún no tiene resultados predictivos ni fidelidad de mensajes completos acreditada; sus contextos y referencias deben ratificarse antes de inferir.
 
 **Dictamen técnico:** portabilidad funcional **acotada del plano administrativo, contrato y procesamiento explícito** acreditada en el segundo caso, conservando lógica empresarial y controles propios; fue necesario adaptar despliegue y cliente de prueba, no F03 ni su contrato. No se acredita portabilidad de captura transparente ni generalización predictiva entre frameworks. El resultado no cierra **OE6.02**, no modifica objetivos aprobados y **E3–E5 permanecen sin ejecutar**. El tesista conserva las decisiones de investigación y el asesor su validación metodológica.
+
+## 29. OE6.04 · Evaluación predictiva descriptiva de Inmobiliaria y comparación de bancos
+
+**Base:** ML Security Center `9dfac9f`, Plan Maestro v1.10 e Inmobiliaria `8c02e56d2104b13e44486036acb713d3a91789df`. En la solicitud posterior a la sección 28, el **tesista ratificó expresamente el alcance de las 14 referencias y autorizó una única pasada nativa**. Esa autorización supera el pendiente de ratificación para esta actividad; no modifica las referencias ni acredita una firma independiente del asesor. El tesista conserva las decisiones de investigación y el asesor la validación de alineación metodológica.
+
+[Revisión previa](../reports/oe6/inmobiliaria_benign_v1_evaluation/preflight.json) · [Resultado agregado](../reports/oe6/inmobiliaria_benign_v1_evaluation/results.json) · [Aislamiento e integridad antes/después](../reports/oe6/inmobiliaria_benign_v1_evaluation/execution.json) · [Comparación agregada](../reports/oe6/oe604_comparacion_bancos_benignos.json) · [Perfil Inmobiliaria](../benchmarks/inmobiliaria_qa/evaluate_benign_bank.py) · [Lanzador exclusivo](../benchmarks/inmobiliaria_qa/run_benign_evaluation.py).
+
+### Revisión previa e integridad
+
+Se verificaron las huellas de colección, congelación, constructor y F03, así como los siete blobs fuente del commit autorizado y los catorce anclajes/líneas. Las catorce claves semánticas coinciden con las operaciones HTTP acreditadas en la sección 28 y sus postcondiciones ORM satisfactorias. Las referencias siguen siendo **benignas por diseño funcional y fuentes fijadas**, ahora ratificadas por el tesista; la correspondencia semántica no convierte los UUID simbólicos y proyecciones en los mensajes HTTP exactos ejecutados. Las fechas son relativas al fixture histórico; no se reprodujeron las operaciones de negocio para evaluar el modelo.
+
+| Artefacto protegido | SHA-256 antes y después |
+|---|---|
+| Colección Inmobiliaria | `328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8` |
+| Manifiesto de congelación | `418d206d87581ef755da730d05557e48f265b2ec78304891f7ef0c02cc87b4d4` |
+| Constructor congelado | `4ab1b9ba4b13b8ab025f139fe12de978e6852c205d659690c6816389d759fe06` |
+| F03 `model.joblib` | `9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f` |
+| Manifiesto F03 | `cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20` |
+| Evidencia funcional previa | `14d831aa79b8846ca9c2759c44fa98dc54c57c6329df51b5db59f65629b8760b` |
+
+La revisión previa quedó fijada con huella `ecd079488249a97cce40f9f7e53095d3312147aec802211010c28c8c2626da13`. El resultado registra además las huellas del ejecutor común y del perfil. **Colección y congelación no se reescribieron:** sus banderas `not_inferred` y `pending_scope_ratification` se conservan como evidencia histórica del momento de preparación; esta sección y el nuevo informe documentan la ratificación y evaluación posteriores.
+
+### Procedimiento y resultado de la pasada única
+
+Se parametrizó el ejecutor de Fermenta para admitir el perfil Inmobiliaria, **sin cambiar el agregador, sus denominadores ni el cálculo temporal**. Se reutilizaron `load_bundle`, `infer_http_json`, parser y preprocesamiento originales. No se ejecutó el perfil Fermenta. El agregador recorre el orden congelado y conserva cada intento como clasificación o error; las etiquetas nativas inválidas también cuentan como error, sin selección ni reintentos.
+
+La pasada se ejecutó el **8 de diciembre de 2026 a las 20:00:22 UTC**, con F03/M02/bundle **1.2**/`oe4.http.v1` y la misma imagen local fija de Fermenta: `sha256:24425761aa1baa0e08ec92ed235a358bb76e367af5d20a5b677d23a0d823dbb4`. Se inspeccionó el contenedor antes de iniciarlo: red `none`, raíz y montajes de modelo/colección/código/evidencia funcional en solo lectura; únicamente el directorio de salida escribible, usuario no privilegiado, capacidades retiradas y `no-new-privileges`. No se iniciaron Django, PostgreSQL, colector, Gateway ni aplicaciones externas. El contenedor salió con código 0, sin OOM, y fue retirado.
+
+El lanzador reserva exclusivamente `execution.json` antes del inicio y rehúsa lanzar si ya existe ese archivo o `results.json`; el ejecutor abre su resultado en modo exclusivo. Hubo **una pasada, cero inferencias de calentamiento y cero reintentos**. El comando y aislamiento observado quedan en `execution.json`; el lanzador no debe volver a ejecutarse sobre esta evidencia. Las comprobaciones sin inferencia son:
+
+```bash
+python3 benchmarks/inmobiliaria_qa/collection.py check
+python3 -m unittest discover -s benchmarks/fermenta_qa -p test_evaluate_benign_bank.py -v
+python3 -m unittest discover -s benchmarks/inmobiliaria_qa -p 'test_*.py' -v
+```
+
+**Resultado Inmobiliaria:** 14 planificadas, 14 evaluadas/intentos, 14 clasificadas; **14/14 concordancias (100 %)** con la referencia benigna, **0/14 falsas alarmas observadas (0 % descriptivo)**, 0 errores y 0 pendientes. Predicciones agregadas: `benign=14`, `sqli=0`, `xss=0`. Cobertura de clasificación: **14/14 (100 %)** del banco, no de una población de tráfico.
+
+| Cobertura Inmobiliaria | Planificadas/evaluadas/clasificadas | Errores |
+|---|---:|---:|
+| Proyectos | 1/1/1 | 0 |
+| Comercial | 6/6/6 | 0 |
+| Tareas | 3/3/3 | 0 |
+| Visitas | 3/3/3 | 0 |
+| Agenda | 1/1/1 | 0 |
+| GET con query | 3/3/3 | 0 |
+| GET sin query | 3/3/3 | 0 |
+| Proyección form de negocio | 7/7/7 | 0 |
+| Proyección de negocio vacía | 1/1/1 | 0 |
+
+Familias y formatos son **dos particiones del mismo banco**, no conteos acumulables. El único POST de negocio vacío representa la cancelación omitiendo CSRF; no se presenta como una solicitud completa. Las catorce entradas son únicas exacta/canónicamente y comparten seis grupos de contexto relacionados; no se acredita independencia ni tamaño efectivo.
+
+### Comparación descriptiva con Fermenta
+
+Se leyó el informe histórico de Fermenta, sin volver a inferir sus 34 entradas. Su SHA-256 permanece `7d9b858aac3ba9897dcfbba1d533e39df652dac5cfa4f67935254b6c380d8973`; la comparación enlaza las huellas de ambos informes. Los resultados de Inmobiliaria quedan en `results.json`, SHA-256 `617ca98e591ddc5053fbe116fbcb7995738cfbdecff26a7fc364b4ef6d356b62`.
+
+| Métrica | Fermenta · Laravel/MySQL | Inmobiliaria · Django/PostgreSQL |
+|---|---:|---:|
+| Planificadas / evaluadas / clasificadas | 34 / 34 / 34 | 14 / 14 / 14 |
+| Concordancia con referencia benigna | 34/34 (100 %) | 14/14 (100 %) |
+| Falsas alarmas observadas / clasificadas | 0/34 (0 % descriptivo) | 0/14 (0 % descriptivo) |
+| Errores / pendientes | 0 / 0 | 0 / 0 |
+| Cobertura de clasificación del banco | 34/34 (100 %) | 14/14 (100 %) |
+| Familias / formatos / grupos de dependencia | 6 / 3 / 8 | 5 / 4 / 6 |
+| Media nativa (ms) | 1.7789 | 1.9528 |
+| Mediana nativa (ms) | 1.2090 | 1.3514 |
+| p95 nativo, rango más próximo (ms) | 2.3251 | 10.0430 |
+| Mínimo / máximo nativo (ms) | 1.0215 / 16.1431 | 0.9834 / 10.0430 |
+
+Los tiempos incluyen parser, transformación, `predict_with_scores` y extracción de etiqueta; excluyen serialización/carga del modelo e incluyen el primer intento sin calentamiento. En ambos bancos, la serie de intentos coincide con la de clasificaciones porque no hubo errores. **No son latencias extremo a extremo ni un ensayo controlado de rendimiento.** El p95 usa `ceil(0.95*n)`: posición 33/34 en Fermenta y 14/14 en Inmobiliaria, donde coincide con el máximo. Las diferencias de tamaño, representación y resolución de cola no permiten atribuir un efecto al framework ni ordenar rendimiento.
+
+### Limitaciones, controles y dictamen científico
+
+La referencia de Fermenta es estática y no acredita ejecución empresarial individual de sus 34 entradas; incluye 22 proyecciones Livewire JSON incompletas. Inmobiliaria tiene corroboración de catorce ramas HTTP, **no de los sobres exactos congelados**, y ocho proyecciones form de negocio (siete no vacías y una vacía). Ninguno de esos bancos equivale a tráfico capturado ni acredita fidelidad completa del transporte. No se ampliaron capturas ni se generaron solicitudes de ataque o evasión; no hubo entrenamiento, cambios de umbral, F03, contrato o datasets históricos.
+
+Son dos bancos intencionales, una aplicación/versión por arquitectura y contextos relacionados. **No se agrupan sus denominadores, ni se suman sondas, fixtures anteriores o grupos como muestras independientes.** El tamaño efectivo sigue `null`; no se estimaron intervalos poblacionales. Cero falsas alarmas observadas no acredita FAR poblacional cero o <1 %. Al no incluir ataques etiquetados, no se estima recall SQLi/XSS ni macro-F1 triclase. Tampoco se acredita rendimiento operacional, monitorización transparente, degradación o generalización predictiva entre frameworks.
+
+Antes de inferir pasaron cuatro pruebas del agregador con doble y siete pruebas de Inmobiliaria: guardas de integridad/ratificación/pasada única y metodología de la colección, sin cargar F03. Se comprobó asimismo que el agregador, resumen temporal y revisión previa de Fermenta conservaron su estructura lógica. Se preservaron todas las salidas agregadas e integridad antes/después, sin selección ni repetición por resultados.
+
+**Dictamen científico:** F03 v1.2 mostró **concordancia total con las referencias benignas declaradas y ausencia de falsas alarmas/errores observados** en las 14 representaciones congeladas de Inmobiliaria. Junto con el resultado histórico de Fermenta, aporta evidencia descriptiva de procesamiento nativo satisfactorio en dos bancos de aplicaciones tecnológicamente distintas, cada uno con su denominador y límites. No demuestra generalización predictiva ni garantías poblacionales. **OE6.02 continúa abierto y E3–E5 permanecen sin ejecutar.**

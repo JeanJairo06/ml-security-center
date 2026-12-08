@@ -109,16 +109,16 @@ def preflight():
     return collection, manifest, sha(review)
 
 
-def main():
-    collection, manifest, review_sha = preflight()
+def execute_evaluation(collection, manifest, review_sha, *, profile):
+    """Ejecutor nativo común; el perfil fija identidad, integridad y alcance del banco."""
     sys.path.insert(0, str(Path.cwd()))
     from app.config import FIELD_LIMITS, MAX_MESSAGE_BYTES, MAX_REQUEST_BYTES, MODEL_DIRECTORY
     from src.artifacts import load_bundle
     from src.inference import infer_http_json
 
     protected = {MODEL_DIRECTORY / "model.joblib": MODEL_SHA256, MODEL_DIRECTORY / "manifest.json": MANIFEST_SHA256,
-                 Path(__file__).with_name("benign_v1") / "collection.json": COLLECTION_SHA256,
-                 Path(__file__).with_name("benign_v1") / "freeze.json": FREEZE_SHA256}
+                  profile["directory"] / "collection.json": profile["collection_sha256"],
+                  profile["directory"] / "freeze.json": profile["freeze_sha256"]}
     for path, expected in protected.items():
         if sha(path.read_bytes()) != expected:
             raise ValueError("Fallo de integridad previo a inferencia.")
@@ -136,13 +136,13 @@ def main():
         metrics = aggregate_pass(collection["scenarios"], classify)
         integrity = all(sha(path.read_bytes()) == expected for path, expected in protected.items())
         report = {
-            "evidence_id": "OE604-FERMENTA-BENIGN-BANK-V1-NATIVE",
-            "execution_state": "completed", "reference_commit": "ab32de4adc3851be4177a4dccd55183a98dd15be",
+            "evidence_id": profile["evidence_id"],
+            "execution_state": "completed", "reference_commit": profile["reference_commit"],
             "started_at_utc": started_at, "completed_at_utc": datetime.now(timezone.utc).isoformat(),
-            "collection_version": collection["collection_version"], "collection_sha256": COLLECTION_SHA256,
-            "freeze_sha256": FREEZE_SHA256, "static_review_sha256": review_sha,
+            "collection_version": collection["collection_version"], "collection_sha256": profile["collection_sha256"],
+            "freeze_sha256": profile["freeze_sha256"], "static_review_sha256": review_sha,
             "evaluator_sha256": sha(Path(__file__).read_bytes()),
-            "fermenta_commit": collection["fermenta_commit"],
+            **profile["source_metadata"],
             "model": {"candidate_id": "F03", "model_id": bundle.model_id, "bundle_version": bundle.bundle_version,
                       "contract_version": bundle.contract_version, "model_sha256": MODEL_SHA256, "manifest_sha256": MANIFEST_SHA256},
             "runtime_image_id": "sha256:24425761aa1baa0e08ec92ed235a358bb76e367af5d20a5b677d23a0d823dbb4",
@@ -150,12 +150,12 @@ def main():
                                   "collection_and_code_mount": "read-only", "evidence_mount": "read-write",
                                   "passes": 1, "warmup_inferences": 0, "case_retries": 0,
                                   "order": "frozen collection order"},
-            "reference_scope": "Benignas por diseño/revisión estática previa; sin validación empresarial individual ni firma independiente del asesor.",
+            "reference_scope": profile["reference_scope"],
             "timing_scope": "Parser, transformación, predict_with_scores y extracción de etiqueta; serialización/carga excluidas; primer intento incluido.",
             "timing_methods": {"median": "valor central o promedio de los dos centrales", "p95": "rango más próximo ceil(0.95*n)"},
             "metrics": metrics, "protected_artifacts_unchanged": integrity,
             "dependency_groups": len(manifest["audit"]["dependency_groups"]),
-            "transport_templates": len(manifest["audit"]["transport_templates"]),
+            **profile["coverage_metadata"],
             "statistical_independence_established": False, "effective_sample_size": None,
             "population_confidence_interval_computed": False, "business_requests_observed": False,
             "individual_predictions_published": False, "e3_e4_e5_executed": False, "oe602_closed": False,
@@ -167,7 +167,20 @@ def main():
     if not integrity:
         raise RuntimeError("La evidencia se conservó, pero falló la comprobación final de integridad.")
     print(json.dumps({"execution_state": report["execution_state"], "metrics": metrics,
-                      "protected_artifacts_unchanged": integrity}, ensure_ascii=False))
+                       "protected_artifacts_unchanged": integrity}, ensure_ascii=False))
+
+
+def main():
+    collection, manifest, review_sha = preflight()
+    execute_evaluation(collection, manifest, review_sha, profile={
+        "directory": Path(__file__).with_name("benign_v1"),
+        "collection_sha256": COLLECTION_SHA256, "freeze_sha256": FREEZE_SHA256,
+        "evidence_id": "OE604-FERMENTA-BENIGN-BANK-V1-NATIVE",
+        "reference_commit": "ab32de4adc3851be4177a4dccd55183a98dd15be",
+        "source_metadata": {"fermenta_commit": collection["fermenta_commit"]},
+        "reference_scope": "Benignas por diseño/revisión estática previa; sin validación empresarial individual ni firma independiente del asesor.",
+        "coverage_metadata": {"transport_templates": len(manifest["audit"]["transport_templates"])},
+    })
 
 
 if __name__ == "__main__":

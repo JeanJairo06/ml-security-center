@@ -1,0 +1,99 @@
+{
+  "phase": "finished",
+  "automatic_retry_allowed": false,
+  "created_at_utc": "2026-12-08T20:00:20.133231+00:00",
+  "launcher_sha256": "29b68a4f3aa97bf954dc598fd3eb04dbe0ea0c967281a16b5bcc211b5e101984",
+  "protected_sha256_before": {
+    "benchmarks/inmobiliaria_qa/benign_v1/collection.json": "328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8",
+    "benchmarks/inmobiliaria_qa/benign_v1/freeze.json": "418d206d87581ef755da730d05557e48f265b2ec78304891f7ef0c02cc87b4d4",
+    "benchmarks/inmobiliaria_qa/collection.py": "4ab1b9ba4b13b8ab025f139fe12de978e6852c205d659690c6816389d759fe06",
+    "reports/oe6/oe604_inmobiliaria_portabilidad.json": "14d831aa79b8846ca9c2759c44fa98dc54c57c6329df51b5db59f65629b8760b",
+    "inference/models/F03/model.joblib": "9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f",
+    "inference/models/F03/manifest.json": "cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20"
+  },
+  "command": [
+    "docker",
+    "create",
+    "--name",
+    "oe604-inmobiliaria-benign-v1-native",
+    "--network",
+    "none",
+    "--read-only",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--user",
+    "1000:1000",
+    "--workdir",
+    "/app",
+    "--env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "--entrypoint",
+    "python",
+    "--mount",
+    "type=bind,src=/home/jsena/projects/ml-security-center/inference/models/F03,dst=/models/F03,readonly",
+    "--mount",
+    "type=bind,src=/home/jsena/projects/ml-security-center/benchmarks/inmobiliaria_qa,dst=/benchmarks/inmobiliaria_qa,readonly",
+    "--mount",
+    "type=bind,src=/home/jsena/projects/ml-security-center/benchmarks/fermenta_qa/evaluate_benign_bank.py,dst=/benchmarks/fermenta_qa/evaluate_benign_bank.py,readonly",
+    "--mount",
+    "type=bind,src=/home/jsena/projects/ml-security-center/reports/oe6/oe604_inmobiliaria_portabilidad.json,dst=/reference/portability.json,readonly",
+    "--mount",
+    "type=bind,src=/home/jsena/projects/ml-security-center/reports/oe6/inmobiliaria_benign_v1_evaluation,dst=/evidence",
+    "sha256:24425761aa1baa0e08ec92ed235a358bb76e367af5d20a5b677d23a0d823dbb4",
+    "/benchmarks/inmobiliaria_qa/evaluate_benign_bank.py"
+  ],
+  "isolation": {
+    "image_id": "sha256:24425761aa1baa0e08ec92ed235a358bb76e367af5d20a5b677d23a0d823dbb4",
+    "network": "none",
+    "root_readonly": true,
+    "cap_drop": [
+      "ALL"
+    ],
+    "security_opt": [
+      "no-new-privileges"
+    ],
+    "mounts": [
+      {
+        "destination": "/evidence",
+        "read_write": true
+      },
+      {
+        "destination": "/benchmarks/inmobiliaria_qa",
+        "read_write": false
+      },
+      {
+        "destination": "/models/F03",
+        "read_write": false
+      },
+      {
+        "destination": "/reference/portability.json",
+        "read_write": false
+      },
+      {
+        "destination": "/benchmarks/fermenta_qa/evaluate_benign_bank.py",
+        "read_write": false
+      }
+    ]
+  },
+  "attached_command_returncode": 0,
+  "container_state": {
+    "Status": "exited",
+    "ExitCode": 0,
+    "OOMKilled": false,
+    "StartedAt": "2026-12-08T20:00:20.481757709Z",
+    "FinishedAt": "2026-12-08T20:00:22.758910144Z"
+  },
+  "protected_sha256_after": {
+    "benchmarks/inmobiliaria_qa/benign_v1/collection.json": "328f27c115b2bb6c3b6c583e9d9df2e6a090e3d4c90a0b1b61d03f9c0e8ff8a8",
+    "benchmarks/inmobiliaria_qa/benign_v1/freeze.json": "418d206d87581ef755da730d05557e48f265b2ec78304891f7ef0c02cc87b4d4",
+    "benchmarks/inmobiliaria_qa/collection.py": "4ab1b9ba4b13b8ab025f139fe12de978e6852c205d659690c6816389d759fe06",
+    "reports/oe6/oe604_inmobiliaria_portabilidad.json": "14d831aa79b8846ca9c2759c44fa98dc54c57c6329df51b5db59f65629b8760b",
+    "inference/models/F03/model.joblib": "9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f",
+    "inference/models/F03/manifest.json": "cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20"
+  },
+  "protected_artifacts_unchanged": true,
+  "container_removed": true,
+  "completed_at_utc": "2026-12-08T20:00:22.960506+00:00"
+}

@@ -1,0 +1,39 @@
+{
+  "evidence_id": "OE604-E3-E4-CAMPAIGN-AGGREGATE-AUDIT",
+  "results_sha256": "ba00a7e6dda7e504649650ff5f416d34929c9a59f4a96abd6493b8c44699bd51",
+  "plan_sha256": "cab150e3e905eb77cad805223d6fd54e747921584b7eb079536b9d38bc7bec77",
+  "checks": {
+    "ratified_plan_hash": true,
+    "budget_preserved": true,
+    "protected_hashes_before_after": true,
+    "protected_files_match_current": true,
+    "business_source_unchanged": true,
+    "original_worktree_unchanged": true,
+    "frozen_order_prefix": true,
+    "suite_slot_order": true,
+    "client_attempt_denominator": true,
+    "reported_counts": true,
+    "resource_limits_preserved": true,
+    "gateway_profile_unchanged": true,
+    "criteria_recompute_exactly": true,
+    "observation_and_e5_disabled": true,
+    "all_budgeted_work_completed": true,
+    "all_functional_postconditions": true,
+    "cell_and_mode_denominators": true,
+    "paired_estimates_recompute": true,
+    "paired_block_table_recomputes": true,
+    "no_unjustified_interval": true
+  },
+  "all_checks_passed": true,
+  "counts_recomputed": {
+    "measured_suites": 120,
+    "warmup_suites": 24,
+    "restorations_completed": 144,
+    "measured_http_calls": 2280,
+    "warmup_http_calls": 456,
+    "successful_terminal_method_calls_including_login": 3168,
+    "correct_measured_flows": 720,
+    "correct_warmup_flows": 144
+  },
+  "scope": "Auditoría posterior del informe y aritmética agregada; sin nuevas solicitudes, inferencias ni estimadores alternativos."
+}

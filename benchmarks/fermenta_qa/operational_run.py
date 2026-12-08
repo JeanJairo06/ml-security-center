@@ -114,7 +114,7 @@ class Resources:
                 self.rows.append({"at": time.time(), "service": entry["Name"],
                                   "cpu_percent": float(entry["CPUPerc"].rstrip("%")),
                                   "used_mib": float(match[1]) * factors[match[2]]})
-            except (ValueError, KeyError, TypeError):
+            except (ValueError, KeyError, TypeError, AttributeError):
                 self.decode_errors += 1
                 continue
 

@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.12 · viabilidad funcional E3–E4 y diseño emparejado propuesto del coste del Gateway
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.12, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
+**Versión:** 1.13 · campaña definitiva E3–E4: coste descriptivo y aceptación estadística inconclusa
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.13, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado; OE6.02 mantiene validación parcial y pendiente. OE6.03 tiene validación integrada local. Se conservan la portabilidad de Inmobiliaria y ambas evaluaciones benignas (secciones 28–29). E3/E4 acreditaron viabilidad funcional mínima en Fermenta, seis flujos por modalidad, sin observación/inferencia; el diseño definitivo de coste por 12 bloques emparejados queda propuesto para ratificación (sección 30). Coste causal aún no estimado; E5 no ejecutado. Identidades temporales previas revocadas. No se acredita monitorización transparente, independencia poblacional ni generalización predictiva.
+**Estado vigente:** OE6.01 cerrado; OE6.02 mantiene validación parcial y pendiente. OE6.03 tiene validación integrada local. Se conservan portabilidad y evaluaciones benignas (secciones 28–29). Tras ratificación, E3/E4 completaron doce bloques, 120 suites medidas y 24 de calentamiento, sin errores/pendientes ni observación/inferencia. Sobrecarga p95 media emparejada descriptiva +1,8856 ms (+1,9606 %); guardas de recursos satisfactorias y aceptación formal de latencia inconclusa por supuestos no acreditados (sección 31). E5 no ejecutado, identidades temporales previas revocadas. No se acredita monitorización transparente, independencia poblacional ni generalización predictiva.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -1103,3 +1103,60 @@ Fuente empresarial, F03/manifiesto, bancos e informes predictivos conservaron su
 Se acredita únicamente el recorrido HTTP de un operador/tenant, local y sin TLS ni cliente visual/WebSocket completo. La futura comparación medirá el salto/configuración convencional fijados, incluida red de contenedores, sin extrapolación a despliegue distribuido o universal. Restaurar datos/Redis no elimina caches de OS/InnoDB y el host virtualizado comparte recursos. La fidelidad/elegibilidad pendiente de captura **no bloquea E3/E4 proxy-only**, pero permanece como pendiente para E5 y OE6.02.
 
 **Dictamen:** **viabilidad funcional mínima E3/E4 acreditada** y **diseño comparativo listo para ratificación del tesista**, con validación metodológica del asesor y precisión condicionada explícita. La campaña definitiva y la cuantificación del coste arquitectónico siguen pendientes; no se aprueban presupuestos por los dos recorridos diagnósticos. **E5 no ejecutado, OE6.02 abierto y sin fusión de ramas.**
+
+## 31. OE6.04 · Campaña definitiva E3–E4
+
+**Base:** `ee1e168`, Fermenta `fb7e385`, Plan Maestro v1.12 y protocolo v1.5. El tesista ratificó diseño, presupuesto, secuencia, criterios y reglas de interrupción, aceptando un resultado inconcluso. La [ratificación separada](../reports/oe6/e3_e4_campaign/ratification.json) conserva el diseño original, SHA-256 **`cab150e3e905eb77cad805223d6fd54e747921584b7eb079536b9d38bc7bec77`**, incluidas sus banderas históricas de propuesta. El [protocolo v1.6, sección 13](OE6_Fermenta_QA_Protocolo.md#13-campaña-definitiva-e3e4-ratificada) detalla métodos, doce bloques, flujos, recursos, criterios y límites. Las secciones previas conservan sus cortes históricos.
+
+[Resultado definitivo](../reports/oe6/e3_e4_campaign/results.json) · [Auditoría](../reports/oe6/e3_e4_campaign/audit.json) · [Ejecutor](../benchmarks/fermenta_qa/proxy_campaign.py) · [Agregación de recursos/criterios](../benchmarks/fermenta_qa/proxy_campaign_metrics.py).
+
+### Ejecución e integridad
+
+La campaña única reutilizó la topología e imágenes fijadas, copia QA/locks/assets verificados, fixture y seis flujos, `TimedClient`, `Resources`, restauración y análisis emparejado. La entrada definitiva interrumpe al primer fallo y preserva parciales; una guarda evita que una fila CLI de un servicio detenido termine el muestreador. Pasaron **14 pruebas con dobles/datos sintéticos** antes de iniciar negocio. No se repitió la viabilidad ni se habilitaron observación, inferencia o E5.
+
+Se ejecutó el orden literal de doce bloques, seis E3→E4 y seis E4→E3; cada celda tuvo una suite de calentamiento excluida y cinco medidas. Restauración del mismo dump MySQL y Redis QA antes de cada suite, nueva sesión y controles originales conservados. E3 sin Gateway activo; E4 proxy-only, ruta efectiva verificada, `mirror off`, sin claves ni destinos observacionales, redes internas y cero puertos publicados. Los contenedores backend conservaron identidad/cuotas y no hubo OOM/reinicio inesperado.
+
+Marcas registradas **2026-12-08 21:05:30,642321–22:30:54,330875 UTC**. Presupuesto monotónico incluida limpieza: **5.027,7404 s (83,80 min)**; resta de marcas civiles: **5.123,6886 s (85,39 min)**. Se preserva la discrepancia sin atribuir una causa verificada; ambos tiempos quedan bajo 90 minutos. El timeout global/latencias cliente usan reloj monotónico, los recursos marcas civiles de ventanas con validación de huecos; no se repitieron corridas para reconciliar relojes.
+
+| Conteo final | Resultado |
+|---|---:|
+| Bloques / celdas completados | 12 / 24 |
+| Suites medidas / calentamiento | 120 / 24 |
+| Restauraciones verificadas | 144 |
+| Flujos medidos / calentamiento | 720 / 144 |
+| Llamadas medidas / calentamiento | 2.280 / 456 |
+| Métodos de login excluidos / total incluido login | 432 / 3.168 |
+| Errores HTTP medidos / de negocio / suites pendientes | 0 / 0 / 0 |
+
+Todas las suites pasaron nueve guardas iniciales y ocho postcondiciones, incluidos pedido de 20, venta pagada de 10, stock 101 y cero jobs fallidos. Métodos cliente y redirecciones no se equiparan a requests de red ni a unidades independientes.
+
+### Coste descriptivo observado
+
+**Estimando principal:** media de doce diferencias p95 E4−E3, cada p95 de celda sobre 95 llamadas: **+1,8856 ms**, desviación entre bloques **6,8380 ms**; media de cambios relativos **+1,9606 %**. Rango de diferencias **−7,7384 a +14,2166 ms**, íntegro, sin recortes/reemplazos. Valores negativos no acreditan mejora causal.
+
+| Métrica | E3 | E4 |
+|---|---:|---:|
+| Llamadas medidas agrupadas | 1.140 | 1.140 |
+| Media / mediana HTTP (ms) | 63,6449 / 60,2833 | 65,6889 / 62,0939 |
+| p95 / p99 HTTP (ms) | 107,1061 / 128,3599 | 110,8411 / 131,9972 |
+| Mínimo / máximo conservado (ms) | 35,0590 / 167,3339 | 36,9064 / 167,4724 |
+| CPU media de pila (cores) | 0,348613 | 0,360295 |
+| RAM media de pila (MiB) | 840,8841 | 840,3058 |
+| Máximo RAM de pila por batch CLI (MiB) | 847,222 | 850,609 |
+
+La diferencia de p95 agrupados, **+3,7350 ms**, es secundaria y distinta de la media emparejada. Cada flujo conserva 60 duraciones por modalidad en el informe; tasa cerrada sobre tiempo activo **4,8762 flujos/s E3** y **4,7768 E4**, no capacidad máxima. La instrumentación incluye lectura/decodificación del cliente, sin login, pausas ni restauración en latencias empresariales.
+
+Recursos: **6.639 filas, 156 series servicio×celda válidas**, mínimo 40 filas y hueco máximo **1,1624 s**, cero errores de decodificación. Las integrales sin imputar bordes cubrieron **82,07–92,42 %** de cada ventana; las pausas fijas se incluyen y las fases excluidas no se conectan. Filas repetidas no son ensayos independientes. Gateway: **0,002511 core de media**, **2,9503 MiB de RAM media** y **4,508 MiB de máximo muestreado**. Incremento medio de pila: **+0,011682 core / −0,5783 MiB**; se mantiene el bloque 1 con −35,3365 MiB y no se afirma ahorro de memoria ni causa verificada. Generador y orquestador se registran por separado; no son consumo total del host.
+
+### Criterios, incertidumbre y dictamen
+
+- **Satisfactorios:** funcionalidad/postcondiciones, aislamiento, presupuesto/orden, cobertura de recursos y guardas muestreadas Gateway ≤0,10 core/64 MiB e incremento de pila ≤0,10 core/128 MiB.
+- **Inconclusos:** aceptación absoluta **≤20 ms** y relativa **≤10 %**, porque exigían extremos superiores de intervalos válidos, no estimaciones puntuales. Ambos puntos están bajo sus límites; no se convierten por ello en PASS.
+- **No evaluables:** precisión formal de semiancho 10 ms y condición completa de dedicación del host físico. Ausencia de otras cargas Docker verificada no acredita exclusividad de host/virtualización.
+- **Incompatibles observados:** ninguno; esta ausencia no resuelve los criterios inconclusos/no evaluables.
+
+El analizador preespecificado mantuvo los intervalos en **`null`**: no se justificó suficientemente independencia/estabilidad de doce bloques de una sesión, con caches persistentes y host virtualizado no exclusivo acreditado. No se afirma que un solo host haga imposible la independencia; los diagnósticos de orden/serie tampoco la prueban. Diferencia media con E3 primero **+0,7693 ms**, con E4 primero **+3,0019 ms**; primeros seis bloques **+0,1454 ms**, últimos seis **+3,6258 ms**. Se conservan como descriptivos, sin tests alternativos ni cambios de diseño. La precisión formal no se declara suficiente o insuficiente solo por la desviación observada.
+
+La auditoría posterior pasó **20 comprobaciones**, sin tráfico nuevo ni ML, y concilió conteos, orden, estimadores, criterios, cuotas y huellas. Resultado SHA-256 **`ba00a7e6dda7e504649650ff5f416d34929c9a59f4a96abd6493b8c44699bd51`**; las 1.298 fuentes exportadas, cambios locales originales de Fermenta, F03/manifiesto y bancos/informes predictivos permanecieron intactos. Se retiró infraestructura temporal propia y secretos/dump sin errores, preservando volúmenes históricos.
+
+**Dictamen científico:** campaña E3/E4 completada con continuidad funcional y coste descriptivo local bajo, condicionado a esta configuración HTTP, versión, cliente y carga secuencial. **Aceptación estadística de latencia inconclusa**, sin aprobación universal/SLO ni incumplimiento probado. No acredita captura transparente, coste ML, rendimiento distribuido, capacidad máxima o degradación. No se suman requests/lecturas a N=12 ni se repiten resultados predictivos. El tesista conserva las decisiones y el asesor su validación metodológica. **E5 no ejecutado y OE6.02 abierto; sin fusión de ramas.**

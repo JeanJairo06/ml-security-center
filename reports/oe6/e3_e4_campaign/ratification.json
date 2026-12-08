@@ -1,0 +1,20 @@
+{
+  "evidence_id": "OE604-E3-E4-CAMPAIGN-RATIFICATION",
+  "reference_commit": "ee1e168ca37e2ec76e1f53df9d09f50d655f613a",
+  "source_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+  "plan_version": "oe604.gateway.proxy-cost.paired.v1",
+  "plan_sha256": "cab150e3e905eb77cad805223d6fd54e747921584b7eb079536b9d38bc7bec77",
+  "original_plan_preserved": true,
+  "tesista_ratifies_design_budget_order_criteria_and_stop_rules": true,
+  "current_user_authorizes_definitive_campaign": true,
+  "authorization_basis": "Solicitud expresa OE6.04 — Campaña definitiva E3–E4 de esta sesión.",
+  "scope": "Una campaña, 12 bloques emparejados en el orden congelado, cinco suites medidas y una de calentamiento por celda, concurrencia 1, restauración por suite, máximo 90 minutos incluida preparación.",
+  "insufficient_precision_and_inconclusive_verdict_accepted": true,
+  "no_retries_replacement_or_adaptive_expansion": true,
+  "feasibility_repetition_authorized": false,
+  "observation_authorized": false,
+  "inference_authorized": false,
+  "e5_authorized": false,
+  "independent_advisor_signature_claimed": false,
+  "responsibilities": "El tesista dirige las decisiones; el asesor valida la alineación metodológica. No se atribuye una firma independiente no aportada."
+}

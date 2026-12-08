@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.8 · preparación y congelación del banco predictivo benigno
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.8, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
+**Versión:** 1.9 · evaluación descriptiva del banco benigno congelado
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.9, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación con/sin Gateway siguen pendientes. OE6.03 tiene validación integrada local (sección 22). Las evidencias históricas de Fermenta permanecen en las secciones 24–25. Se preparó un nuevo banco de 34 entradas benignas por diseño, congelado para revisión y todavía sin inferencia (sección 26). Independencia y suficiencia poblacional no acreditadas. E3–E5 no ejecutados; identidades temporales previas revocadas.
+**Estado vigente:** OE6.01 cerrado. OE6.02 mantiene validación parcial: indisponibilidad, saturación, fidelidad y comparación con/sin Gateway siguen pendientes. OE6.03 tiene validación integrada local (sección 22). El banco congelado de Fermenta fue evaluado una vez: 34/34 concordancias con referencias declaradas, 0 falsas alarmas observadas y 0 errores (sección 27). La referencia continúa estática, sin independencia/suficiencia poblacional acreditadas. E3–E5 no ejecutados; identidades temporales previas revocadas.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -859,3 +859,35 @@ El alcance admisible es una futura FAR **descriptiva del banco finito**, con err
 El constructor y sus huellas, los 34 sobres y los anclajes de fuente quedaron congelados como `frozen_for_review_before_inference`. El verificador detecta cambios de datos/constructor/fuentes y rehúsa sobrescribir el directorio. Se aprobaron seis pruebas metodológicas de deduplicación, exposición previa, minimización y dependencia; **34/34 sobres pasaron el parser congelado, 0 inferencias**. Solo se usaron código fuente, metadatos y el parser existente: no se iniciaron QA, pilotos, campañas operativas ni E3–E5, ni se modificó F03, contrato, captura o datasets históricos.
 
 **Dictamen:** colección preparada para revisión y evaluación descriptiva posterior expresamente autorizada; **no evaluada ni acreditada como muestra poblacional independiente/suficiente**. El tesista decide sobre referencia, alcance y cualquier ampliación; el asesor valida su alineación metodológica. La ausencia de fidelidad completa, las dependencias, la aplicación única y las variantes funcionales no cubiertas deben permanecer en las conclusiones. OE6.02 sigue abierto e Inmobiliaria permanece fuera del alcance.
+
+## 27. OE6.04 · Evaluación predictiva descriptiva del banco benigno
+
+**Base:** `ab32de4`, Fermenta `fb7e385`. [Revisión estática previa](../reports/oe6/benign_v1_evaluation/preflight.json) · [Resultado agregado](../reports/oe6/benign_v1_evaluation/results.json) · [Protocolo v1.4, sección 11](OE6_Fermenta_QA_Protocolo.md#11-evaluación-predictiva-descriptiva-del-banco-benigno-v1). La petición actual autorizó una única evaluación descriptiva, sin ampliar las garantías de referencia de la preparación.
+
+### Revisión y ejecución
+
+Se verificaron la colección `85c12553…d2b65ce8`, congelación `f0ca85e8…1e762680`, constructor y diez blobs de código de Fermenta. Antes de inferir se revisaron las 34 referencias, intenciones y precondiciones normales (permisos, contexto ficticio, filtros, importes, fechas, stock y confirmaciones). **Referencia por diseño/revisión estática, no ejecución empresarial individual ni confirmación humana independiente o firma del asesor.** Esa distinción permanece en la evidencia y la conclusión.
+
+Una sola pasada nativa de F03/M02/bundle 1.2/contrato `oe4.http.v1`, en orden congelado, sin calentamiento ni reintentos, el **8 de diciembre de 2026 a las 16:13:20 UTC**. Imagen fija `sha256:24425761aa1baa0e08ec92ed235a358bb76e367af5d20a5b677d23a0d823dbb4`; contenedor sin red, raíz/modelo/colección/código en solo lectura y solo evidencia escribible. No se ejecutó Fermenta ni se alteró la captura. El ejecutor rehúsa sobrescribir `results.json` y conserva todas las salidas como clasificación o error en agregados.
+
+| Indicador | Resultado |
+|---|---:|
+| Planificadas / intentadas / clasificadas | 34 / 34 / 34 |
+| Concordancias con referencia declarada | 34/34 (100 %) |
+| Falsas alarmas observadas | 0 |
+| FAR descriptiva entre clasificadas | 0/34 (0 %) |
+| Errores de procesamiento / pendientes | 0 / 0 |
+| Cobertura del banco | 34/34 (100 %) |
+| Tiempo nativo medio / mediano | 1,7789 / 1,2090 ms |
+| p95 de rango más próximo | 2,3251 ms |
+| Mínimo / máximo | 1,0215 / 16,1431 ms |
+
+Se procesaron productos 6/6, clientes 5/5, pedidos 6/6, ventas/POS 7/7, inventario 5/5 y consultas 5/5. Formatos: 11/11 GET con query, 1/1 GET sin query y 22/22 proyecciones POST JSON; errores 0. La cobertura es del banco, no del Gateway ni de transacciones completas. No se publicaron resultados individuales.
+
+El tiempo incluye parser, transformación, predicción nativa y extracción de etiqueta, excluyendo serialización y carga del bundle. Primera inferencia incluida; sin retirar el máximo. El p95 corresponde a la posición 33 de 34 valores. Se registraron intentos completos y clasificadas por separado, coincidentes en esta pasada sin errores. Estas mediciones no son latencia empresarial ni un SLO acreditado.
+
+### Integridad y dictamen
+
+Coincidieron antes/después las huellas de modelo, manifiesto, colección y congelación; también se registraron huellas del ejecutor y revisión previa. Las banderas de no inferencia de la congelación permanecen como evidencia histórica, no se reescriben para reflejar la ejecución posterior. Cuatro pruebas con doble, sin F03, verificaron que el agregador conserva alarmas/errores y sus denominadores. No se repitieron evaluaciones anteriores ni se seleccionaron/ajustaron entradas según predicciones.
+
+**Dictamen científico:** ausencia de falsas alarmas observadas y de errores sobre las 34 entradas declaradas, con concordancia total respecto de sus referencias benignas por diseño. Es un resultado **descriptivo condicionado a este banco finito**, una aplicación/versión y su representación. No acredita independencia, FAR poblacional cero o <1 %, recall de SQLi/XSS, macro-F1 triclase, fidelidad de los 22 JSON incompletos ni monitorización transparente. Ocho grupos y 33 plantillas no equivalen a unidades IID. No se suman estas cifras con las doce fixtures o sondas operativas para producir un soporte independiente mayor. **OE6.02 continúa abierto y E3–E5 no se ejecutaron.** Las decisiones de investigación y su validación metodológica siguen bajo responsabilidad del tesista y asesor.

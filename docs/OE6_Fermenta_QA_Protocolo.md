@@ -1,6 +1,6 @@
 # OE6.04 · Preparación de Fermenta QA y protocolo propuesto
 
-**Versión:** 1.3 · 8 de diciembre de 2026; banco benigno congelado antes de inferir. **Estado vigente:** evidencias históricas de HTTP, inferencia y operación preliminar conservadas; nueva colección de 34 entradas preparada para revisión, todavía sin evaluación. E3–E5 no ejecutados. **Referencias ML Security Center:** preparación `dfd0796`–`3821e11`, validación `d051323`, operación `a619db0`, rama `feature/oe6-gateway`. [Plan Maestro](Plan_Maestro_OE6.md), secciones 23–26. [Preparación histórica](../reports/oe6/oe604_fermenta_preparacion.json) · [Validación HTTP y nativa](../reports/oe6/oe604_fermenta_validacion_20261207.json). Las secciones 1–9 conservan sus cortes de evidencia; la sección 10 fija el nuevo banco sin modificar las doce fixtures anteriores.
+**Versión:** 1.4 · 8 de diciembre de 2026; evaluación descriptiva del banco benigno. **Estado vigente:** banco congelado de 34 entradas evaluado una vez con inferencia nativa; 34 concordancias con referencia declarada, cero falsas alarmas observadas y cero errores. No se amplían las garantías estáticas de la referencia ni se atribuye independencia. E3–E5 no ejecutados. **Referencias ML Security Center:** preparación `dfd0796`–`3821e11`, validación `d051323`, operación `a619db0`, banco `ab32de4`, rama `feature/oe6-gateway`. [Plan Maestro](Plan_Maestro_OE6.md), secciones 23–27. Las secciones 1–10 conservan sus cortes históricos, incluida la congelación anterior a inferir; la sección 11 documenta esta evaluación autorizada por separado.
 
 ## 1. Autorización, versión y aislamiento
 
@@ -377,3 +377,62 @@ python3 -m unittest discover -s benchmarks/fermenta_qa -p test_benign_collection
 Se aprobaron **seis pruebas metodológicas**: metadatos no crean inputs nuevos, equivalencias query/JSON se deduplican, orden de llamadas se conserva, entradas previas se excluyen, campos personales se rechazan y plantillas compartidas no se presentan como independencia. Las 34 entradas pasaron el parser congelado y se cotejaron las huellas de fuente. El verificador rechaza importar módulos de artefactos/inferencia o dependencias ML. No se cargó F03, no se calculó FAR, no hubo solicitudes a aplicaciones ni clasificación de candidatos.
 
 **Dictamen:** banco `frozen_for_review_before_inference`, preparado para ratificación de referencia y alcance descriptivo. No hay autorización de inferencia implícita en esta preparación ni suficiencia/independencia poblacional acreditadas. Las doce fixtures y las evidencias anteriores permanecen intactas. **OE6.02 continúa abierto; E3–E5 e Inmobiliaria no se ejecutan ni incorporan en esta actividad.**
+
+## 11. Evaluación predictiva descriptiva del banco benigno v1
+
+**Base:** `ab32de4`, Fermenta `fb7e385`. **Autorización:** solicitud expresa posterior a la congelación para una pasada descriptiva de las 34 entradas existentes, sin selección, modificación ni repetición. [Revisión previa](../reports/oe6/benign_v1_evaluation/preflight.json) · [Resultados agregados](../reports/oe6/benign_v1_evaluation/results.json) · [Ejecutor](../benchmarks/fermenta_qa/evaluate_benign_bank.py).
+
+### 11.1. Integridad y fundamento funcional previo
+
+Antes de inferir se verificaron la colección (`85c12553…d2b65ce8`), su manifiesto (`f0ca85e8…1e762680`), el constructor congelado y los diez blobs de fuente del commit de Fermenta. Se revisaron las referencias de las 34 intenciones, precondiciones y resultados esperados, sin disponer de predicciones de candidatos. La revisión incluyó estados/permisos QA declarados, importes nominales, filtros reconocidos, fechas del marco ficticio, stock suficiente y confirmación obligatoria para una disminución.
+
+El fundamento se mantiene **estático y por diseño**, no como ejecución HTTP individual de los escenarios. El precedente de seis flujos no se convirtió en 34 pruebas empresariales aprobadas. Tampoco se atribuye ratificación humana individual ni firma del asesor: el resultado es concordancia con **referencias declaradas**, bajo el alcance descriptivo autorizado ahora. Siguen vigentes los límites de ordenamiento de clientes y otras variantes no ejecutadas, producto sin proveedor y fidelidad de proyecciones.
+
+La colección y el manifiesto congelados no se modificaron. Sus banderas de no inferencia/revisión pendiente describen el corte de preparación; la evidencia actual se registra en archivos nuevos, no reescribiendo esas banderas históricas.
+
+### 11.2. Ejecución única e indicadores
+
+Se ejecutó F03/M02/bundle 1.2/`oe4.http.v1` mediante `load_bundle` e `infer_http_json`, usando la imagen local fijada `sha256:24425761aa1baa0e08ec92ed235a358bb76e367af5d20a5b677d23a0d823dbb4`. Contenedor **sin red**, raíz, modelo y colección/código en solo lectura; únicamente el directorio de evidencia fue escribible. No se montó Fermenta ni se iniciaron aplicaciones, colector o Gateway.
+
+La ventana de la pasada registrada fue el **2026-12-08, 16:13:20 UTC**. Se conservó el orden congelado y se llamó una vez a la inferencia nativa por entrada: **sin calentamiento, reintentos, descarte de alarmas o ajuste de umbrales**. La salida exclusiva `results.json` impide sobrescribir esa evidencia y reserva un marcador antes de cargar el bundle. Los resultados se publican solo agregados, sin predicciones por caso.
+
+| Indicador | Resultado |
+|---|---:|
+| Planificadas / intentadas / clasificadas | 34 / 34 / 34 |
+| Concordancias con la referencia benigna declarada | 34 |
+| Concordancia entre clasificadas | 34/34 = 100 % |
+| Falsas alarmas observadas (`sqli` o `xss` frente a referencia `benign`) | 0 |
+| Proporción descriptiva de falsas alarmas | 0/34 = 0 % |
+| Errores de procesamiento / pendientes | 0 / 0 |
+| Cobertura de clasificación del banco | 34/34 = 100 % |
+
+Se preservaron todos los resultados de la pasada. Cada entrada contribuyó a una clasificación o error; ninguna se filtró por su predicción. Los denominadores de concordancia/FAR son las clasificadas con referencia conocida; la cobertura y los errores se informan por separado para no presentar errores como benignos. En esta ejecución no hubo resultados indeterminados.
+
+| Cobertura por familia | Planificadas / clasificadas | Errores |
+|---|---:|---:|
+| Productos | 6 / 6 | 0 |
+| Clientes | 5 / 5 | 0 |
+| Pedidos | 6 / 6 | 0 |
+| Ventas/POS | 7 / 7 | 0 |
+| Inventario | 5 / 5 | 0 |
+| Consultas | 5 / 5 | 0 |
+
+Formatos: **11/11 GET con query, 1/1 GET sin query y 22/22 POST con proyección JSON** procesados. Esta cobertura se refiere a las entradas del banco, no a elegibilidad del Gateway, transacciones completas o porcentaje de tráfico real de Fermenta. Las 22 proyecciones siguen sin ser mensajes Livewire completos ni replayables.
+
+| Tiempo nativo, N=34 | ms |
+|---|---:|
+| Media | 1,7789 |
+| Mediana | 1,2090 |
+| p95 de rango más próximo | 2,3251 |
+| Mínimo | 1,0215 |
+| Máximo | 16,1431 |
+
+Se midieron parser, transformación, `predict_with_scores` y extracción de etiqueta. Serialización y carga del bundle quedaron fuera; la primera inferencia quedó incluida. Mediana: valor central o promedio de los dos centrales. p95: elemento `ceil(0.95*N)` de la serie ordenada (posición 33 para N=34). Se registraron tiempos de **todos los intentos** y, separadamente, de las clasificadas; aquí coinciden al no haber errores. No se descartó el máximo ni se calculó un SLO o latencia empresarial a partir de estos valores.
+
+### 11.3. Verificación, límites y dictamen científico
+
+Las huellas de modelo (`9cd217ef…3ff243f`), manifiesto F03 (`cb5cec21…0afa20`), colección y congelación coincidieron antes/después. La evidencia fija también SHA-256 del ejecutor y de la revisión previa. Se aprobaron cuatro pruebas del agregador **con un doble, sin F03**, comprobando conservación de salidas benignas/no benignas/errores, tasas no estimables cuando no hay clasificación, tratamiento de etiquetas inválidas y p95. No se repitieron las evaluaciones de las doce fixtures, los pilotos HTTP ni las comparaciones operativas.
+
+**Limitaciones obligatorias:** selección intencional de una aplicación/versión; referencias condicionadas al diseño y revisión estática; ocho grupos de dependencia y 33 plantillas sin independencia demostrada; contexto de escenario omitido de las proyecciones; ausencia de validación empresarial individual, muestreo productivo y clases de ataque. No se estimó tamaño efectivo, intervalo binomial poblacional, recall de ataques o macro-F1 triclase. Las nuevas cifras no se suman a las doce fixtures ni a las sondas repetidas para aumentar artificialmente soporte independiente.
+
+**Dictamen:** F03 v1.2 procesó las 34 entradas congeladas sin errores y produjo salidas benignas concordantes con todas las referencias declaradas. Se observó **FAR descriptiva 0/34 para este banco**, sin demostrar FAR poblacional cero o inferior a 1 %, capacidad triclase externa, fidelidad transaccional ni monitorización transparente. No se investigaron condiciones de evasión ni debilidades explotables. **OE6.02 sigue abierto, E3–E5 no se ejecutaron y permanecen las decisiones metodológicas del tesista y validación del asesor.**

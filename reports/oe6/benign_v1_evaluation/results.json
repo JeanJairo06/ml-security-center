@@ -1,0 +1,145 @@
+{
+  "evidence_id": "OE604-FERMENTA-BENIGN-BANK-V1-NATIVE",
+  "execution_state": "completed",
+  "reference_commit": "ab32de4adc3851be4177a4dccd55183a98dd15be",
+  "started_at_utc": "2026-12-08T16:13:20.836899+00:00",
+  "completed_at_utc": "2026-12-08T16:13:20.899150+00:00",
+  "collection_version": "oe604.fermenta.benign.bank.v1",
+  "collection_sha256": "85c125533c46a42cf74d5a15d0b7523d4b20a4b2097dfdfd3a646143d2b65ce8",
+  "freeze_sha256": "f0ca85e8a6ccdf595f31116e7caa4cbb988812895852262ff17363e51e762680",
+  "static_review_sha256": "dd5a3f2c845e3e8931ed2d9ba895dabec11124fc04d642ccbbe9fe4d6f80b6fa",
+  "evaluator_sha256": "a81def125a62dc20bb90e7562ae1161718932dd5054e66f61c0bf0341918f6f5",
+  "fermenta_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+  "model": {
+    "candidate_id": "F03",
+    "model_id": "M02",
+    "bundle_version": "1.2",
+    "contract_version": "oe4.http.v1",
+    "model_sha256": "9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f",
+    "manifest_sha256": "cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20"
+  },
+  "runtime_image_id": "sha256:24425761aa1baa0e08ec92ed235a358bb76e367af5d20a5b677d23a0d823dbb4",
+  "execution_profile": {
+    "network": "none",
+    "root_filesystem": "read-only",
+    "model_mount": "read-only",
+    "collection_and_code_mount": "read-only",
+    "evidence_mount": "read-write",
+    "passes": 1,
+    "warmup_inferences": 0,
+    "case_retries": 0,
+    "order": "frozen collection order"
+  },
+  "reference_scope": "Benignas por diseño/revisión estática previa; sin validación empresarial individual ni firma independiente del asesor.",
+  "timing_scope": "Parser, transformación, predict_with_scores y extracción de etiqueta; serialización/carga excluidas; primer intento incluido.",
+  "timing_methods": {
+    "median": "valor central o promedio de los dos centrales",
+    "p95": "rango más próximo ceil(0.95*n)"
+  },
+  "metrics": {
+    "planned": 34,
+    "attempted": 34,
+    "classified": 34,
+    "processing_errors": 0,
+    "pending": 0,
+    "prediction_counts": {
+      "benign": 34,
+      "sqli": 0,
+      "xss": 0
+    },
+    "concordant_with_declared_benign_reference": 34,
+    "concordance_denominator": 34,
+    "concordance_fraction": 1.0,
+    "false_alarms_observed": 0,
+    "false_alarm_denominator": 34,
+    "descriptive_false_alarm_fraction": 0.0,
+    "classification_coverage_fraction": 1.0,
+    "processing_error_codes": {},
+    "coverage": {
+      "families": {
+        "products": {
+          "planned": 6,
+          "attempted": 6,
+          "classified": 6,
+          "processing_errors": 0
+        },
+        "clients": {
+          "planned": 5,
+          "attempted": 5,
+          "classified": 5,
+          "processing_errors": 0
+        },
+        "orders": {
+          "planned": 6,
+          "attempted": 6,
+          "classified": 6,
+          "processing_errors": 0
+        },
+        "sales": {
+          "planned": 7,
+          "attempted": 7,
+          "classified": 7,
+          "processing_errors": 0
+        },
+        "inventory": {
+          "planned": 5,
+          "attempted": 5,
+          "classified": 5,
+          "processing_errors": 0
+        },
+        "queries": {
+          "planned": 5,
+          "attempted": 5,
+          "classified": 5,
+          "processing_errors": 0
+        }
+      },
+      "formats": {
+        "http-query": {
+          "planned": 11,
+          "attempted": 11,
+          "classified": 11,
+          "processing_errors": 0
+        },
+        "livewire-business-projection-json": {
+          "planned": 22,
+          "attempted": 22,
+          "classified": 22,
+          "processing_errors": 0
+        },
+        "http-get": {
+          "planned": 1,
+          "attempted": 1,
+          "classified": 1,
+          "processing_errors": 0
+        }
+      }
+    },
+    "native_attempt_ms": {
+      "n": 34,
+      "mean": 1.7789,
+      "median": 1.209,
+      "p95_nearest_rank": 2.3251,
+      "min": 1.0215,
+      "max": 16.1431
+    },
+    "native_classified_ms": {
+      "n": 34,
+      "mean": 1.7789,
+      "median": 1.209,
+      "p95_nearest_rank": 2.3251,
+      "min": 1.0215,
+      "max": 16.1431
+    }
+  },
+  "protected_artifacts_unchanged": true,
+  "dependency_groups": 8,
+  "transport_templates": 33,
+  "statistical_independence_established": false,
+  "effective_sample_size": null,
+  "population_confidence_interval_computed": false,
+  "business_requests_observed": false,
+  "individual_predictions_published": false,
+  "e3_e4_e5_executed": false,
+  "oe602_closed": false
+}

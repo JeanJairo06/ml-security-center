@@ -1,0 +1,39 @@
+{
+  "phase": "static_review_before_any_bank_inference",
+  "reference_commit": "ab32de4adc3851be4177a4dccd55183a98dd15be",
+  "collection_version": "oe604.fermenta.benign.bank.v1",
+  "collection_sha256": "85c125533c46a42cf74d5a15d0b7523d4b20a4b2097dfdfd3a646143d2b65ce8",
+  "freeze_sha256": "f0ca85e8a6ccdf595f31116e7caa4cbb988812895852262ff17363e51e762680",
+  "builder_sha256": "2d879a73a158eb355e64d9ee17df769b9975d1d9282214f3c9bdc4be27540e2a",
+  "fermenta_commit": "fb7e385b4451a2ef5887d2fb9f2941d3ab2c6789",
+  "source_blobs_verified": 10,
+  "references_reviewed": 34,
+  "review_basis": [
+    "Intenciones y parámetros ordinarios asociados a anclajes del código fijado.",
+    "Precondiciones ficticias, permisos y tenant declarados por escenario, sin concatenar estados de casos distintos.",
+    "Precios, descuentos, cantidades, filtros y fechas nominales; disminución de stock con saldo suficiente y confirmación.",
+    "GET declarados y proyecciones JSON sin credenciales, datos personales ni material de sesión.",
+    "Deduplicación y exclusiones congeladas verificadas, sin añadir ni retirar escenarios."
+  ],
+  "reference_label": "benign_by_declared_functional_design",
+  "individual_business_execution_verified": false,
+  "independent_human_reference_confirmation_obtained": false,
+  "advisor_methodological_approval_claimed": false,
+  "current_user_authorizes_descriptive_inference": true,
+  "authorization_scope": "Una pasada completa con referencias declaradas, sin ampliar sus garantías funcionales o estadísticas.",
+  "known_reference_limits": [
+    "No se ratifica automáticamente la ejecución de cada escenario por la acreditación histórica de seis flujos.",
+    "Ordenamiento de clientes y otras variantes nuevas no tienen comprobación HTTP individual en esta actividad.",
+    "La incidencia histórica de producto sin proveedor no se considera resuelta.",
+    "Las 22 proyecciones updates/calls no son mensajes Livewire completos ni representaciones transaccionales fieles acreditadas.",
+    "Selección intencional, una aplicación y dependencia compartida; sin independencia ni tamaño efectivo acreditados."
+  ],
+  "model_loaded_during_review": false,
+  "candidate_predictions_available_during_review": false,
+  "collection_or_reference_modified": false,
+  "planned_attempts": 34,
+  "planned_passes": 1,
+  "warmup_inferences": 0,
+  "retry_policy": "Sin reintentos ni repetición según resultados.",
+  "publication": "Solo resultados agregados; todos los casos contribuyen a clasificación o error, sin selección por predicción."
+}

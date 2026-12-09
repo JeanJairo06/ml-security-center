@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.14 · robustez determinista del procesamiento asíncrono y límites de recuperación
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.13, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7); 1.14, robustez de componentes posterior a `57fe2ba`.
+**Versión:** 1.15 · consolidación científica, matriz final de OE6 y dictamen de factibilidad externa
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.13, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7); 1.14, robustez de componentes posterior a `57fe2ba`; 1.15, consolidación documental de `7fb6514`.
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado; OE6.02 permanece parcial y abierto. Se ampliaron pruebas deterministas de fallos/recuperación: 22 pruebas aprobadas y tres defectos de consistencia corregidos; subsisten ventanas de pérdida interalmacenes y degradación integrada pendiente (sección 32). Se conservan OE6.03 integrado local, portabilidad, evaluaciones benignas y campaña E3/E4 (secciones 22–31); aceptación estadística de sobrecarga de latencia inconclusa. E5 no ejecutado. No se acredita monitorización transparente, independencia poblacional ni generalización predictiva.
+**Estado vigente:** OE6.01 cerrado. OE6.02 permanece **parcial y abierto**: 22 pruebas deterministas pasan y tres defectos locales se corrigieron, pero degradación integrada, recuperación entre Redis/SQLite y fidelidad/alcance observacional siguen sin acreditarse (sección 32). OE6.03 tiene recorrido integrado local dentro de su alcance. Portabilidad funcional y bancos benignos de Fermenta/Inmobiliaria son acotados; la validación triclase externa no es factible con la evidencia actualmente acreditada (sección 33). E3/E4 se completó con sobrecarga descriptiva +1,8856 ms / +1,9606 %, pero su aceptación estadística es inconclusa. E5 permanece no ejecutado. No se acredita monitorización transparente integral, independencia poblacional ni generalización predictiva.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -66,6 +66,8 @@ Estas huellas proceden de la documentación y configuración revisadas. En imple
 ### 3.1. Evaluación predictiva histórica
 
 FI07 / DS05: 27 207 solicitudes, macro-F1 99,48 % respecto a las etiquetas históricas. Se registraron 112 omisiones de 18 253 solicitudes de clases SQLi/XSS y 30 falsas alarmas de 8 954 benignas. La revisión independiente de etiquetas y la confirmación triclase externa siguen pendientes. Los casos exploratorios P1 no permiten inferir una tasa poblacional ni establecer una causa de los errores.
+
+**Cotejo del registro de ejecución única (cierre 1.15).** La evidencia versionada identifica el agregado `FI07_VALIDATION_20261202T010421_223227Z`, sus hojas fuente, conteos/matriz/intervalos y huella agregada `d9e1932116082617644145be4359f10713f800211fa9dcc3018a08716e18269d` (`docs/P1_Diagnostico_F03_v1_2.md`). Sin embargo, `web/resources/data/dashboard-v1.json` conserva `execution_lock.value: null` y el manifiesto publicado no incluye el lock de ejecución. El archivo individual cuyo hash se cita no se encuentra entre los informes versionados disponibles para cotejar. Por lo tanto, se conserva como **pendiente no verificable**; no se infiere un ID, hash de lock ni verificación de ejecución única a partir del nombre del experimento o de la huella del agregado. No se abrió DS05/DS06 y no se repitió FI07.
 
 El corpus tiene asociaciones entre procedencia, clase y disponibilidad de campos. Por ejemplo, en DS04, Body está presente en 2,45 % de benignas, 2,57 % de SQLi y 93,26 % de XSS. La concentración de 92,94 % de las membresías XSS en Figshare (etiquetado por escenario) es un riesgo de validez, no prueba de que el modelo haya aprendido exclusivamente el contexto. No se modifican estas poblaciones para este proyecto de integración.
 
@@ -1214,3 +1216,65 @@ La capacidad agotada se representa mediante retorno falso del doble y verificaci
 - E3/E4 aporta coste de proxy convencional; su aceptación estadística sigue inconclusa y no acredita coste/degradación de observación. Las pruebas deterministas no reemplazan un E5 autorizado ni resuelven universalidad/TLS/retención productiva.
 
 **Dictamen:** evidencia de robustez de componentes **ampliada y satisfactoria dentro de los casos deterministas**, con tres defectos locales reproducidos corregidos, recuperación idempotente de `processing` y contadores terminales atómicos. **OE6.02 permanece parcial y abierto**: subsisten recuperación/entrega interalmacenes y criterios integrados obligatorios sin acreditar. No se presentan dobles como degradación integrada ni se atribuye a la evidencia un cierre que no permite. El tesista dirige las decisiones y el asesor valida su alineación metodológica; **E5 no ejecutado, sin fusión de ramas**.
+
+## 33. Consolidación científica y dictamen de factibilidad externa
+
+**Base de cierre:** rama `feature/oe6-gateway`, commit `7fb6514` (resumen); F03/M02/bundle 1.2 congelado. Esta sección consolida exclusivamente las evidencias locales ya versionadas de OE2, OE5 y OE6. No se ejecutaron pruebas, inferencias, consultas externas ni campañas nuevas.
+
+### 33.1. Matriz definitiva de cumplimiento
+
+| Objetivo/área | Evidencia vigente | Dictamen de cierre |
+|---|---|---|
+| **OE6.01 — diseño y límites** | Plan Maestro v1.15, decisiones, protocolos, privacidad y límites por actividad | **Cerrado documentalmente**; no implica validez externa ni despliegue productivo |
+| **OE6.02 — Gateway, cola, worker y observación** | Recorrido inicial de fixture, integración nominal OE6.03, pruebas de componentes y recuperación (`secciones 19–22, 32`) | **Parcial; abierto.** Casos deterministas aprobados; falta degradación integrada y quedan pérdidas posibles entre Redis/SQLite |
+| **OE6.03 — administración multiaplicación** | Integración local web↔colector: dos identidades ficticias, rechazo cruzado/revocación, cinco eventos procesados, deltas y segregación (`sección 22`, `reports/oe6/oe603_integracion_20261207.json`) | **Acreditado dentro del recorrido local ejecutado**; no acredita despliegue multi-Gateway, TLS remoto, roles individuales ni salud real de SaaS |
+| **Portabilidad funcional** | 14 operaciones HTTP de Inmobiliaria y postcondiciones; comparación de dos casos Laravel/Django (`secciones 28–29`) | **Acotada y descriptiva.** No demuestra captura transparente ni generalización predictiva |
+| **OE5 / FI07, DS05** | Métricas internas P4 sobre 27.207 registros, incluidas métricas por clase e intervalos cotejados documentalmente (`dashboard-v1.json`, `docs/mvp07-02.md`) | **Validación interna conservada.** Registro de ejecución única sin lock verificable; etiquetas heredadas, no semánticamente independientes |
+| **Evaluaciones benignas Fermenta/Inmobiliaria** | 34/34 y 14/14 concordancias benignas, cada banco con su denominador (`reports/oe6/benign_v1_evaluation/`, `inmobiliaria_benign_v1_evaluation/`) | **Descriptivas de bancos finitos.** No estiman FAR poblacional, recall de ataques ni Macro-F1 triclase externa |
+| **E3 — ruta directa** | Doce bloques emparejados de campaña empresarial funcional | **Completado en la campaña E3/E4** |
+| **E4 — Gateway proxy-only** | Misma campaña: 12 bloques; proxy convencional, observación deshabilitada | **Completado dentro de configuración local**, proxy y cliente medidos |
+| **Coste del proxy E4−E3** | Media p95 emparejada +1,8856 ms (+1,9606 %); criterios absolutos/relativos sin intervalos válidos | **Descriptivo; aceptación estadística inconclusa** |
+| **E5 — observación asíncrona en camino empresarial** | Ninguna campaña E5 ejecutada | **No ejecutado; no cumplido ni sustituido por OE6.03, pruebas dobles o E3/E4** |
+| **Validación externa triclase de F03** | Ninguna reserva externa elegible acreditada en el inventario OE2 | **No acreditada; no factible con la evidencia disponible** |
+| **Monitorización transparente integral** | Gateway/allowlist experimental solo cubren método/path y query limitado; Body no capturado; Livewire/body queda fuera | **No acreditada** |
+| **Integridad del modelo/datasets** | Huellas F03/manifiesto y bancos congelados preservadas en actividades | **Conservados**, sin entrenamiento, modificación o reconstrucción |
+
+### 33.2. Resultados científicos consolidados y denominadores
+
+| Evidencia | Denominador / resultado | Alcance defendible |
+|---|---|---|
+| FI07 / DS05 | N=27.207; Macro-F1 99,48 %; omisiones 112/18.253; falsas alarmas 30/8.954 | Validación interna P4 contra etiquetas históricas. El cotejo de ejecución única no se resuelve por falta de artefacto de lock disponible |
+| OE2 Fase 3A | 126.969 predicciones fuera de pliegue por condición en el desarrollo agrupado P4 | Comparación interna de tratamientos; T2/T3 no superaron criterio principal frente a T1; no es prueba externa |
+| Fermenta, banco benigno | 34/34 benignas concordantes; 0 falsas alarmas/errores observados | Una aplicación y proyecciones declarativas; selección intencional y dependencias, sin garantía poblacional |
+| Inmobiliaria, banco benigno | 14/14 benignas concordantes; 0 falsas alarmas/errores observados | Segundo caso y sus proyecciones; referencias ratificadas por diseño, no mensajes HTTP completos/replayables |
+| E3/E4 | 120 suites medidas + 24 calentamientos; 12 bloques; cero errores de flujo. Δp95 medio +1,8856 ms / +1,9606 % | Coste descriptivo del proxy convencional local. Criterio de aceptación de latencia **inconcluso**, no PASS ni fallo demostrado |
+| Robustez asíncrona determinista | 22/22 pruebas de componentes; tres defectos locales corregidos | No es evidencia de caída real de Redis/F03 ni de fail-open empresarial extremo a extremo |
+| OE6.03 integrado | Cinco eventos ficticios procesados y segregados en el recorrido local acreditado | Integración nominal real en esa sesión; no prueba E5 ni degradación bajo fallo |
+
+Estos denominadores pertenecen a preguntas y unidades distintas: no se suman para aumentar N. Los bancos benignos no contienen ataques etiquetados; no sustentan recall SQLi/XSS. FI07 es interna y el registro `execution_lock` sigue nulo en el snapshot oficial; la mera huella `evaluation.json` citada en P1 no proporciona un lock local cotejable. El estado definitivo es **pendiente de cotejo**, no evidencia de incumplimiento ni permiso para reconstruir el identificador.
+
+### 33.3. Factibilidad externa triclase y objetivos originales
+
+La revisión documental OE2/Fase 1C acredita **cero colecciones nuevas elegibles** para constituir una reserva confirmatoria. Los candidatos revisados tienen al menos una carencia indispensable: unidad distinta o mixta (texto, URL, JSON o eventos DOM), etiqueta no acreditada por solicitud, linaje/independencia desconocidos, licencia/permiso del derivado no verificados o soporte por aplicación/captura insuficiente. El corpus de desarrollo tiene clases y métricas internas, pero una partición de filas/componentes del mismo linaje no se convierte retroactivamente en una reserva externa independiente para F03.
+
+En consecuencia, es defendible sostener **rendimiento interno condicionado a P4 y sus etiquetas históricas**, junto con resultados funcionales/benignos descriptivos y límites de integración. No es defendible afirmar validación externa triclase, generalización a SaaS inéditos, corrección semántica independiente de todas las etiquetas ni eficacia de monitorización transparente. Si el objetivo aprobado requiere esos resultados externos, permanece no satisfecho; su cambio o delimitación formal corresponde al tesista y al asesor por el proceso académico aplicable, no a esta consolidación.
+
+### 33.4. Límites definitivos y trabajos futuros
+
+1. **Cotejo FI07:** falta evidencia local del lock/registro de ejecución única. El snapshot guarda experimento e informe agregado, pero `execution_lock` es `null`; conservar el pendiente hasta que aparezca una fuente primaria verificable y autorizada.
+2. **Independencia/etiquetas:** OE2 documenta captura dominante, genealogías no resueltas y etiquetas heredadas; D02 registra cero revisión semántica independiente acreditada. La factibilidad triclase exige nueva evidencia de custodio, unidad, clase, linaje, permisos y reserva independiente antes de cualquier confirmación.
+3. **Observabilidad/fidelidad:** el colector actual no captura bodies y su allowlist no representa los flujos Livewire principales. La minimización es una decisión de seguridad, pero reduce cobertura; no se puede inferir la distribución o exactitud de tráfico no elegible.
+4. **Consistencia duradera:** SQLite y Redis no son transaccionales en conjunto. BLPOP puede retirar un evento antes del claim; admisión y contadores también abarcan operaciones separadas. La corrección local de transiciones terminales evita doble inferencia/conteo en los casos probados, no garantiza exactly-once ni recuperación de queued huérfanos.
+5. **E5 y degradación:** indisponibilidad de motor, saturación, persistencia y continuidad empresarial se cubrieron con dobles, no mediante una campaña de integración bajo fallos. E5 no puede darse por ejecutado.
+6. **E3/E4:** campaña terminada y documentada; la aceptación estadística del coste de latencia es inconclusa por supuestos no justificados. No extrapolar a E5, producción, redes distribuidas, TLS o capacidad máxima.
+7. **Uso operacional:** Compose local reúne producto académico y fixture QA. Requiere secretos locales, loopback y configuración del operador; la presencia de un gateway no equivale a despliegue productivo ni a autorización automática de una integración.
+
+Trabajos futuros, sujetos a decisiones y autorizaciones separadas: localizar/cotejar el lock FI07 desde fuente primaria; inventario agregado con custodios para reserva externa; ratificación de pregunta y métricas externas; decidir si el alcance aprobado admite E5 pendiente; diseñar una prueba integrada segura de degradación/conciliación y resolver cómo reportar ventanas interalmacenes; delimitar/autorizar cualquier política de observación fiel compatible con privacidad; completar revisión semántica independiente si la pregunta exige concordancia con verdad de referencia.
+
+### 33.5. Dictamen de cierre de rama
+
+**Cierre técnico-documental del prototipo OE6 en esta rama:** alcanzable y recomendado en el alcance implementado, preservando explícitamente OE6.02 parcial/abierto. Están documentados la arquitectura local, administración/segregación nominal, portabilidad funcional acotada, evaluación descriptiva de bancos benignos, viabilidad/campaña E3/E4 y robustez determinista de componentes. No se cierran E5 ni la validación externa triclase; la aceptación estadística E3/E4 queda inconclusa. El registro FI07 permanece pendiente de cotejo. El modelo y datasets permanecen congelados.
+
+**Dictamen científico:** el prototipo demuestra factibilidad técnica y ciertos recorridos locales autorizados; no demuestra un monitor transparente integral, robustez asíncrona extremo a extremo bajo fallos reales ni generalización predictiva externa. La evidencia interna FI07, los bancos benignos y las métricas operativas se mantienen separados por denominador y alcance. No se modifica unilateralmente el objetivo de la tesis: el tesista decide su suficiencia y el asesor valida alineación metodológica.
+
+**Propuesta de rama:** considerar `feature/oe6-gateway` lista para revisión académica y eventual integración documental/código a `main`, sujeto a decisión expresa del tesista, validación metodológica del asesor y proceso de revisión del repositorio. Este dictamen **no autoriza ni ejecuta la fusión**.

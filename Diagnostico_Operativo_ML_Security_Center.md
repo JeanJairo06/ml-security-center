@@ -1,6 +1,6 @@
 # D01 — Diagnóstico operativo del prototipo ML Security Center
 
-**Versión:** 1.1 — adenda de D02 (5 de diciembre de 2026). Corrige los dictámenes H2 y H3 a la luz de las comprobaciones operativas acreditadas.
+**Versión:** 1.2 — consolidación de OE6 posterior a `7fb6514`; conserva los cortes y resultados históricos de D01/D02.
 **Fecha de revisión operativa:** 5 de diciembre de 2026
 
 **Referencias congeladas:** F03 v1.2 y T1-EXP-01
@@ -143,3 +143,37 @@ Mantener F03 v1.2 y sus artefactos congelados durante esa verificación. Mantene
 - `web/resources/data/dashboard-v1.json` (solo agregados)
 - `inference/app/main.py`, `inference/src/contracts.py`, `inference/src/validation.py`
 - `inference/tests/test_service.py` y Laravel `InferenceService`/`LaboratoryController`
+
+## 9. Cierre consolidado de OE6 · solo evidencia versionada
+
+**Corte documental:** `feature/oe6-gateway`, `7fb6514`; Plan Maestro OE6 v1.15. Esta adenda conserva el corte histórico de las secciones previas y determina qué puede concluirse a partir de la evidencia OE6 acumulada. No modifica el snapshot FI07, modelo, manifiesto, dataset ni informes de ejecución.
+
+### Evaluaciones y alcance
+
+| Línea de evidencia | Resultado conservado | Alcance/estado final |
+|---|---|---|
+| FI07 / DS05 | 27.207; Macro-F1 99,48 %; 112 omisiones de 18.253 ataques y 30 falsas alarmas de 8.954 benignas, frente a etiquetas históricas | Validación interna P4, no externa. El agregado está cotejado con fuentes publicadas; no es revisión semántica independiente |
+| Lock de ejecución única FI07 | `experiment_id=FI07_VALIDATION_20261202T010421_223227Z`; `execution_lock.value=null` en snapshot | **Pendiente no verificable**: D01/P1 cita hash de `evaluation.json`, pero el artefacto individual no está entre los informes locales disponibles; no se infiere ID/lock del experimento |
+| Banco benigno Fermenta | 34/34 benignas concordantes, cero falsas alarmas/errores observados | Descriptivo sobre proyecciones finitas, una aplicación y contextos dependientes |
+| Banco benigno Inmobiliaria | 14/14 benignas concordantes, cero falsas alarmas/errores observados | Descriptivo de otro banco finito; referencias por diseño y ramas HTTP corroboradas, no mensajes POST completos/replayables |
+| OE6.03 integrado | 2 aplicaciones ficticias, 5 eventos, segregación/revocación y recorrido real colector→Redis→worker→F03→SQLite | Acreditación nominal de esa sesión; no se repitió aquí ni demuestra degradación/fidelidad integral |
+| E3/E4 | 12 bloques; 120 suites medidas + 24 calentamientos; Δp95 media +1,8856 ms (+1,9606 %) | Campaña local completada. Aceptación estadística del coste de latencia **inconclusa**; representa proxy-only, no E5 |
+| Robustez OE6.02 | 22 pruebas de componentes; tres defectos reproducidos/corregidos | Dobles y SQLite temporal; siguen ventanas Redis/SQLite y degradación empresarial integrada sin acreditar |
+| E5 y validación triclase externa | Sin campaña E5 ni reserva externa elegible acreditada | **No ejecutados/no acreditados** |
+
+Los denominadores pertenecen a bancos/objetivos diferentes y no se suman. Las métricas de FI07 miden concordancia con etiquetas históricas; la etiqueta semántica independiente y la generalización externa siguen sin acreditarse. Ningún banco benigno estima recall SQLi/XSS o Macro-F1 triclase externo.
+
+### Dictamen técnico-científico
+
+El prototipo local integra una interfaz Laravel, inferencia FastAPI con F03 v1.2 congelado y un circuito experimental separado de Gateway/colector/Redis/worker/SQLite. La integración OE6.03 acredita administración/segregación nominal; la portabilidad con Inmobiliaria es funcional y acotada; la campaña E3/E4 estima descriptivamente el proxy local, con criterio estadístico de latencia inconcluso. El Gateway observacional actual usa allowlist limitada a GET/HEAD, `/` y `/products`, excluye cuerpos y no cubre de manera integral Livewire, POS o pedidos.
+
+La suite determinista OE6.02 corrige duplicación de inferencia/conteo y atomicidad de terminal/contador en SQLite. No resuelve entrega exactamente una vez: Redis BLPOP y SQLite no comparten transacción; una interrupción entre dequeue y claim puede dejar una fila `queued` sin payload recuperable. Persistencia inicial/admisión también abarcan operaciones separadas. Tampoco hay evidencia de fail-open empresarial bajo fallos integrados reales.
+
+**Cierre alcanzable:** cierre documental/técnico del prototipo en el alcance implementado, con **OE6.02 parcial y abierto**. OE6.03 está acreditado dentro del recorrido local; E3/E4 están completados con aceptación estadística inconclusa; E5 no se ejecutó; validación externa triclase no acreditada. No hay base para afirmar monitorización transparente integral ni generalización predictiva. Si los objetivos aprobados exigen E5 o desempeño externo, esos objetivos permanecen no satisfechos hasta decisión explícita del tesista y validación metodológica del asesor; no se redefinen por esta adenda.
+
+### Fuentes vigentes
+
+- [Plan Maestro OE6 v1.15](docs/Plan_Maestro_OE6.md), especialmente secciones 31–33.
+- [Protocolo QA Fermenta v1.6](docs/OE6_Fermenta_QA_Protocolo.md).
+- [OE2 Fase 1](docs/OE2_Fase_1_Factibilidad_Representatividad.md), [Fase 1C](docs/OE2_Fase_1C_Consolidacion_y_Factibilidad.md) y [D02 semántica de etiquetas](docs/D02_Factibilidad_Validacion_Semantica_Etiquetas.md).
+- [Evidencia agregada de robustez](reports/oe6/oe602_robustez_componentes.json).

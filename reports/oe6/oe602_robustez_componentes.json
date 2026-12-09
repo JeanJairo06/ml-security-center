@@ -1,0 +1,64 @@
+{
+  "evidence_id": "OE602-DETERMINISTIC-COMPONENT-ROBUSTNESS",
+  "reference_commit": "57fe2ba899b9a6a30a6d25d94fa1253cb56acc46",
+  "evidence_kind": "Pruebas de componentes con dobles deterministas y SQLite temporal real; no campaña integrada de degradación.",
+  "execution": {
+    "runtime_image_id": "sha256:0fc2e5657a3721cbfa00ffc30e2b79c88882252e414fbeaeab37af2a84ddcae5",
+    "network": "none",
+    "root_and_code": "read-only",
+    "temporary_database": "Directorio independiente por prueba bajo tmpfs /tmp; eliminado al cierre.",
+    "command": "python -m unittest discover -s /evaluation/tests -v",
+    "existing_tests_reused": 12,
+    "new_tests": 10,
+    "tests_run": 22,
+    "failures": 0,
+    "errors": 0,
+    "native_inferences": 0,
+    "redis_server_started": false,
+    "new_tests_use_sockets": false,
+    "existing_tests_use_loopback_http": true,
+    "existing_loopback_scope": "Handler real y cliente en el mismo contenedor sin red externa; cola doble, sin Redis ni motor real."
+  },
+  "defects_reproduced_before_fix": [
+    {"test": "test_duplicate_terminal_delivery_does_not_repeat_inference_or_count", "observed": "Segunda entrega retornaba succeeded y repetía inferencia/conteo.", "fix": "Claim condicional queued -> processing; terminales y filas ausentes se ignoran sin inferir."},
+    {"test": "test_missing_persisted_event_never_reaches_inference", "observed": "Evento sin fila persistida llegaba al doble de inferencia y retornaba succeeded.", "fix": "Verificación de rowcount del claim condicional."},
+    {"test": "test_terminal_counter_failure_rolls_back_success_and_recovers_once", "observed": "Fallo inyectado al escribir processed dejaba fila succeeded/benign sin contador.", "fix": "Transición de resultado y contador en la misma transacción SQLite; rollback conserva processing recuperable."}
+  ],
+  "pre_fix_run": {"tests": 7, "failures": 3, "errors": 0, "scope": "Primer conjunto de regresiones antes de modificar producto; fallos preservados aquí como hallazgos agregados."},
+  "criteria": [
+    {"criterion": "Motor indisponible", "component_result": "URLError simulado produce inference_failed, contador y ninguna repetición automática.", "status": "acreditado_componente", "integrated_degradation": "pendiente"},
+    {"criterion": "Respuesta inválida", "component_result": "ValueError simulado produce invalid_response; validación F03 de suite histórica reutilizada.", "status": "acreditado_componente"},
+    {"criterion": "Capacidad agotada", "component_result": "Cola doble devuelve no admisible; handler descarta queue_full y concilia contador sin generar tráfico de saturación.", "status": "acreditado_componente", "redis_lua_atomicity_or_network_stress_tested": false},
+    {"criterion": "Cola indisponible", "component_result": "Excepción de enqueue simulada produce descarte queue_unavailable con contador.", "status": "acreditado_componente"},
+    {"criterion": "Fallo de persistencia terminal", "component_result": "Triggers SQLite RAISE(ABORT) hacen rollback de resultado/contador; processing se recupera una vez sin reinferir.", "status": "acreditado_componente"},
+    {"criterion": "Recuperación interrumpida", "component_result": "processing -> inference_failed y contador de interrupción juntos; segunda recuperación devuelve cero. Fallo del contador revierte recuperación completa.", "status": "acreditado_componente_limitado"},
+    {"criterion": "Conciliación", "component_result": "Suite histórica: recepción=admisión+exclusión+descarte+rechazo en caso acotado. Caso nuevo: cinco filas=un éxito+dos fallos de inferencia (uno recuperado)+una respuesta inválida+un queued pendiente; contadores terminales concuerdan sin doble conteo.", "status": "acreditado_componente_limitado"},
+    {"criterion": "Persistencia totalmente indisponible antes del claim", "component_result": "No se llama inferencia; retorno internal_failure aun si falla su contador. La fila queda queued y la recuperación processing no la rescata.", "status": "limitacion_reproducida_pendiente"},
+    {"criterion": "Rechazo y segregación multiaplicación", "component_result": "Pruebas históricas reutilizadas; evidencia integrada nominal OE603-INT-20261207 conservada, no repetida.", "status": "componente_y_antecedente_integrado"},
+    {"criterion": "Continuidad empresarial ante fallos", "component_result": "No se ejecutó degradación empresarial; dobles no acreditan fail-open de extremo a extremo.", "status": "pendiente_integrado"}
+  ],
+  "integrity": {
+    "observation_app_sha256": "709347004f10b02f9cb06e2a9619de4af96564b34d621ab941ae4e447b51c05a",
+    "existing_tests_sha256": "09e27f2ba6c49d04a1d1aea9fc0a90f0de99bb96780f868a2b08a3210027d0a9",
+    "new_tests_sha256": "b64e50f34b008bacf4e1a56b69157c41bcc1ece6dde87330d79c5b8d7e485812",
+    "model_sha256": "9cd217efc969c059f326d03634ab52432f7fe7ce81aff419115e018983ff243f",
+    "manifest_sha256": "cb5cec214286628ea0323acba2f8cda0d34c93a77a52f968af12120e1b0afa20",
+    "e3_e4_results_sha256": "ba00a7e6dda7e504649650ff5f416d34929c9a59f4a96abd6493b8c44699bd51",
+    "historical_banks_and_predictive_results_identical_to_reference_commit": true
+  },
+  "limitations": [
+    "Redis BLPOP destructivo y SQLite no comparten transacción: caída tras dequeue y antes de claim puede dejar queued sin payload; no se acredita recuperación completa ni exactly-once.",
+    "Persistencia previa a enqueue, publicación Redis y contador admitted son operaciones separadas; crashes o fallos ambiguos pueden dejar huérfanos o discrepancias. No se amplió arquitectura con outbox/ack ni se declara resuelto.",
+    "Durante indisponibilidad total SQLite no puede asegurar contabilidad durable; la excepción se contiene en el worker, no se garantiza métrica persistida.",
+    "Recuperación processing al inicio supone worker serial único: no se acredita coordinación multiworker ni recuperación segura con otro worker activo.",
+    "Condición de capacidad se simula; no se probó integración Redis real, saturación por red ni continuidad empresarial bajo fallo.",
+    "Captura/fidelidad, degradación integrada y comparación con observación habilitada siguen pendientes; E3/E4 proxy-only no sustituye E5.",
+    "No se modifica ni migra esquema histórico; nuevos resultados/contadores usan transacciones y guardas sobre el esquema existente, sin reparar contadores históricos retroactivamente."
+  ],
+  "e3_e4_repeated": false,
+  "predictive_evaluations_repeated": false,
+  "capture_expanded": false,
+  "e5_executed": false,
+  "oe602_closed": false,
+  "verdict": "Robustez y consistencia de componentes ampliadas y tres defectos reproducidos corregidos. OE6.02 permanece parcial y abierto por recuperación/entrega interalmacenes y criterios integrados obligatorios no acreditados."
+}

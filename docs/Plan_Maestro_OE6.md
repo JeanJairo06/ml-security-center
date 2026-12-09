@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.13 · campaña definitiva E3–E4: coste descriptivo y aceptación estadística inconclusa
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.13, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7)
+**Versión:** 1.14 · robustez determinista del procesamiento asíncrono y límites de recuperación
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.13, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7); 1.14, robustez de componentes posterior a `57fe2ba`.
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado; OE6.02 mantiene validación parcial y pendiente. OE6.03 tiene validación integrada local. Se conservan portabilidad y evaluaciones benignas (secciones 28–29). Tras ratificación, E3/E4 completaron doce bloques, 120 suites medidas y 24 de calentamiento, sin errores/pendientes ni observación/inferencia. Sobrecarga p95 media emparejada descriptiva +1,8856 ms (+1,9606 %); guardas de recursos satisfactorias y aceptación formal de latencia inconclusa por supuestos no acreditados (sección 31). E5 no ejecutado, identidades temporales previas revocadas. No se acredita monitorización transparente, independencia poblacional ni generalización predictiva.
+**Estado vigente:** OE6.01 cerrado; OE6.02 permanece parcial y abierto. Se ampliaron pruebas deterministas de fallos/recuperación: 22 pruebas aprobadas y tres defectos de consistencia corregidos; subsisten ventanas de pérdida interalmacenes y degradación integrada pendiente (sección 32). Se conservan OE6.03 integrado local, portabilidad, evaluaciones benignas y campaña E3/E4 (secciones 22–31); aceptación estadística de sobrecarga de latencia inconclusa. E5 no ejecutado. No se acredita monitorización transparente, independencia poblacional ni generalización predictiva.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -1160,3 +1160,57 @@ El analizador preespecificado mantuvo los intervalos en **`null`**: no se justif
 La auditoría posterior pasó **20 comprobaciones**, sin tráfico nuevo ni ML, y concilió conteos, orden, estimadores, criterios, cuotas y huellas. Resultado SHA-256 **`ba00a7e6dda7e504649650ff5f416d34929c9a59f4a96abd6493b8c44699bd51`**; las 1.298 fuentes exportadas, cambios locales originales de Fermenta, F03/manifiesto y bancos/informes predictivos permanecieron intactos. Se retiró infraestructura temporal propia y secretos/dump sin errores, preservando volúmenes históricos.
 
 **Dictamen científico:** campaña E3/E4 completada con continuidad funcional y coste descriptivo local bajo, condicionado a esta configuración HTTP, versión, cliente y carga secuencial. **Aceptación estadística de latencia inconclusa**, sin aprobación universal/SLO ni incumplimiento probado. No acredita captura transparente, coste ML, rendimiento distribuido, capacidad máxima o degradación. No se suman requests/lecturas a N=12 ni se repiten resultados predictivos. El tesista conserva las decisiones y el asesor su validación metodológica. **E5 no ejecutado y OE6.02 abierto; sin fusión de ramas.**
+
+## 32. OE6.02 · Robustez y consistencia determinista del procesamiento asíncrono
+
+**Base:** `57fe2ba`, Plan Maestro v1.13. Alcance autorizado: reutilizar pruebas OE6.02/OE6.03 y completar fallos de componentes con dobles y almacenamiento temporal, corrigiendo únicamente defectos reproducidos. [Evidencia agregada y matriz](../reports/oe6/oe602_robustez_componentes.json) · [Pruebas nuevas](../observation/tests/test_robustness.py) · [Pruebas existentes reutilizadas](../observation/tests/test_observation.py) · [Implementación](../observation/app.py). No se creó otro protocolo ni se reejecutaron campañas empresariales/predictivas.
+
+### Criterios revisados y nivel de evidencia
+
+La sección 10 exige contener errores de observación y contabilizarlos sin afectar al negocio. La evidencia integrada nominal OE6.03 de la sección 22 ya acredita administración, rechazo por identidad/revocación, segregación y procesamiento real de eventos ficticios. La campaña E3/E4 de la sección 31 solo acredita proxy sin observación; no sustituye fallos del circuito asíncrono ni E5. Los cortes históricos de las secciones 19–31 se conservan.
+
+| Criterio pendiente/revisado | Resultado nuevo de componente | Evidencia integrada / pendiente |
+|---|---|---|
+| Motor indisponible | `URLError` determinista: estado `inference_failed`, contador y una llamada al doble, sin reinferencia | Caída real y continuidad empresarial: pendientes |
+| Capacidad de cola agotada | Doble devuelve no admisible; handler produce `discarded/queue_full` y contador | No se indujo saturación, ni se validó Lua contra Redis real |
+| Cola indisponible | Excepción de `enqueue`: descarte `queue_unavailable` conciliado | Fallo Redis integrado y respuesta empresarial: pendientes |
+| Persistencia terminal fallida | Trigger SQLite aborta contador; transición completa revierte y deja `processing` recuperable | No acredita disco lleno, caída de volumen o fail-open empresarial real |
+| Recuperación de `processing` | Estado y contador se recuperan juntos una vez; segunda ejecución recupera cero; fallo del contador revierte todo | Limitado al arranque de worker único, no coordinación distribuida |
+| Entrega terminal repetida / evento sin fila | No se llama inferencia ni se duplica contador; retorno `ignored` | No promete transporte exactly-once |
+| Conciliación de admisión/exclusión/descarte/rechazo | Caso histórico por delta reutilizado; descartes queue_full/unavailable nuevos conciliados | Antecedente integrado nominal conservado; no nuevo embudo integrado de fallos |
+| Conciliación de terminales y pendientes | Cinco filas: un éxito, dos fallos (uno recuperado), una respuesta inválida y un queued pendiente; contadores terminales exactos | Pendientes se conservan; no se inventa un resultado de procesamiento |
+| Persistencia totalmente caída antes del claim | Inferencia no llamada; `internal_failure` contenido incluso si falla su contador; fila sigue `queued` | **Ventana BLPOP→claim sin recuperación garantizada**, pendiente |
+| Identidad/segregación | Pruebas administrativas negativas y agregados por app reutilizados | Integración OE6.03 ya acreditada, no repetida |
+
+### Defectos reproducidos y correcciones
+
+La primera ejecución de siete pruebas nuevas obtuvo **tres fallos** que se conservan como hallazgos en el informe:
+
+1. **Entrega terminal duplicada:** se repetían inferencia y contador `processed`. Se cambió el claim a una actualización condicional `queued→processing`; si no afecta una fila, se ignora el evento. Una fila terminal/procesando no vuelve a reclamarse.
+2. **Evento sin fila persistida:** el worker infería y devolvía éxito aunque el UPDATE no afectase ninguna fila. La comprobación de `rowcount` evita inferir sin claim confirmado.
+3. **Resultado terminal sin contador:** al fallar la escritura de `processed`, ya existía `succeeded/benign` confirmado. `update_result` permite ahora guardar transición y contador en **la misma transacción SQLite**, condicionada a su estado previo. Un fallo hace rollback de ambos; permanece `processing` para recuperación posterior. Los descartes por cola y los fallos/respuestas inválidas usan también escritura conjunta, sin cambio del esquema ni recalcular contadores históricos.
+
+Los errores SQLite que alcanzan el bucle worker se contienen con la misma pausa de un segundo usada ante Redis, sin reintentar inferencia del evento. Si tampoco puede persistirse `worker_internal_failure`, se evita una excepción secundaria: **no se afirma que ese contador exista durablemente durante caída total**. El retorno `internal_failure` no es una clasificación. Un fallo al persistir un terminal de inferencia puede propagarse hasta el bucle; la fila `processing` queda recuperable al siguiente arranque. No se incorporó un outbox, protocolo de ack ni un rediseño multiworker en esta corrección acotada.
+
+### Ejecución y alcance de las pruebas
+
+Resultado final: **22/22 pruebas aprobadas**, cero fallos y errores: **12 existentes + 10 nuevas**. Se usó la imagen local `sha256:0fc2e5657a3721cbfa00ffc30e2b79c88882252e414fbeaeab37af2a84ddcae5`, con código montado en solo lectura, raíz read-only, `--network none` y `/tmp` en tmpfs. Cada caso utiliza SQLite real independiente en un directorio temporal; las fallas son dobles o triggers SQL `RAISE(ABORT)`, sin motor F03 ni Redis real. Las diez pruebas nuevas invocan componentes directamente sin sockets. Las existentes reutilizan HTTP loopback dentro del mismo contenedor para handler/administración, con cola doble: **son pruebas de componentes, no el recorrido Compose Redis→F03 ni continuidad empresarial**.
+
+```bash
+docker run --rm --network none --read-only --tmpfs /tmp --entrypoint python \
+  --mount "type=bind,src=$PWD/observation,dst=/evaluation,readonly" \
+  ml-security-center-observation:dev \
+  -m unittest discover -s /evaluation/tests -v
+```
+
+La capacidad agotada se representa mediante retorno falso del doble y verificación del script utilizado; esto no demuestra atomicidad/concurrencia Redis en ejecución real. Las predicciones benignas son salidas ficticias del doble, **no evaluaciones predictivas**. No hubo E3/E4, nuevas clasificaciones benignas, E5, capturas ampliadas, tráfico real ni acceso externo. El contenedor se retiró y no se montaron volúmenes históricos. Se verificaron hashes F03/manifiesto, colecciones e informes históricos idénticos a la base; las huellas de implementación/pruebas usadas constan en el informe.
+
+### Límites persistentes y dictamen OE6.02
+
+- **Redis/SQLite no comparten transacción.** `BLPOP` retira destructivamente el payload antes del claim SQLite; una caída o fallo previo al claim puede dejar una fila `queued` sin payload disponible. La prueba de persistencia totalmente caída reproduce ese límite; `recover_interrupted_results` solo recupera `processing`, no reconstruye sobres ni cierra arbitrariamente queued.
+- Persistencia inicial, publicación en Redis y contador `admitted` siguen separados. Una interrupción entre ellos, una publicación ambigua o caída total de almacenamiento impiden garantizar conciliación global durable/exactly-once. Las nuevas transacciones resuelven consistencia local terminal, **no esas ventanas interalmacenes**.
+- La recuperación de `processing` al arranque supone worker serial único; no se acredita seguridad con otro worker activo. Tampoco hay recuperación integrada demostrada de disco, proceso o Redis reales.
+- Permanecen pendientes integrados obligatorios: continuidad empresarial ante inferencia/cola/persistencia fallidas, agotamiento real controlado sin estrés, captura/fidelidad y evaluación con observación habilitada. La autorización negativa integrada nominal ya existe; no se vuelve a exigir como si no estuviera acreditada.
+- E3/E4 aporta coste de proxy convencional; su aceptación estadística sigue inconclusa y no acredita coste/degradación de observación. Las pruebas deterministas no reemplazan un E5 autorizado ni resuelven universalidad/TLS/retención productiva.
+
+**Dictamen:** evidencia de robustez de componentes **ampliada y satisfactoria dentro de los casos deterministas**, con tres defectos locales reproducidos corregidos, recuperación idempotente de `processing` y contadores terminales atómicos. **OE6.02 permanece parcial y abierto**: subsisten recuperación/entrega interalmacenes y criterios integrados obligatorios sin acreditar. No se presentan dobles como degradación integrada ni se atribuye a la evidencia un cierre que no permite. El tesista dirige las decisiones y el asesor valida su alineación metodológica; **E5 no ejecutado, sin fusión de ramas**.

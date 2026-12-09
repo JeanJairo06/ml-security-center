@@ -187,7 +187,8 @@ def persist_queued(event_id: str, integration_id: str) -> None:
         )
 
 
-def update_result(event_id: str, **values: object) -> None:
+def update_result(event_id: str, *, counter: str | None = None,
+                  expected_status: str | None = None, **values: object) -> bool:
     allowed = {
         "completed_at", "status", "prediction", "candidate_id", "bundle_version",
         "model_id", "contract_version", "inference_ms", "processing_ms",
@@ -197,10 +198,17 @@ def update_result(event_id: str, **values: object) -> None:
         raise ValueError("Invalid observation result fields")
     fields = ", ".join(f"{field} = ?" for field in values)
     with open_database() as connection:
-        connection.execute(
-            f"UPDATE observation_results SET {fields} WHERE event_id = ?",
-            (*values.values(), event_id),
+        cursor = connection.execute(
+            f"UPDATE observation_results SET {fields} WHERE event_id = ?"
+            + (" AND status = ?" if expected_status else ""),
+            (*values.values(), event_id, *((expected_status,) if expected_status else ())),
         )
+        if cursor.rowcount and counter:
+            connection.execute(
+                "INSERT INTO observation_counters(name, count) VALUES (?, 1) "
+                "ON CONFLICT(name) DO UPDATE SET count = count + 1", (counter,),
+            )
+        return bool(cursor.rowcount)
 
 
 def recover_interrupted_results() -> int:
@@ -427,15 +435,15 @@ class CollectorHandler(BaseHTTPRequestHandler):
             admitted = self.server.queue.enqueue(json.dumps(event, separators=(",", ":")))
         except Exception:
             try:
-                update_result(event_id, status="discarded", completed_at=utc_now(), error_code="queue_unavailable")
-                increment_counter("discarded_queue_unavailable")
+                update_result(event_id, expected_status="queued", counter="discarded_queue_unavailable",
+                              status="discarded", completed_at=utc_now(), error_code="queue_unavailable")
             except sqlite3.Error:
                 pass
             self.respond(202)
             return
         if not admitted:
-            update_result(event_id, status="discarded", completed_at=utc_now(), error_code="queue_full")
-            increment_counter("discarded_queue_full")
+            update_result(event_id, expected_status="queued", counter="discarded_queue_full",
+                          status="discarded", completed_at=utc_now(), error_code="queue_full")
             self.respond(202)
             return
         increment_counter("admitted")
@@ -547,11 +555,13 @@ def process_event(encoded: str) -> str:
         event = json.loads(encoded)
         event_id = str(uuid.UUID(event["event_id"]))
         queue_ms = elapsed_since(event["accepted_at"])
-        update_result(event_id, status="processing")
+        if not update_result(event_id, expected_status="queued", status="processing"):
+            return "ignored"
         result = infer(event)
         worker_ms = round((time.monotonic() - started) * 1000, 4)
         update_result(
             event_id,
+            expected_status="processing", counter="processed",
             status="succeeded",
             completed_at=utc_now(),
             queue_ms=queue_ms,
@@ -559,26 +569,28 @@ def process_event(encoded: str) -> str:
             observation_ms=elapsed_since(event["accepted_at"]),
             **result,
         )
-        increment_counter("processed")
         return "succeeded"
     except HTTPError as error:
         error_code = "inference_rejected" if 400 <= error.code < 500 else "inference_unavailable"
         if event_id:
-            update_result(event_id, status="inference_failed", completed_at=utc_now(), error_code=error_code)
-        increment_counter("discarded_inference_failure")
+            update_result(event_id, expected_status="processing", counter="discarded_inference_failure",
+                          status="inference_failed", completed_at=utc_now(), error_code=error_code)
         return "inference_failed"
     except (URLError, TimeoutError, ConnectionError, RuntimeError):
         if event_id:
-            update_result(event_id, status="inference_failed", completed_at=utc_now(), error_code="inference_unavailable")
-        increment_counter("discarded_inference_failure")
+            update_result(event_id, expected_status="processing", counter="discarded_inference_failure",
+                          status="inference_failed", completed_at=utc_now(), error_code="inference_unavailable")
         return "inference_failed"
     except (ValueError, KeyError, TypeError, json.JSONDecodeError):
         if event_id:
-            update_result(event_id, status="invalid_response", completed_at=utc_now(), error_code="invalid_inference_response")
-        increment_counter("discarded_invalid_response")
+            update_result(event_id, expected_status="processing", counter="discarded_invalid_response",
+                          status="invalid_response", completed_at=utc_now(), error_code="invalid_inference_response")
         return "invalid_response"
     except Exception:
-        increment_counter("worker_internal_failure")
+        try:
+            increment_counter("worker_internal_failure")
+        except sqlite3.Error:
+            pass
         return "internal_failure"
 
 
@@ -593,7 +605,7 @@ def run_worker() -> None:
             event = queue.dequeue()
             if event is not None:
                 process_event(event)
-        except redis.RedisError:
+        except (redis.RedisError, sqlite3.Error):
             time.sleep(1)
 
 

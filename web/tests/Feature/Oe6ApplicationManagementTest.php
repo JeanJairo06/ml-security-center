@@ -104,6 +104,12 @@ class Oe6ApplicationManagementTest extends TestCase
             ->assertSee('4,0000')
             ->assertSee('Historial minimizado')
             ->assertSee('Las clasificaciones son predicciones')
+            ->assertSee('data-refresh-interval-ms="2000"', false)
+            ->assertSee('data-testid="observation-refresh-toggle"', false)
+            ->assertSee('Pausar actualización automática')
+            ->assertSee('name="page" value="2"', false)
+            ->assertSee('data-period="30d"', false)
+            ->assertSee('data-page="2"', false)
             ->assertDontSee('/products?token=private')
             ->assertDontSee('Cookie')
             ->assertDontSee('must-not-render');

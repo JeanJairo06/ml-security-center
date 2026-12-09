@@ -19,9 +19,27 @@
         @if (! $detail)
             <x-ui.alert tone="error" icon="circle-alert">No están disponibles los resultados de esta aplicación desde el servicio local.</x-ui.alert>
         @else
+            <section data-observation-refresh data-refresh-interval-ms="2000"
+                     class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ui-divider bg-ui-surface p-4"
+                     aria-label="Actualización automática de resultados">
+                <div>
+                    <p class="text-sm font-medium">
+                        Última actualización: <time data-observation-last-updated data-refresh-state="updated" aria-live="off"
+                                                    datetime="{{ now()->utc()->toIso8601String() }}">{{ now()->utc()->format('H:i:s') }} UTC</time>
+                    </p>
+                    <p data-observation-refresh-status data-refresh-state="updated" role="status" aria-live="polite"
+                       class="text-xs text-ui-muted">Actualización automática activa · cada 2 segundos.</p>
+                </div>
+                <button type="button" data-observation-refresh-toggle data-testid="observation-refresh-toggle"
+                        aria-pressed="true" class="btn btn-secondary btn-sm">
+                    Pausar actualización automática
+                </button>
+            </section>
+
             <section class="rounded-xl border border-ui-divider bg-ui-surface p-4 sm:p-5" aria-labelledby="period-title">
                 <form method="GET" action="{{ route('oe6.applications.detail', $detail['application']['integration_id']) }}"
                       class="flex flex-wrap items-end gap-3">
+                    <input type="hidden" name="page" value="{{ $detail['pagination']['page'] }}">
                     <div class="min-w-56 flex-1">
                         <label for="period" class="mb-1 block text-sm font-medium">Periodo de observación</label>
                         <select id="period" name="period" class="select select-bordered w-full" data-testid="observation-period">
@@ -38,6 +56,8 @@
                 </form>
             </section>
 
+            <div id="observation-results" data-testid="observation-results" data-period="{{ $detail['period'] }}"
+                 data-page="{{ $detail['pagination']['page'] }}">
             <section class="space-y-3" aria-labelledby="summary-title">
                 <h2 id="summary-title" class="text-lg font-semibold">Resumen del periodo</h2>
                 <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -155,6 +175,8 @@
                     @endif
                 </nav>
             </section>
+
+            </div>
         @endif
     </div>
 </x-layouts.app>

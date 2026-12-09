@@ -31,6 +31,9 @@ Route::post('/admin/ingreso', [Oe6AdminLoginController::class, 'authenticate'])-
 
 Route::middleware(EnsureOe6Admin::class)->prefix('aplicaciones')->name('oe6.applications.')->group(function () {
     Route::get('/', [Oe6ApplicationController::class, 'index'])->name('index');
+    Route::get('/{integrationId}', [Oe6ApplicationController::class, 'detail'])
+        ->where('integrationId', '[A-Za-z0-9_-]{1,80}')
+        ->name('detail');
     Route::post('/', [Oe6ApplicationController::class, 'store'])->name('store');
     Route::patch('/{integrationId}/estado', [Oe6ApplicationController::class, 'updateStatus'])
         ->where('integrationId', '[A-Za-z0-9_-]{1,80}')

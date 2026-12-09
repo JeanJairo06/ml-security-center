@@ -1,4 +1,4 @@
-@props(['title', 'groups', 'series', 'max', 'unit', 'decimals' => 2])
+@props(['title', 'groups', 'series', 'max', 'unit', 'unitSingular' => null, 'decimals' => 2])
 
 <figure {{ $attributes->class('min-w-0 space-y-3') }}>
     <figcaption class="font-semibold">{{ $title }}</figcaption>
@@ -16,7 +16,7 @@
                                 <span class="block h-full rounded-full bg-ui-link" style="width: {{ max(0, min(100, $value / $max * 100)) }}%"></span>
                             @endif
                         </span>
-                        <span class="tabular-nums">{{ $value === null ? '—' : number_format($value, $decimals, ',', ' ').' '.$unit }}</span>
+                        <span class="tabular-nums">{{ $value === null ? '—' : number_format($value, $decimals, ',', ' ').' '.($value === 1 ? ($unitSingular ?? $unit) : $unit) }}</span>
                     </div>
                 @endforeach
             </div>

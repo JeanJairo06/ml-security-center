@@ -70,7 +70,9 @@
                                 <div><dt class="text-ui-muted">Clasificaciones</dt><dd class="mt-1 font-medium">{{ number_format((int) $application['classifications'], 0, ',', ' ') }}</dd></div>
                                 <div><dt class="text-ui-muted">Errores</dt><dd class="mt-1 font-medium">{{ number_format((int) $application['errors'], 0, ',', ' ') }}</dd></div>
                             </dl>
-                            <p class="text-xs text-ui-muted">Última observación: {{ $application['last_observation_at'] ?? 'sin observaciones' }}</p>
+                             <p class="text-xs text-ui-muted">Última observación: {{ $application['last_observation_at'] ?? 'sin observaciones' }}</p>
+                            <a href="{{ route('oe6.applications.detail', $application['integration_id']) }}"
+                               class="btn btn-secondary btn-sm">Ver resultados y actividad</a>
                             @if ($application['status'] !== 'revoked')
                                 <div class="flex flex-wrap gap-2 border-t border-ui-divider pt-3">
                                     @if ($application['status'] === 'active')

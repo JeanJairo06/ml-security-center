@@ -12,10 +12,10 @@ import time
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import parse_qs, parse_qsl, urlsplit
 from urllib.request import Request, urlopen
 
 import redis
@@ -41,6 +41,12 @@ SAFE_QUERY_VALUES = {
 }
 SECRET_KEY = re.compile(r"(?:pass(?:word)?|token|secret|auth(?:orization)?|cookie|session|email|phone|mobile|user(?:name)?|credential|api[_-]?key)", re.I)
 SECRET_VALUE = re.compile(r"(?:bearer\s+\S+|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,})", re.I)
+DETAIL_PERIODS_SECONDS = {"24h": 86_400, "7d": 604_800, "30d": 2_592_000, "90d": 7_776_000, "all": None}
+DETAIL_PAGE_SIZE = 50
+RESULT_STATUSES = ("queued", "processing", "succeeded", "inference_failed", "invalid_response", "discarded")
+PREDICTION_LABELS = ("benign", "sqli", "xss")
+ERROR_CODES = ("queue_full", "queue_unavailable", "inference_unavailable", "inference_rejected", "invalid_inference_response")
+LATENCY_FIELDS = ("inference_ms", "queue_ms", "processing_ms", "worker_ms", "observation_ms")
 
 
 def utc_now() -> str:
@@ -174,6 +180,83 @@ def list_applications() -> dict[str, object]:
             for row in rows
         ],
         "audit": [dict(row) for row in audit],
+    }
+
+
+def application_observation_detail(integration_id: str, period: str, page: int) -> dict[str, object] | None:
+    """Return minimized aggregates and one page of records for one authorized application."""
+    if period not in DETAIL_PERIODS_SECONDS or isinstance(page, bool) or not isinstance(page, int) or not 1 <= page <= 100_000:
+        raise ValueError("Invalid observation detail filter")
+    seconds = DETAIL_PERIODS_SECONDS[period]
+    cutoff = (datetime.now(timezone.utc) - timedelta(seconds=seconds)).isoformat(timespec="microseconds") if seconds else None
+    where = "integration_id = ?" + (" AND occurred_at >= ?" if cutoff else "")
+    parameters: tuple[object, ...] = (integration_id, cutoff) if cutoff else (integration_id,)
+    offset = (page - 1) * DETAIL_PAGE_SIZE
+
+    with open_database() as connection:
+        application = connection.execute(
+            "SELECT integration_id, display_name, status, created_at, updated_at "
+            "FROM integration_applications WHERE integration_id = ?", (integration_id,),
+        ).fetchone()
+        if application is None:
+            return None
+
+        total = int(connection.execute(f"SELECT COUNT(*) FROM observation_results WHERE {where}", parameters).fetchone()[0])
+        statuses = {row["status"]: int(row["count"]) for row in connection.execute(
+            f"SELECT status, COUNT(*) AS count FROM observation_results WHERE {where} GROUP BY status", parameters,
+        )}
+        predictions = {row["prediction"]: int(row["count"]) for row in connection.execute(
+            f"SELECT prediction, COUNT(*) AS count FROM observation_results "
+            f"WHERE {where} AND status = 'succeeded' AND prediction IS NOT NULL GROUP BY prediction", parameters,
+        )}
+        error_codes = {row["error_code"]: int(row["count"]) for row in connection.execute(
+            f"SELECT error_code, COUNT(*) AS count FROM observation_results "
+            f"WHERE {where} AND error_code IS NOT NULL GROUP BY error_code", parameters,
+        )}
+        latency = {}
+        for field in LATENCY_FIELDS:
+            aggregate = connection.execute(
+                f"SELECT COUNT({field}) AS samples, AVG({field}) AS mean, "
+                f"MIN({field}) AS min, MAX({field}) AS max "
+                f"FROM observation_results WHERE {where}", parameters,
+            ).fetchone()
+            latency[field] = {
+                "samples": int(aggregate["samples"]),
+                "mean_ms": round(float(aggregate["mean"]), 4) if aggregate["mean"] is not None else None,
+                "min_ms": round(float(aggregate["min"]), 4) if aggregate["min"] is not None else None,
+                "max_ms": round(float(aggregate["max"]), 4) if aggregate["max"] is not None else None,
+            }
+        history_rows = connection.execute(
+            "SELECT occurred_at, completed_at, status, prediction, candidate_id, model_id, "
+            "bundle_version, contract_version, inference_ms, queue_ms, processing_ms, worker_ms, "
+            "observation_ms, error_code FROM observation_results WHERE " + where +
+            " ORDER BY occurred_at DESC, event_id DESC LIMIT ? OFFSET ?",
+            (*parameters, DETAIL_PAGE_SIZE, offset),
+        ).fetchall()
+
+    counts = {status: statuses.get(status, 0) for status in RESULT_STATUSES}
+    classified = sum(predictions.get(label, 0) for label in PREDICTION_LABELS)
+    errors = counts["inference_failed"] + counts["invalid_response"] + counts["discarded"]
+    return {
+        "application": dict(application),
+        "period": period,
+        "summary": {
+            "observations": total,
+            "classifications": classified,
+            "errors": errors,
+            "states": counts,
+            "predictions": {label: predictions.get(label, 0) for label in PREDICTION_LABELS},
+            "error_codes": {code: error_codes.get(code, 0) for code in ERROR_CODES},
+            "latency_ms": latency,
+        },
+        "history": [dict(row) for row in history_rows],
+        "pagination": {
+            "page": page,
+            "per_page": DETAIL_PAGE_SIZE,
+            "total": total,
+            "has_previous": page > 1,
+            "has_next": offset + len(history_rows) < total,
+        },
     }
 
 
@@ -322,6 +405,30 @@ class CollectorHandler(BaseHTTPRequestHandler):
             if not self.authorize_admin():
                 return
             self.respond_json(200, list_applications())
+            return
+        detail_match = re.fullmatch(r"/v1/admin/applications/([A-Za-z0-9_-]{1,80})/observations", urlsplit(self.path).path)
+        if detail_match is not None:
+            if not self.authorize_admin():
+                return
+            try:
+                query = parse_qs(urlsplit(self.path).query, keep_blank_values=True, strict_parsing=True, max_num_fields=2)
+                if set(query) - {"period", "page"} or any(len(values) != 1 for values in query.values()):
+                    raise ValueError("Invalid detail filter")
+                period = query.get("period", ["7d"])[0]
+                page_value = query.get("page", ["1"])[0]
+                if not re.fullmatch(r"[1-9][0-9]{0,5}", page_value) or int(page_value) > 100_000:
+                    raise ValueError("Invalid page")
+                detail = application_observation_detail(detail_match.group(1), period, int(page_value))
+            except ValueError:
+                self.respond_json(400, {"error": "invalid_detail_filter"})
+                return
+            except sqlite3.Error:
+                self.respond_json(503, {"error": "observation_store_unavailable"})
+                return
+            if detail is None:
+                self.respond(404)
+                return
+            self.respond_json(200, detail)
             return
         self.respond(404)
 

@@ -30,6 +30,166 @@ class Oe6ApplicationManagementTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_application_detail_requires_the_existing_admin_session(): void
+    {
+        Http::preventStrayRequests();
+
+        $this->get(route('oe6.applications.detail', 'int_0123456789abcdef0123456789abcdef'))
+            ->assertRedirect(route('oe6.admin.login'));
+
+        Http::assertNothingSent();
+    }
+
+    public function test_application_card_links_to_detail(): void
+    {
+        Http::fake(['*' => Http::response([
+            'applications' => [[
+                'integration_id' => 'int_0123456789abcdef0123456789abcdef', 'display_name' => 'QA ficticia',
+                'status' => 'active', 'availability' => 'habilitada', 'observations' => 0,
+                'classifications' => 0, 'errors' => 0, 'last_observation_at' => null,
+            ]],
+            'audit' => [],
+        ], 200)]);
+
+        $this->withSession(['oe6_admin_authenticated' => true])
+            ->get(route('oe6.applications.index'))
+            ->assertOk()
+            ->assertSee(route('oe6.applications.detail', 'int_0123456789abcdef0123456789abcdef'))
+            ->assertSee('Ver resultados y actividad');
+    }
+
+    public function test_application_detail_renders_scoped_aggregates_filters_and_minimized_history(): void
+    {
+        $integrationId = 'int_0123456789abcdef0123456789abcdef';
+        Http::fake([
+            '*/v1/admin/applications/'.$integrationId.'/observations?*' => Http::response([
+                'application' => ['integration_id' => $integrationId, 'display_name' => 'QA ficticia', 'status' => 'revoked'],
+                'period' => '30d',
+                'summary' => [
+                    'observations' => 3, 'classifications' => 2, 'errors' => 1,
+                    'states' => ['queued' => 0, 'processing' => 0, 'succeeded' => 2, 'inference_failed' => 1, 'invalid_response' => 0, 'discarded' => 0],
+                    'predictions' => ['benign' => 1, 'sqli' => 1, 'xss' => 0],
+                    'error_codes' => ['inference_unavailable' => 1],
+                    'latency_ms' => [
+                        'inference_ms' => ['samples' => 2, 'mean_ms' => 1.5, 'min_ms' => 1.0, 'max_ms' => 2.0],
+                        'queue_ms' => ['samples' => 2, 'mean_ms' => 4.0, 'min_ms' => 3.0, 'max_ms' => 5.0],
+                        'processing_ms' => ['samples' => 2, 'mean_ms' => 2.5, 'min_ms' => 2.0, 'max_ms' => 3.0],
+                        'worker_ms' => ['samples' => 2, 'mean_ms' => 6.0, 'min_ms' => 5.0, 'max_ms' => 7.0],
+                        'observation_ms' => ['samples' => 2, 'mean_ms' => 8.0, 'min_ms' => 7.0, 'max_ms' => 9.0],
+                    ],
+                ],
+                'history' => [[
+                    'occurred_at' => '2026-12-09T12:00:00+00:00', 'completed_at' => '2026-12-09T12:00:00+00:00',
+                    'status' => 'succeeded', 'prediction' => 'sqli', 'candidate_id' => 'F03', 'model_id' => 'M02',
+                    'bundle_version' => '1.2', 'contract_version' => 'oe4.http.v1', 'inference_ms' => 1.0,
+                    'queue_ms' => 3.0, 'processing_ms' => 2.0, 'worker_ms' => 5.0, 'observation_ms' => 7.0,
+                    'error_code' => null, 'request_uri' => '/products?token=private', 'headers' => ['Cookie' => 'private'],
+                ]],
+                'pagination' => ['page' => 2, 'per_page' => 50, 'total' => 51, 'has_previous' => true, 'has_next' => false],
+                'secret_extra' => 'must-not-render',
+            ], 200),
+        ]);
+
+        $response = $this->withSession(['oe6_admin_authenticated' => true])
+            ->get(route('oe6.applications.detail', ['integrationId' => $integrationId, 'period' => '30d', 'page' => 2]));
+
+        $response->assertOk()
+            ->assertSee('QA ficticia')
+            ->assertSee('Revocada')
+            ->assertSee('3')
+            ->assertSee('Predicción SQLi')
+            ->assertSee('1 predicción')
+            ->assertSee('Fallo de inferencia')
+            ->assertSee('Espera en cola')
+            ->assertSee('4,0000')
+            ->assertSee('Historial minimizado')
+            ->assertSee('Las clasificaciones son predicciones')
+            ->assertDontSee('/products?token=private')
+            ->assertDontSee('Cookie')
+            ->assertDontSee('must-not-render');
+
+        Http::assertSent(function (ClientRequest $request) use ($integrationId): bool {
+            $query = [];
+            parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+
+            return $request->method() === 'GET'
+                && str_contains($request->url(), '/v1/admin/applications/'.$integrationId.'/observations')
+                && $query === ['period' => '30d', 'page' => '2']
+                && $request->hasHeader('X-OE6-Admin-Key', str_repeat('c', 64));
+        });
+    }
+
+    public function test_application_detail_validates_period_without_calling_collector(): void
+    {
+        Http::preventStrayRequests();
+
+        $this->withSession(['oe6_admin_authenticated' => true])
+            ->get(route('oe6.applications.detail', [
+                'integrationId' => 'int_0123456789abcdef0123456789abcdef', 'period' => 'unbounded',
+            ]))
+            ->assertSessionHasErrors('period');
+
+        Http::assertNothingSent();
+    }
+
+    public function test_application_detail_returns_not_found_for_unknown_integration(): void
+    {
+        Http::fake(['*' => Http::response(['error' => 'not_found'], 404)]);
+
+        $this->withSession(['oe6_admin_authenticated' => true])
+            ->get(route('oe6.applications.detail', 'int_0123456789abcdef0123456789abcdef'))
+            ->assertNotFound();
+    }
+
+    public function test_application_detail_rejects_a_response_for_a_different_integration(): void
+    {
+        Http::fake(['*' => Http::response([
+            'application' => ['integration_id' => 'int_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'display_name' => 'Otra aplicación', 'status' => 'active'],
+            'summary' => [], 'history' => [], 'pagination' => [],
+        ], 200)]);
+
+        $this->withSession(['oe6_admin_authenticated' => true])
+            ->get(route('oe6.applications.detail', 'int_0123456789abcdef0123456789abcdef'))
+            ->assertOk()
+            ->assertSee('No están disponibles los resultados')
+            ->assertDontSee('Otra aplicación');
+    }
+
+    public function test_application_detail_can_present_authorized_historical_aggregates_without_inventing_event_rows(): void
+    {
+        $evidencePath = dirname(__DIR__, 3).'/reports/oe6/oe603_integracion_20261207.json';
+        $evidence = json_decode(file_get_contents($evidencePath), true, flags: JSON_THROW_ON_ERROR);
+        $application = $evidence['dashboard_and_database_reconciliation'][0];
+        $integrationId = 'int_historical_fixture_a';
+        $states = ['queued' => 0, 'processing' => 0, 'succeeded' => $application['classifications'],
+            'inference_failed' => 0, 'invalid_response' => 0, 'discarded' => 0];
+        $latency = ['samples' => 0, 'mean_ms' => null, 'min_ms' => null, 'max_ms' => null];
+
+        Http::fake(['*' => Http::response([
+            'application' => ['integration_id' => $integrationId, 'display_name' => 'Integración histórica A', 'status' => 'revoked'],
+            'period' => 'all',
+            'summary' => [
+                'observations' => $application['observations'], 'classifications' => $application['classifications'],
+                'errors' => $application['processing_errors'], 'states' => $states,
+                'predictions' => ['benign' => $application['benign'], 'sqli' => 0, 'xss' => 0],
+                'error_codes' => [],
+                'latency_ms' => array_fill_keys(['inference_ms', 'queue_ms', 'processing_ms', 'worker_ms', 'observation_ms'], $latency),
+            ],
+            'history' => [],
+            'pagination' => ['page' => 1, 'per_page' => 50, 'total' => $application['observations'], 'has_previous' => false, 'has_next' => false],
+        ], 200)]);
+
+        $this->withSession(['oe6_admin_authenticated' => true])
+            ->get(route('oe6.applications.detail', ['integrationId' => $integrationId, 'period' => 'all']))
+            ->assertOk()
+            ->assertSee('Integración histórica A')
+            ->assertSee((string) $application['observations'])
+            ->assertSee((string) $application['classifications'])
+            ->assertSee('2 predicciones')
+            ->assertSee('Muestras')
+            ->assertSee('no se reconstruyen eventos a partir de agregados');
+    }
+
     public function test_registration_requires_explicit_authorization_and_a_non_personal_alias(): void
     {
         Http::preventStrayRequests();

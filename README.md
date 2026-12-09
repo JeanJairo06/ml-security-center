@@ -9,6 +9,7 @@ Clasificador defensivo de solicitudes HTTP con **F03 v1.2** y una plataforma loc
 - OE6.03: administración multiaplicación e integración local nominal acreditadas en los informes enlazados.
 - Inmobiliaria: portabilidad funcional acotada y pasada benigna descriptiva; proyecciones incompletas, no generalización predictiva.
 - E3/E4: campaña local completada; sobrecarga p95 emparejada descriptiva +1,8856 ms (+1,9606 %). La aceptación estadística de latencia es inconclusa.
+- Aplicaciones: detalle local por integración con periodos, estados, predicciones, latencias e historial minimizado calculado a partir de SQLite.
 - E5: no ejecutado. OE6.02: parcial y abierto. No está acreditada captura transparente integral, robustez de degradación extremo a extremo ni validación externa triclase.
 
 La matriz y dictamen vigentes están en [Plan Maestro OE6](docs/Plan_Maestro_OE6.md), secciones 31–33. El [protocolo QA de Fermenta](docs/OE6_Fermenta_QA_Protocolo.md) conserva procedimientos, evidencia y limitaciones. El [diagnóstico operativo](Diagnostico_Operativo_ML_Security_Center.md) resume el estado técnico y científico del prototipo.
@@ -85,7 +86,7 @@ Estas pruebas incluyen dobles deterministas y no inician Redis ni F03. **No** so
 
 ## Documentación y evidencia
 
-- [Plan Maestro OE6 v1.15](docs/Plan_Maestro_OE6.md): matriz definitiva, resultados por separado, límites, FI07 y dictamen de rama.
+- [Plan Maestro OE6 v1.17](docs/Plan_Maestro_OE6.md): matriz definitiva, resultados por separado, visualización y límites científicos.
 - [Protocolo QA Fermenta v1.6](docs/OE6_Fermenta_QA_Protocolo.md): preparación, E3/E4, campaña y requisitos pendientes de E5.
 - [OE6.02 robustez de componentes](reports/oe6/oe602_robustez_componentes.json): resultados deterministas, defectos corregidos y limitaciones.
 - [Diagnóstico operativo consolidado](Diagnostico_Operativo_ML_Security_Center.md): FI07, recorrido local y límites operativos.

@@ -1,10 +1,10 @@
 # Plan Maestro OE6 — Detección y monitorización HTTP multiaplicación mediante Machine Learning
 
-**Versión:** 1.15 · consolidación científica, matriz final de OE6 y dictamen de factibilidad externa
-**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.13, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7); 1.14, robustez de componentes posterior a `57fe2ba`; 1.15, consolidación documental de `7fb6514`.
+**Versión:** 1.17 · detalle visual protegido de resultados observacionales existentes
+**Base aprobada:** versión 1.0, 5 de diciembre de 2026 (Lima) · **Actualizaciones:** 1.1–1.3, 6 de diciembre de 2026 (Lima); 1.4–1.6, 7 de diciembre de 2026 (Lima); 1.7–1.13, 8 de diciembre de 2026 (la medición operativa de 1.7 corresponde al día 7); 1.14, robustez de componentes posterior a `57fe2ba`; 1.15, consolidación documental de `7fb6514`; 1.16–1.17, visualización local de resultados ya persistidos.
 **Repositorio:** `ml-security-center` · rama de referencia `main`  
 **Línea base documental:** archivo `ml-security-center-main.zip` proporcionado por el tesista  
-**Estado vigente:** OE6.01 cerrado. OE6.02 permanece **parcial y abierto**: 22 pruebas deterministas pasan y tres defectos locales se corrigieron, pero degradación integrada, recuperación entre Redis/SQLite y fidelidad/alcance observacional siguen sin acreditarse (sección 32). OE6.03 tiene recorrido integrado local dentro de su alcance. Portabilidad funcional y bancos benignos de Fermenta/Inmobiliaria son acotados; la validación triclase externa no es factible con la evidencia actualmente acreditada (sección 33). E3/E4 se completó con sobrecarga descriptiva +1,8856 ms / +1,9606 %, pero su aceptación estadística es inconclusa. E5 permanece no ejecutado. No se acredita monitorización transparente integral, independencia poblacional ni generalización predictiva.
+**Estado vigente:** OE6.01 cerrado. OE6.02 permanece **parcial y abierto**: 22 pruebas deterministas pasan y tres defectos locales se corrigieron, pero degradación integrada, recuperación entre Redis/SQLite y fidelidad/alcance observacional siguen sin acreditarse (sección 32). OE6.03 tiene recorrido integrado local dentro de su alcance. La interfaz Aplicaciones presenta ahora detalle minimizado por integración con filtros de periodo y datos ya persistidos (sección 35); no amplía captura ni cómputo predictivo. Portabilidad funcional y bancos benignos de Fermenta/Inmobiliaria son acotados; la validación triclase externa no está acreditada (sección 33). E3/E4 se completó con sobrecarga descriptiva +1,8856 ms / +1,9606 %, pero su aceptación estadística es inconclusa. E5 permanece no ejecutado. No se acredita monitorización transparente integral, independencia poblacional ni generalización predictiva.
 **Responsabilidad:** el tesista dirige la investigación y aprueba sus decisiones; el asesor valida su alineación metodológica. Codex implementa las actividades autorizadas.
 
 > **Decisión central:** evolucionar ML Security Center hacia un sistema de detección y monitorización HTTP independiente del framework, con integración por infraestructura, inferencia desacoplada y F03 v1.2 congelado. Fermenta será el primer caso de estudio en QA; no será una dependencia tecnológica del producto. La validación inicial será observacional, con datos ficticios y sin intervención sobre las solicitudes empresariales.
@@ -1278,3 +1278,49 @@ Trabajos futuros, sujetos a decisiones y autorizaciones separadas: localizar/cot
 **Dictamen científico:** el prototipo demuestra factibilidad técnica y ciertos recorridos locales autorizados; no demuestra un monitor transparente integral, robustez asíncrona extremo a extremo bajo fallos reales ni generalización predictiva externa. La evidencia interna FI07, los bancos benignos y las métricas operativas se mantienen separados por denominador y alcance. No se modifica unilateralmente el objetivo de la tesis: el tesista decide su suficiencia y el asesor valida alineación metodológica.
 
 **Propuesta de rama:** considerar `feature/oe6-gateway` lista para revisión académica y eventual integración documental/código a `main`, sujeto a decisión expresa del tesista, validación metodológica del asesor y proceso de revisión del repositorio. Este dictamen **no autoriza ni ejecuta la fusión**.
+
+## 34. OE6 · Visualización local de resultados observacionales
+
+**Alcance:** vista de detalle accesible desde cada tarjeta de Aplicaciones, protegida por el mismo middleware/sesión administrativa y el mismo token local hacia el colector. Consume el endpoint administrativo interno de detalle; el colector filtra por `integration_id` antes de agregar o paginar. El filtro temporal es una lista cerrada: últimas 24 h, 7/30/90 días o todo el historial. La tabla presenta hasta 50 filas por página.
+
+| Vista | Campos usados | Interpretación |
+|---|---|---|
+| Resumen temporal | Número de filas persistidas, clasificaciones `succeeded` con prediction, errores según estado persistido | Conteos del periodo e integración seleccionados; no tasa de calidad ni total de solicitudes SaaS |
+| Distribución | `prediction` entre `benign`, `sqli`, `xss` de clasificaciones exitosas | Predicciones de F03, no ataques/incidentes confirmados; no calcula recall o FAR |
+| Estados y errores | Conteos por `queued`, `processing`, `succeeded`, `inference_failed`, `invalid_response`, `discarded`, y error codes persistidos | Incluye pendientes; `errors` suma fallos de inferencia, respuestas inválidas y descartes, no inferencias de fallos no persistidas |
+| Latencias | Número de valores, media, mínimo y máximo de `inference_ms`, `queue_ms`, `processing_ms`, `worker_ms`, `observation_ms` | Solo campos no nulos almacenados. No se inventan percentiles ni se interpola historial ausente |
+| Historial | Hora, estado, prediction, modelo/versión, latencias disponibles y código de error; 50 filas/página | Sin event_id, URI, method, query, body, cabeceras, cookies, clave de integración ni datos personales |
+
+No se agrega migración ni cambio de esquema, retención, modelo, contrato o endpoint de recepción. La consulta usa las tablas `integration_applications`/`observation_results` existentes y parámetros SQL; la respuesta de Laravel aplica una lista explícita de campos permitidos. La autorización se aplica también al GET de detalle, no solo al listado. El id de integración delimita toda agregación e historial y las pruebas incluyen otra integración para detectar contaminación cruzada.
+
+**Validación de esta actividad:** pruebas focalizadas Laravel verifican autenticación, filtro y query administrativa, salida minimizada, enlace desde tarjeta y 404 de aplicación inexistente; pruebas de colector usan SQLite temporal para agregados, periodo, códigos/estados, segregación, campos expuestos y paginación. El build web no cambia dependencias. Estas pruebas de vista/API no acreditan nueva campaña integrada, resultados visibles de la campaña histórica ni observación productiva; los volúmenes/datos existentes no se consultaron ni se migraron para esta tarea.
+
+**Dictamen:** presentación local funcional de métricas que el esquema ya conserva, con detalle por aplicación y periodo. El historial representa eventos admitidos/persistidos, no captura íntegra de tráfico; exclusiones anteriores a admisión y fallos que no alcanzan SQLite no aparecen como observaciones individuales. La interfaz no corrige la ventana Redis/SQLite ni convierte predicciones en referencias. Se mantienen el cierre y limitaciones de la sección 33: **OE6.02 parcial/abierto, E5 no ejecutado y validación externa triclase no acreditada**.
+
+## 35. OE6 · Verificación de la visualización de resultados
+
+### Segregación, autorización y presentación
+
+La ruta de detalle vive dentro del grupo protegido `EnsureOe6Admin` y llama al API administrativo existente con el token local ya configurado. La nueva ruta del colector autoriza primero y después filtra todos los agregados e historial por un único `integration_id`; no acepta IDs de aplicación desde filas o filtros del cliente, ni incorpora datos de otra integración. Laravel verifica que el identificador de la respuesta coincida con el solicitado y aplica una lista permitida antes de renderizar.
+
+La pantalla muestra:
+
+- Totales de filas observacionales persistidas, clasificaciones satisfactorias y estados de error/descarte para el periodo elegido.
+- Conteos benign/SQLi/XSS solo entre salidas `succeeded` con prediction; el texto indica expresamente **predicciones**, no ataques confirmados.
+- Estados queued/processing/terminales y códigos de error permitidos.
+- Muestras, promedio, mínimo y máximo de las latencias existentes (`inference_ms`, `queue_ms`, `processing_ms`, `worker_ms`, `observation_ms`). Si un campo es nulo, se reporta el conteo disponible y no se imputa. No se calculan percentiles nuevos.
+- Tabla de actividad de 50 filas por página, filtrable por 24 horas, 7, 30 o 90 días y todo el historial.
+
+El historial solo expone timestamps, status, prediction, identidad/versiones del modelo, latencias y error_code. Se omiten event_id, URI, Method, Query, Body, headers, cookies, integración secreta y PII. Las expresiones SQL de campos de latencia usan una lista de columnas fija; el periodo, ID, limit y offset son parámetros. Sin DB/colector disponible, se muestra indisponibilidad y no ceros sintéticos. 404 se conserva para integración inexistente. Las respuestas del API con campos extra son reducidas en Laravel al esquema mínimo permitido.
+
+### Pruebas y alcance
+
+Las pruebas focalizadas web verifican la sesión administrativa, link desde la tarjeta, filtro enviado al servicio, renderizado de agregados, exclusión de campos extra sensibles, validación del periodo, 404 y rechazo de respuesta con identidad distinta. Las pruebas del colector comprueban filtros temporales, campos minimizados, agregados, error codes, aislamiento A/B y paginación de 50 elementos.
+
+**Verificación:** once pruebas PHPUnit focalizadas y 68 aserciones aprobadas; suite Python del colector/robustez, **26 pruebas aprobadas**; Laravel Pint aprobado; `npm run build` aprobado. El build conserva el aviso existente de Fontaine opcional; no se añadió dependencia. No se consultaron volúmenes persistentes ni se inició Compose; no se ejecutaron nuevas campañas. La presentación se validó con fixtures ficticias, agregados históricos OE6.03 autorizados y respuestas simuladas. Esto no constituye una repetición de OE6.03 integrada ni una demostración con producción. La capa implementada consulta el esquema vigente, pero en esta actividad la muestra histórica no se visualizó mediante lectura de su volumen.
+
+### Limitaciones de interpretación
+
+“Observaciones” son filas persistidas, no todas las solicitudes que pasaron por el proxy. Exclusiones antes de elegibilidad, llamadas no recibidas y eventos perdidos antes de persistencia no aparecen en el historial. “Clasificaciones” son resultados de estado succeeded, no exactitud. “Errores” suma fallos de inferencia, respuestas inválidas y descartes que sí tienen fila. La persistencia interalmacenes y las ventanas de pérdida de OE6.02 continúan; la vista no las repara ni infiere sus conteos. Los promedios/valores extremos describen solo los valores existentes y no son SLO, p95 ni cobertura predictiva.
+
+**Dictamen:** visualización local protegida, por integración y periodo, de resultados operativos ya disponibles, con historial minimizado. No añade datos al colector ni altera modelo/contrato. Mantiene todas las limitaciones previas: **OE6.02 parcial y abierto, E5 no ejecutado, validación externa triclase no acreditada y sin generalización predictiva**.

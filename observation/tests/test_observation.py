@@ -65,9 +65,13 @@ class ObservationCollectorTests(unittest.TestCase):
             item.stop()
         self.tempdir.cleanup()
 
-    def send(self, headers):
+    def send(self, headers, payload=None):
         headers.setdefault("X-Integration-ID", self.integration_id)
-        request = Request(self.url, data=b"", headers=headers, method="POST")
+        content = json.dumps(payload, separators=(",", ":")).encode() if payload is not None else b""
+        request_headers = headers.copy()
+        if payload is not None:
+            request_headers["Content-Type"] = "application/json"
+        request = Request(self.url, data=content, headers=request_headers, method="POST")
         with urlopen(request, timeout=2) as response:
             return response.status
 
@@ -92,6 +96,199 @@ class ObservationCollectorTests(unittest.TestCase):
         self.assertEqual(predictors["body"], {"state": "not_captured", "raw": None})
         encoded = json.dumps({"contract_version": app.CONTRACT_VERSION, "predictors": predictors})
         self.assertLessEqual(len(encoded.encode()), app.MAX_MESSAGE_BYTES)
+
+    def test_schema_upgrade_preserves_existing_results_and_adds_scope_and_exclusion_store(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(app, "DATABASE_PATH", os.path.join(directory, "legacy.sqlite")):
+            with closing(sqlite3.connect(app.DATABASE_PATH)) as connection, connection:
+                connection.execute(
+                    "CREATE TABLE observation_results (event_id TEXT PRIMARY KEY, integration_id TEXT NOT NULL, "
+                    "occurred_at TEXT NOT NULL, completed_at TEXT, status TEXT NOT NULL, prediction TEXT, "
+                    "candidate_id TEXT, bundle_version TEXT, model_id TEXT, contract_version TEXT, "
+                    "inference_ms REAL, processing_ms REAL, queue_ms REAL, worker_ms REAL, observation_ms REAL, error_code TEXT)"
+                )
+                connection.execute(
+                    "INSERT INTO observation_results(event_id,integration_id,occurred_at,status,prediction) VALUES(?,?,?,?,?)",
+                    ("legacy-event", "legacy-integration", "2026-12-09T00:00:00+00:00", "succeeded", "benign"),
+                )
+
+            app.initialize_database()
+
+            with app.open_database() as connection:
+                row = connection.execute(
+                    "SELECT status,prediction,representation_scope FROM observation_results WHERE event_id='legacy-event'"
+                ).fetchone()
+                tables = {item["name"] for item in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            self.assertEqual(tuple(row), ("succeeded", "benign", "unknown"))
+            self.assertIn("observation_exclusions", tables)
+
+    def test_contract_current_policy_excludes_post_and_livewire_route(self):
+        for method, uri in (("POST", "/products"), ("POST", "/livewire/update"), ("GET", "/orders")):
+            with self.subTest(method=method, uri=uri):
+                reason, predictors = app.inspect_observation(method, uri, "", "")
+                self.assertIsNone(predictors)
+                self.assertIn(reason, {"method_excluded", "path_excluded"})
+
+    def test_fermenta_static_business_get_stores_complete_scope_for_dedicated_identity(self):
+        payload = {
+            "kind": "classify",
+            "contract_version": app.CONTRACT_VERSION,
+            "representation_scope": "complete",
+            "predictors": {
+                "method": {"state": "present", "raw": "GET"},
+                "path": {"state": "present", "raw": "/products/purchase-sales"},
+                "query": {"state": "absent", "raw": None},
+                "body": {"state": "absent", "raw": None},
+            },
+        }
+        with patch.object(app, "FERMENTA_QA_INTEGRATION_ID", self.integration_id):
+            self.assertEqual(self.send({"X-Integration-Key": "a" * 64}, payload), 202)
+
+        event = json.loads(self.queue.items[-1])
+        self.assertEqual(event["representation_scope"], "complete")
+        self.assertEqual(event["predictors"]["path"]["raw"], "/products/purchase-sales")
+        self.assertEqual(self.query("SELECT status,representation_scope FROM observation_results"), [("queued", "complete")])
+
+    def test_livewire_partial_projection_is_classified_but_snapshot_and_unapproved_fields_are_rejected(self):
+        safe_projection = {"components": [{
+            "component": "products.product-form",
+            "operation": "create",
+            "updates": {"state.name": "QA pan", "state.sale_price": "12.50"},
+            "calls": [{"method": "save", "params": []}],
+        }]}
+        payload = {
+            "kind": "classify",
+            "contract_version": app.CONTRACT_VERSION,
+            "representation_scope": "partial",
+            "predictors": {
+                "method": {"state": "present", "raw": "POST"},
+                "path": {"state": "present", "raw": "/livewire/update"},
+                "query": {"state": "absent", "raw": None},
+                "body": {"state": "present", "raw": json.dumps(safe_projection, separators=(",", ":"))},
+            },
+        }
+        with patch.object(app, "FERMENTA_QA_INTEGRATION_ID", self.integration_id):
+            reason, predictors, scope = app.validate_fermenta_qa_payload(payload, self.integration_id)
+            self.assertEqual((reason, scope), ("eligible", "partial"))
+            self.assertEqual(self.send({"X-Integration-Key": "a" * 64}, payload), 202)
+
+            bad_projection = dict(safe_projection)
+            bad_projection["snapshot"] = "must-not-be-forwarded"
+            payload["predictors"]["body"]["raw"] = json.dumps(bad_projection)
+            reason, predictors, scope = app.validate_fermenta_qa_payload(payload, self.integration_id)
+        self.assertEqual(reason, "invalid_observation_envelope")
+        self.assertIsNone(predictors)
+        self.assertEqual(scope, "non_classifiable")
+        event = json.loads(self.queue.items[0])
+        self.assertNotIn("snapshot", json.dumps(event))
+        self.assertEqual(self.query("SELECT status,representation_scope FROM observation_results"), [("queued", "partial")])
+
+    def test_sale_cancellation_projection_allows_only_minimized_synthetic_fields(self):
+        projection = {"components": [{
+            "component": "sales.cancel-sale-modal",
+            "operation": "cancel-sale",
+            "updates": {"saleId": 22, "refundPaymentMethodId": 1},
+            "calls": [{"method": "confirmCancel", "params": []}],
+        }]}
+        self.assertTrue(app.validate_qa_body_projection(json.dumps(projection)))
+        projection["components"][0]["updates"]["reason"] = "sensitive free text"
+        self.assertFalse(app.validate_qa_body_projection(json.dumps(projection)))
+
+    def test_excluded_request_is_counted_per_integration_without_original_request_fields(self):
+        payload = {
+            "kind": "exclude",
+            "representation_scope": "non_classifiable",
+            "reason": "unsupported_route_or_method",
+        }
+        with patch.object(app, "FERMENTA_QA_INTEGRATION_ID", self.integration_id):
+            self.assertEqual(self.send({"X-Integration-Key": "a" * 64}, payload), 202)
+        self.assertEqual(self.query("SELECT reason_code,representation_scope FROM observation_exclusions"), [("unsupported_route_or_method", "non_classifiable")])
+        detail = app.application_observation_detail(self.integration_id, "all", 1)
+        self.assertEqual(detail["summary"]["observations"], 1)
+        self.assertEqual(detail["summary"]["excluded"], 1)
+        self.assertEqual(detail["summary"]["representation_scopes"]["non_classifiable"], 1)
+        self.assertEqual(detail["history"][0]["status"], "excluded")
+        application = next(row for row in app.list_applications()["applications"] if row["integration_id"] == self.integration_id)
+        self.assertEqual((application["observations"], application["excluded"], application["pending"]), (1, 1, 0))
+
+    def test_qa_profile_is_bound_to_fermenta_integration_and_rejects_real_delete_method(self):
+        payload = {
+            "kind": "classify",
+            "contract_version": app.CONTRACT_VERSION,
+            "representation_scope": "complete",
+            "predictors": {
+                "method": {"state": "present", "raw": "DELETE"},
+                "path": {"state": "present", "raw": "/products/purchase-sales"},
+                "query": {"state": "absent", "raw": None},
+                "body": {"state": "absent", "raw": None},
+            },
+        }
+        with patch.object(app, "FERMENTA_QA_INTEGRATION_ID", self.integration_id):
+            reason, predictors, scope = app.validate_fermenta_qa_payload(payload, "other-integration")
+            self.assertEqual((reason, predictors, scope), ("invalid_observation_envelope", None, "non_classifiable"))
+            reason, predictors, scope = app.validate_fermenta_qa_payload(payload, self.integration_id)
+        self.assertEqual(reason, "unsupported_route_or_method")
+        self.assertIsNone(predictors)
+        self.assertEqual(scope, "non_classifiable")
+
+    def test_fermenta_qa_static_profile_admits_only_exact_get_head_paths_without_query(self):
+        paths = (
+            "/products/bakery",
+            "/products/purchase-sales",
+            "/products/raw-materials",
+        )
+        for path in paths:
+            for method in ("GET", "HEAD"):
+                with self.subTest(path=path, method=method):
+                    with patch.object(app, "FERMENTA_QA_INTEGRATION_ID", "fermenta-qa"):
+                        reason, predictors = app.inspect_observation(
+                            method, path, "", "", integration_id="fermenta-qa"
+                        )
+                    self.assertEqual(reason, "eligible")
+                    self.assertEqual(predictors["method"]["raw"], method)
+                    self.assertEqual(predictors["path"]["raw"], path)
+                    self.assertEqual(predictors["query"], {"state": "absent", "raw": None})
+                    self.assertEqual(predictors["body"], {"state": "not_captured", "raw": None})
+
+        with patch.object(app, "FERMENTA_QA_INTEGRATION_ID", "fermenta-qa"):
+            reason, predictors = app.inspect_observation(
+                "GET", paths[0], "", "", integration_id="different-integration"
+            )
+        self.assertEqual(reason, "path_excluded")
+        self.assertIsNone(predictors)
+
+        with patch.object(app, "FERMENTA_QA_INTEGRATION_ID", ""):
+            reason, predictors = app.inspect_observation("GET", paths[0], "", "", integration_id="fermenta-qa")
+        self.assertEqual(reason, "path_excluded")
+        self.assertIsNone(predictors)
+
+        for method, path, query, content_length, expected in (
+            ("POST", "/products/bakery", "", "0", "method_excluded"),
+            ("GET", "/products/bakery/42", "", "0", "path_excluded"),
+            ("GET", "/products/bakery", "?page=1", "0", "qa_static_query_excluded"),
+            ("GET", "/products/raw-materials", "", "5", "body_not_captured"),
+        ):
+            with self.subTest(method=method, path=path, query=query):
+                if path in app.FERMENTA_QA_STATIC_PATHS:
+                    with patch.object(app, "FERMENTA_QA_INTEGRATION_ID", "fermenta-qa"):
+                        reason, predictors = app.inspect_observation(
+                            method, path + query, content_length, "", integration_id="fermenta-qa"
+                        )
+                else:
+                    reason, predictors = app.inspect_observation(method, path + query, content_length, "")
+                self.assertEqual(reason, expected)
+                self.assertIsNone(predictors)
+
+    def test_fermenta_static_path_requires_dedicated_identity_to_enqueue(self):
+        with patch.object(app, "FERMENTA_QA_INTEGRATION_ID", self.integration_id):
+            self.assertEqual(self.send({
+                "X-Integration-Key": "a" * 64,
+                "X-Observed-Method": "GET",
+                "X-Observed-URI": "/products/purchase-sales",
+            }), 202)
+        event = json.loads(self.queue.items[-1])
+        self.assertEqual(event["predictors"]["path"], {"state": "present", "raw": "/products/purchase-sales"})
+        self.assertEqual(event["predictors"]["query"], {"state": "absent", "raw": None})
+        self.assertEqual(event["predictors"]["body"], {"state": "not_captured", "raw": None})
 
     def test_excludes_body_websocket_sensitive_and_unapproved_data(self):
         cases = [
@@ -261,15 +458,16 @@ class WorkerTests(unittest.TestCase):
             def read(self, _size):
                 return response_body
 
-        event = {"contract_version": app.CONTRACT_VERSION, "predictors": {
+        predictors = {
             "method": {"state": "present", "raw": "GET"},
             "path": {"state": "present", "raw": "/products"},
             "query": {"state": "absent", "raw": None},
             "body": {"state": "not_captured", "raw": None},
-        }}
+        }
+        event = {"contract_version": app.CONTRACT_VERSION, "representation_scope": "partial", "predictors": predictors}
         with patch.object(app, "urlopen", return_value=Response()) as open_url:
             result = app.infer(event)
-        self.assertEqual(json.loads(open_url.call_args.args[0].data), event)
+        self.assertEqual(json.loads(open_url.call_args.args[0].data), {"contract_version": app.CONTRACT_VERSION, "predictors": predictors})
         self.assertEqual((result["candidate_id"], result["model_id"], result["inference_ms"]), ("F03", "M02", 1.25))
 
     def test_worker_rejects_unexpected_model(self):

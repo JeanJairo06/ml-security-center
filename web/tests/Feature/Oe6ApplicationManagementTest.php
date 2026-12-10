@@ -66,10 +66,12 @@ class Oe6ApplicationManagementTest extends TestCase
                 'application' => ['integration_id' => $integrationId, 'display_name' => 'QA ficticia', 'status' => 'revoked'],
                 'period' => '30d',
                 'summary' => [
-                    'observations' => 3, 'classifications' => 2, 'errors' => 1,
-                    'states' => ['queued' => 0, 'processing' => 0, 'succeeded' => 2, 'inference_failed' => 1, 'invalid_response' => 0, 'discarded' => 0],
+                    'observations' => 4, 'classifications' => 2, 'errors' => 1, 'excluded' => 1, 'pending' => 0,
+                    'states' => ['queued' => 0, 'processing' => 0, 'succeeded' => 2, 'inference_failed' => 1, 'invalid_response' => 0, 'discarded' => 0, 'excluded' => 1],
                     'predictions' => ['benign' => 1, 'sqli' => 1, 'xss' => 0],
                     'error_codes' => ['inference_unavailable' => 1],
+                    'exclusion_reasons' => ['query_key_excluded' => 1],
+                    'representation_scopes' => ['complete' => 0, 'partial' => 2, 'non_classifiable' => 1, 'unknown' => 1],
                     'latency_ms' => [
                         'inference_ms' => ['samples' => 2, 'mean_ms' => 1.5, 'min_ms' => 1.0, 'max_ms' => 2.0],
                         'queue_ms' => ['samples' => 2, 'mean_ms' => 4.0, 'min_ms' => 3.0, 'max_ms' => 5.0],
@@ -83,7 +85,12 @@ class Oe6ApplicationManagementTest extends TestCase
                     'status' => 'succeeded', 'prediction' => 'sqli', 'candidate_id' => 'F03', 'model_id' => 'M02',
                     'bundle_version' => '1.2', 'contract_version' => 'oe4.http.v1', 'inference_ms' => 1.0,
                     'queue_ms' => 3.0, 'processing_ms' => 2.0, 'worker_ms' => 5.0, 'observation_ms' => 7.0,
+                    'representation_scope' => 'partial',
                     'error_code' => null, 'request_uri' => '/products?token=private', 'headers' => ['Cookie' => 'private'],
+                ], [
+                    'occurred_at' => '2026-12-09T12:00:01+00:00', 'completed_at' => '2026-12-09T12:00:01+00:00',
+                    'status' => 'excluded', 'prediction' => null, 'representation_scope' => 'non_classifiable',
+                    'error_code' => 'query_key_excluded',
                 ]],
                 'pagination' => ['page' => 2, 'per_page' => 50, 'total' => 51, 'has_previous' => true, 'has_next' => false],
                 'secret_extra' => 'must-not-render',
@@ -100,6 +107,11 @@ class Oe6ApplicationManagementTest extends TestCase
             ->assertSee('Predicción SQLi')
             ->assertSee('1 predicción')
             ->assertSee('Fallo de inferencia')
+            ->assertSee('Excluida')
+            ->assertSee('Excluidas / no clasificables')
+            ->assertSee('Motivos de exclusión')
+            ->assertSee('query_key_excluded')
+            ->assertSee('Parcial')
             ->assertSee('Espera en cola')
             ->assertSee('4,0000')
             ->assertSee('Historial minimizado')
@@ -273,6 +285,8 @@ class Oe6ApplicationManagementTest extends TestCase
                     'observations' => 7,
                     'classifications' => 6,
                     'errors' => 1,
+                    'excluded' => 2,
+                    'pending' => 3,
                     'last_observation_at' => '2026-12-06T12:00:00+00:00',
                 ]],
                 'audit' => [[
@@ -294,6 +308,10 @@ class Oe6ApplicationManagementTest extends TestCase
             ->assertSee('7')
             ->assertSee('6')
             ->assertSee('1')
+            ->assertSee('Excluidas')
+            ->assertSee('2')
+            ->assertSee('Pendientes')
+            ->assertSee('3')
             ->assertSee('local-admin');
 
         $this->withSession(['oe6_admin_authenticated' => true])

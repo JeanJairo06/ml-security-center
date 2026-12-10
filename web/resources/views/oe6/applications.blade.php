@@ -64,11 +64,13 @@
                                 </div>
                                 <span class="rounded-full bg-ui-canvas px-3 py-1 text-xs font-semibold">{{ ucfirst($application['status']) }}</span>
                             </header>
-                            <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                            <dl class="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 xl:grid-cols-6">
                                 <div><dt class="text-ui-muted">Habilitación de integración</dt><dd class="mt-1 font-medium">{{ ucfirst($application['availability']) }}</dd></div>
                                 <div><dt class="text-ui-muted">Observaciones</dt><dd class="mt-1 font-medium">{{ number_format((int) $application['observations'], 0, ',', ' ') }}</dd></div>
                                 <div><dt class="text-ui-muted">Clasificaciones</dt><dd class="mt-1 font-medium">{{ number_format((int) $application['classifications'], 0, ',', ' ') }}</dd></div>
                                 <div><dt class="text-ui-muted">Errores</dt><dd class="mt-1 font-medium">{{ number_format((int) $application['errors'], 0, ',', ' ') }}</dd></div>
+                                <div><dt class="text-ui-muted">Excluidas</dt><dd class="mt-1 font-medium">{{ number_format((int) ($application['excluded'] ?? 0), 0, ',', ' ') }}</dd></div>
+                                <div><dt class="text-ui-muted">Pendientes</dt><dd class="mt-1 font-medium">{{ number_format((int) ($application['pending'] ?? 0), 0, ',', ' ') }}</dd></div>
                             </dl>
                              <p class="text-xs text-ui-muted">Última observación: {{ $application['last_observation_at'] ?? 'sin observaciones' }}</p>
                             <a href="{{ route('oe6.applications.detail', $application['integration_id']) }}"

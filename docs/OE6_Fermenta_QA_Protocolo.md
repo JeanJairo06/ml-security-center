@@ -718,3 +718,132 @@ La [auditoría agregada](../reports/oe6/e3_e4_campaign/audit.json), producida po
 Se retiraron contenedores, redes y volumen MySQL del proyecto exclusivo; se borraron dump y archivos privados, sin errores de cierre. Los volúmenes históricos no se eliminaron. El informe no se sobrescribe ni la campaña se repite para mejorar un resultado. Las comprobaciones sintéticas pueden ejecutarse sin negocio mediante `python3 -m unittest discover -s benchmarks/fermenta_qa -p 'test_proxy*.py' -v`; el verificador de la evidencia cerrada rechaza sobrescribir su auditoría existente.
 
 **Dictamen científico:** E3/E4 completaron el contraste funcional autorizado, mostrando **una sobrecarga p95 media emparejada descriptiva de +1,8856 ms (+1,9606 %)** y recursos dentro de las guardas muestreadas, con todos los resultados/extremos conservados. Es evidencia local condicionada a esta versión, host, configuración HTTP sin TLS, carga secuencial y cliente programático; no acredita navegador/WebSocket completo, capacidad máxima, degradación, coste distribuido ni una sobrecarga universal del Gateway. **La aceptación estadística de latencia es inconclusa**, no un incumplimiento probado ni una aprobación de SLO. La independencia/precisión no se obtiene aumentando artificialmente el N con requests o filas de recursos. El tesista conserva las decisiones de investigación y el asesor su validación metodológica. **E5 no ejecutado y OE6.02 permanece abierto; sin fusión de ramas.**
+
+## 14. OE6.02 · Adaptador observacional Fermenta QA
+
+> **Nota de vigencia:** los cortes originales de esta sección describen la fase estática previa. La ampliación empresarial y su estado actual se documentan en la sección 16; no usar las tablas de baseline de esta sección como baseline operativo después de la migración.
+
+**Actualización OE6.02:** el runtime PHP está en `APP_ENV=qa` con identidad exclusiva `Fermenta QA Interactiva` (`int_5307c8b8b7ea45fba53f692d1fb4db04`), y el perfil del colector está ligado a esa identidad. La clave permanece en `/home/jsena/projects/Fermenta/.env.docker.local`, modo 0600 e ignorada por Git. Se amplió la proyección GET/HEAD y se añadió selección Livewire por componente/campo; exclusiones y ámbitos de representación se persisten minimizados por integración. La ampliación de SQLite es aditiva; las 118 filas previas se preservaron con scope `unknown`. No se alteró MySQL empresarial ni sus datos sintéticos. Las suites focalizadas ejecutadas constan en la sección 16.
+
+### Adaptador y fronteras de datos
+
+Fermenta registra `ObserveQaHttpOperations` como middleware global, apagado por defecto y auto-restringido a `APP_ENV=qa`. Se ejecuta tras la respuesta empresarial y la entrega al colector es best-effort. En cada request solo envía un sobre explícito de predictores permitidos o un motivo de exclusión sin Method/Path. GET/HEAD usa rutas/query exactas y acotadas. Livewire se reconoce por `/livewire/update`; snapshot se decodifica localmente solo para identificar un componente permitido y derivar un modo categórico sin exportar el snapshot. Updates/calls se filtran mediante perfiles cerrados; la proyección se serializa como `partial`. Cookies, Authorization, sesión, CSRF, snapshot, memo, campos no permitidos, archivos y body bruto no se exportan ni registran.
+
+El perfil QA solo lo habilita el `integration_id` dedicado. GET/HEAD se limita a `/`, `/products` y rutas exactas permitidas de productos, clientes, pedidos, ventas, consultas e inventario. Los GET/HEAD con query capturan la query completa solo si todas sus keys y valores pasan la allowlist. Body ausente se representa como `absent`; el contrato se considera completo para esas lecturas. POST se admite únicamente en `/livewire/update`, con todos los componentes del batch dentro del catálogo permitido; el Body transportado es una proyección JSON de campos/calls seleccionados y se marca `partial`. Snapshot/memo se usa localmente para identificar el componente/modo, nunca se transmite. Se omiten ids/nombres personales, direcciones, notas, motivos, imágenes, campos de documento, sesión y valores libres no admitidos. Operaciones sin representación se persisten como `non_classifiable` con código fijo y sin method/path/raw. PUT/PATCH/DELETE no aparecen como rutas de negocio en Fermenta para los flujos revisados; los cambios CRUD actuales se transportan por Livewire POST. La anulación/desactivación se observa cuando está mapeada, pero **no se simula eliminación física**.
+
+Los contadores locales siguen disponibles (`observed`, `excluded`, `submitted`, `collector_accepted`, `failed`). El colector persiste una fila minimizada por representación admitida y una fila de exclusión por solicitud no clasificable, ambas asociadas al integration ID. El Dashboard expone observadas, clasificadas, excluidas, fallidas y pendientes, más distribución complete/partial/non_classifiable/unknown y motivos categóricos. HTTP 202 confirma recepción contable; solo estado terminal `succeeded` significa clasificación. Fallos de envío cuando el colector está indisponible siguen siendo locales y no se reconcilian automáticamente en el Dashboard.
+
+### Activación y reversión local
+
+Configurar **solo** en el entorno QA local, sin guardar secretos en Git:
+
+```dotenv
+APP_ENV=qa
+FERMENTA_QA_OBSERVATION_ENABLED=true
+FERMENTA_QA_OBSERVATION_COLLECTOR_URL=http://<host-o-alias-interno>:8090
+FERMENTA_QA_OBSERVATION_INTEGRATION_ID=<identidad-Fermenta-QA-activa>
+FERMENTA_QA_OBSERVATION_INTEGRATION_KEY=<clave-en-gestor-local>
+```
+
+La identidad previamente acreditada en el histórico fue revocada (sección 8.3); usar una identidad vigente custodiada localmente, no reactivar ni reutilizar secretos revocados. El endpoint debe ser alcanzable desde el proceso PHP dentro de la topología privada QA. Tras ajustar configuración, limpiar solo la configuración de Fermenta y reiniciar PHP para cargar variables; después navegar normalmente por la UI. Desactivar estableciendo `FERMENTA_QA_OBSERVATION_ENABLED=false` o quitando el bloque/credenciales y reiniciando PHP. También puede marcarse la identidad `inactive` mediante la administración existente; no borrar volúmenes de historial. Nunca publicar 8090 ni usar este adaptador en producción.
+
+### Cobertura y limitaciones vigentes
+
+Cobertura de código: lecturas GET/HEAD de rutas allowlisted; proyecciones parciales Livewire de `products.product-form`, listados de productos, `StockAdjustmentForm`, `clients.client-form`/listado, `orders.order-form`/listado, `sales.sales-point`, anulación de venta, cuentas por cobrar e inventario. Campos personales/libres, componentes no permitidos, batches mixtos y métodos/rutas desconocidos quedan excluidos. El Dashboard separa denominadores y scopes. La política no implica cobertura de todos los campos, componentes ni operaciones del SaaS.
+
+Pruebas específicas tras la ampliación: 21 pruebas del collector, 9 pruebas PHP de proyección/middleware y 11 pruebas feature del Dashboard. Cubren envelopes complete/partial/excluded, identidad dedicada, persistencia SQLite y actualización aditiva, campos Livewire seleccionados, ausencia de snapshot/CSRF/PII en mensajes, scopes y denominadores. No se repitieron campañas históricas ni pruebas de infraestructura.
+
+### Demostración manual preparada y línea base
+
+Ya está activa la identidad dedicada. El override local y el archivo de entorno no se versionan. El PHP solo se conectó a la red interna existente del colector; no se publicó el puerto 8090 ni se alteraron Nginx, rutas, middleware empresariales, autenticación, permisos, tenancy o base de datos.
+
+Línea base reiniciada para la demostración manual. Durante la preparación apareció una clasificación `benign` adicional con F03 1.2 para esta identidad, timestamp `2026-12-09T16:37:17.893276Z`; por minimización no se persiste Path, así que no se atribuye a una ruta o navegación específica. Se conserva y se toma como offset inicial del Dashboard. Los contadores locales se reiniciaron después para iniciar el embudo manual en cero.
+
+| Agregado inicial | Valor |
+|---|---:|
+| Integración `int_5307c8b8b7ea45fba53f692d1fb4db04` | active |
+| Observaciones persistidas antes de navegación manual | 1 |
+| Clasificaciones (`benign / sqli / xss`) | 1 / 0 / 0 |
+| Errores del colector | 0 |
+| Cache Fermenta `observed / excluded / submitted / collector_accepted / failed` | 0 / 0 / 0 / 0 / 0 |
+| Health del colector desde PHP | HTTP 204 |
+
+Comprobación manual breve: abrir `http://app.fermenta.test:8083`, autenticarse normalmente y visitar Productos → Panadería, Productos → Compras y ventas, y Productos → Materias primas. Los GET exactos sin query producen resultados automáticamente; no realizar escrituras con el fin de clasificarlas. En Fermenta, comparar incrementos de `observed`, `excluded`, `submitted`, `collector_accepted`, `failed`. En ML Security Center abrir `http://localhost:8080` → Aplicaciones → `Fermenta QA Interactiva`, y recargar el detalle si ya estaba abierto antes de completar la cola; la página no actualiza en vivo. En el corte de conciliación, se observaron siete nuevas clasificaciones y un offset previo. `collector_accepted` solo es confirmación HTTP 202, no reemplaza el estado terminal del Dashboard.
+
+Para detener el adaptador, mover temporalmente `docker-compose.override.yml` fuera de ese nombre y ejecutar `docker compose up -d --no-deps php`; PHP vuelve a `APP_ENV=local` y deja de estar en la red del colector. Restaurar el override reactiva la configuración sin modificar la base. La clave permanece en el archivo local 0600 mientras el tesista decida conservarla; revocar la integración en Administración invalida inmediatamente el envío.
+
+**Dictamen actualizado:** perfil QA limitado y específico por identidad implementado, pruebas aprobadas y servicios afectados actualizados. A la conciliación de la sección 15 hay siete nuevas clasificaciones satisfactorias además del offset previo. Path no se conserva, de modo que las filas no se asignan a una ruta individual. La cobertura sigue limitada a la allowlist; no se declara cobertura completa. **OE6.02 continúa abierto; no se declara E5.**
+
+## 15. OE6.02 · Conciliación de la primera tanda de observaciones
+
+**Conciliación al diagnóstico:** la identidad cargada por `fermenta-php` es la misma integración dedicada consultada (`int_5307c8b8b7ea45fba53f692d1fb4db04`, activa); no se leyó ni divulgó su credencial. Frente al corte del tesista (`76/69/7`), una primera lectura fue `77/70/7`; al cierre de la revisión se observó `79/72/7/7/0` para `observed/excluded/submitted/collector_accepted/failed`. Así, las tres observaciones adicionales entre cortes fueron excluidas y no crearon nuevos envíos. En ambos cortes se cumple `observed = excluded + submitted`; no hubo fallo del adaptador.
+
+El colector conserva **8 observaciones** para la identidad: 1 resultado previo que constituye el offset y **7 nuevos**, exactamente los 7 envíos posteriores. Las 8 filas están en estado `succeeded`, sin pendientes, descartes ni errores; las 8 predicciones son `benign`, candidate F03, modelo M02, bundle 1.2 y contrato `oe4.http.v1`. Las siete nuevas tienen medias descriptivas `inference_ms=10,1794 ms`, `queue_ms=20,8441 ms` y `observation_ms=83,4443 ms`; no se persiste Path, por lo que no se atribuye individualmente una ruta a una fila.
+
+El worker está en ejecución y la persistencia SQLite concilia los estados terminales. Desde el propio contenedor web, el API administrativo devolvió HTTP 200 para la identidad exacta: listado agregado con 8 observaciones/8 clasificaciones/0 errores; consulta de detalle para **24h, 7d y all** devolvió 8/8 en los tres periodos. Los siete resultados no faltan en el Dashboard backend ni están fuera de la ventana temporal.
+
+**Causa de la discrepancia visible:** la página de detalle se renderiza mediante una consulta al cargar/aplicar periodo y no hace polling ni actualización en vivo. Una pestaña abierta antes de finalizar la cola conserva su snapshot visual anterior aunque el backend ya tenga los resultados. Recargar el detalle de `Fermenta QA Interactiva` (periodo 24h o 7d) muestra las 8 clasificaciones, incluido el offset previo. No se acreditó defecto de identidad, cola, worker, persistencia, consulta API ni filtro temporal; no se hizo cambio de código para simular actualización ni se alteraron contadores o registros históricos.
+
+**Dictamen:** los siete envíos con 202 terminaron clasificados y son visibles por el API que alimenta el Dashboard. La causa raíz observada es la expectativa de actualización automática de una vista estática; basta recargar la página. No se modificó F03, contrato, política, historial ni datos HTTP. La cobertura y el alcance siguen limitados a las tres rutas GET/HEAD aprobadas.
+
+## 16. OE6.02 · Perfil empresarial minimizado y denominadores por integración
+
+**Cambios vigentes:** el runtime PHP está en `APP_ENV=qa` con la misma identidad exclusiva Fermenta QA Interactiva (`int_5307c8b8b7ea45fba53f692d1fb4db04`). No se regeneraron ni rotaron secretos. El perfil del collector solo admite el integration ID dedicado. F03/M02 1.2, contrato `oe4.http.v1`, parser/vectorizador y reglas de autenticación/tenancy de Fermenta permanecen intactos.
+
+### Representaciones y campos permitidos
+
+| Solicitud real | Selección | Scope persistido |
+|---|---|---|
+| GET/HEAD en `/`, `/products`, `/products/bakery`, `/products/purchase-sales`, `/products/raw-materials`, `/clients`, `/orders`, `/orders/create`, `/orders/packaging`, `/orders/accounts-receivable`, `/orders/recurring`, `/sales-point`, `/sales/history`, `/sales/accounts-receivable`, `/production/stock-movements` | Method, Path y Query completa únicamente cuando todas las keys/valores pasan la allowlist por ruta; Body `absent` solo si el framing observado indica que no existe | `complete` relativo a los cuatro predictores de `oe4.http.v1` |
+| POST `/livewire/update` | Alias de componente, modo categórico derivado localmente y subset de `updates`/`calls` establecido por perfiles exactos | `partial`; el Body es una proyección JSON, no el body original |
+| Resto de rutas/métodos, queries fuera de perfil, componentes/calls no aprobados, entrada con archivos o campos libres/sensibles | El colector recibe solamente un código fijo de exclusión, sin Method, Path ni valores empresariales | `non_classifiable` |
+
+Perfiles Livewire incluidos: ProductForm create/update; listados/toggleStatus de productos; StockAdjustmentForm de saldo inicial/ajuste; ClientForm (solo ID de tipo documental de catálogo) y listado; OrderForm create/update/cancel; SalesPoint carrito/confirmSale y cancelación de venta; listados de pedidos/cuentas por cobrar y stock movements. Los campos allowlisted son escalares/enum/números definidos en ambos lados (Fermenta y collector). Se omiten siempre `snapshot`, checksum, memo completo, CSRF, cookie/sesión, Authorization, datos de persona/documento, email, teléfono, dirección, notas/motivos libres, imágenes y propiedades no aprobadas. Snapshot/memo solo se inspecciona localmente para identificar componente y un modo categórico; nunca forma parte del envelope transmitido ni se persiste.
+
+La consulta no tiene endpoint empresarial PUT/PATCH/DELETE en las rutas QA revisadas; las escrituras de los seis módulos usan POST Livewire. El perfil no habilita verbos/rutas no existentes. La UI ofrece desactivación lógica de producto/cliente y cancelación/anulación; no se incorporó borrado físico ni se ejecutó una eliminación. Si el batch Livewire mezcla un componente no allowlisted, se excluye el request completo para evitar ambigüedad.
+
+### Persistencia y denominadores
+
+El collector conserva filas `observation_results` para representaciones clasificables y usa la tabla nueva `observation_exclusions` para requests no clasificables. Cada exclusión guarda solo UUID, integration ID, timestamp, reason code enumerado y scope. `observation_results` añadió `representation_scope` aditivamente, con legacy `unknown`; no se reconstruyen ámbitos de filas históricas. No se elimina ni reescribe historial. El worker envía a inference solo `{contract_version,predictors}`; scope y metadatos quedan fuera del input F03.
+
+El Dashboard por integración ahora muestra observadas, clasificadas (`succeeded`), excluidas, fallidas, pendientes (`queued/processing`), distribución de scopes, motivos y latencias existentes. El total observado central es resultados admitidos más exclusiones recibidas. Las fallas de envío mientras el collector está inaccesible permanecen en el cache local Fermenta `failed`; no pueden aparecer centralmente hasta que exista recepción, y no se afirma una reconciliación automática de esa ventana.
+
+**Estado local al preparar la demostración (sin reset):** el upgrade aditivo preservó **118 resultados globales** en SQLite. Para la identidad Fermenta había 19 resultados existentes, 19 `succeeded`, todos scope `unknown`, cero exclusiones del esquema nuevo y ningún pendiente; no se ejecutaron operaciones empresariales de la demostración. Los contadores cache locales permanecían acumulados de la versión anterior (`observed=253`, `excluded=225`, `submitted=63`, `collector_accepted=63`, `failed=5`). No son conciliables fila a fila con los 19 resultados porque el collector anterior respondía 202 a algunas exclusiones sin persistirlas. Se conservaron tal cual y servirán solo como offset; no se les atribuye retroactivamente scope ni operación.
+
+### Pruebas y preparación manual
+
+Pruebas específicas: **21** pruebas del collector en contenedor, **9** pruebas PHP de proyección/middleware (83 aserciones) y **11** pruebas feature del Dashboard (83 aserciones), más `py_compile`, Pint PHP y build Vite. Cubren rutas/métodos, perfiles, privacidad, scopes, persistencia de exclusiones, denominadores y vista. Se actualizaron únicamente collector/worker, PHP Fermenta y web; MySQL, Redis e inference no fueron reiniciados ni reconstruidos. El worker tenía cola vacía antes del cambio; el historial persistido quedó intacto.
+
+Para la demostración final, la tesista debe iniciar sesión normalmente en `http://app.fermenta.test:8083` y crear/editar un producto sintético, además de recorrer clientes, pedidos, POS, inventario y consultas. El detalle individual está en `http://localhost:8080` → Aplicaciones → Fermenta QA Interactiva, con actualización cada dos segundos. Comparar los deltas desde los offsets preservados; no ejecutar comandos de emisión ni escrituras fuera de la UI ordinaria. No se ejecutaron aquí operaciones empresariales autenticadas ni se atribuyen los cuatro GET nuevos a una acción concreta.
+
+**Dictamen:** integración implementada y servicios actualizados; F03/contrato intactos, scopes y exclusiones segregados por identidad, UI con denominadores. La representación Livewire es parcial y las operaciones PUT/PATCH/DELETE/borrado físico no forman parte de los endpoints actuales. La demostración manual de resultados nuevos por operación real queda pendiente del tesista; **OE6.02 sigue abierto y no se declara cobertura completa ni E5**.
+
+## 16. OE6.02 · Proyección empresarial QA y denominadores por integración
+
+**Cambios vigentes:** perfil Fermenta QA mantenido exclusivamente para `int_5307c8b8b7ea45fba53f692d1fb4db04`. Se añadieron al colector metadatos de `representation_scope`, persistencia separada de exclusiones (`observation_exclusions`) y agregados por integración. `observation_results` recibió únicamente una columna `representation_scope` con default `unknown`; la migración aditiva conservó las 118 filas existentes, que al despliegue mostraron scope `unknown`. No se tocaron datos de Fermenta ni se reiniciaron contadores/historial.
+
+### Alcance representacional
+
+| Fuente real | Admisión/selección | Scope | Resultado esperado |
+|---|---|---|---|
+| GET/HEAD en rutas empresariales allowlisted (`/products/bakery`, `/products/purchase-sales`, `/products/raw-materials`, `/clients`, `/orders`, `/orders/create`, `/orders/packaging`, `/orders/accounts-receivable`, `/orders/recurring`, `/sales-point`, `/sales/history`, `/sales/accounts-receivable`, `/production/stock-movements`) | Method, Path, Query completa solo con keys/valores enumerados, Body `absent` por framing | `complete` respecto a `oe4.http.v1` | Clasificación F03 cuando los cuatro predictores son válidos |
+| POST `/livewire/update` | Solo componentes y campos/calls del allowlist en [ObservationProjector](../../Fermenta/app/Services/SecurityObservation/ObservationProjector.php); el snapshot se consulta localmente solo para alias/modo, no se transmite | `partial` | Clasificación F03 con Body JSON de la proyección seleccionada, no del cuerpo original |
+| Otras rutas/métodos, query/body fuera de política, componentes desconocidos/mezclados o valores no permitidos | Solo `reason_code` categórico y scope `non_classifiable`, sin método/path/query/body originales | `non_classifiable` | Fila de exclusión por identidad, sin inferencia |
+
+En todas las clases se omiten cookies, Authorization, CSRF, snapshots, memo, headers originales, archivos, texto de búsqueda libre, nombres/datos personales, direcciones, notas, razones libres e identificadores no incluidos en la lista. Las proyecciones Livewire son parciales aunque la acción empresarial sea exitosa. Las operaciones de creación/actualización de producto (`products.product-form.save`), activación/desactivación por `toggleStatus`, guardado de cliente, guardado/cancelación de pedido, carrito/confirmación/anulación de venta y ajuste/saldo inicial de stock tienen campos permitidos explícitos. En clientes se conserva solo tipo documental de catálogo, nunca número/nombre/email/teléfono. En POS se omite cliente; en stock se omiten reason y operation key.
+
+El inventario actual de rutas revisado no contiene APIs empresariales PUT/PATCH/DELETE para estas áreas: los cambios CRUD UI revisados usan POST Livewire. Esos verbos quedan excluidos en vez de inventar rutas/eventos. Fermenta ofrece desactivación lógica de producto/cliente y cancelación/anulación de pedido/venta, pero no se encontró una acción de borrado físico de producto/cliente que se haya habilitado. No se afirma soporte para borrar entidades de negocio.
+
+### Embudo del Dashboard y línea base tras migración
+
+El Dashboard por integración muestra `observations`, `classifications`, `excluded`, `errors` y `pending`, estados, scopes `complete/partial/non_classifiable/unknown`, motivos categóricos, predicciones y latencias existentes. `observations` del collector es el total de filas admitidas más exclusiones persistidas; classifications es sólo estado `succeeded`; failed incluye `inference_failed`, `invalid_response` y `discarded`; pending es `queued + processing`. Fallos de envío cuando la conexión al collector no existe permanecen en el contador local `failed` de Fermenta, ya que el servidor central no puede persistir un evento si está inaccesible.
+
+Baseline de migración: **19 observaciones / 19 clasificaciones benign / 0 excluidas / 0 fallidas / 0 pendientes**, todas scope `unknown`. En un snapshot posterior se observan **34 observaciones / 23 clasificaciones benign / 11 excluidas / 0 fallidas / 0 pendientes**: 15 filas nuevas, cuatro `complete` clasificadas y once `non_classifiable`. Esos cuatro GET/HEAD no conservan Path, por lo que no pueden atribuirse a una pantalla específica; no hay scope `partial`, así que todavía no se acredita una escritura Livewire clasificada. Las once exclusiones llevan el motivo histórico genérico `unsupported_route_or_method`, previo al refinamiento actual. Los contadores Fermenta en ese corte fueron `observed=268`, `excluded=236`, `submitted=78`, `collector_accepted=78`, `failed=5`, sin reset; sus deltas respecto al baseline cache previo (253/225/63/63/5) son 15/11/15/15/0. El collector anterior respondía 202 también a exclusiones sin persistirlas; no se reconstruyen filas faltantes ni se atribuyen rutas a resultados históricos.
+
+### Pruebas, servicios y demostración
+
+Pruebas específicas ejecutadas: **21** pruebas del colector en contenedor; **9** pruebas PHP de proyección/middleware; **11** pruebas feature web. Cubren campos permitidos y prohibidos, métodos, componentes Livewire, scopes, exclusión sin raw, identidad Fermenta, persistencia/consulta, actualización aditiva de SQLite y presentación del Dashboard. F03 y `oe4.http.v1` permanecen sin cambios.
+
+Se actualizaron solo collector/worker, PHP de Fermenta y web de ML Security Center. MySQL, Redis, inference y datos empresariales no se recrearon. Durante la preparación aparecieron 15 filas nuevas asociadas a la identidad: cuatro clasificaciones completas y once exclusiones; no hay scopes parciales. La ausencia de Path impide asignar esas clasificaciones a una ruta específica, y no se atribuyen a un producto creado/modificado en particular. El tesista debe iniciar sesión normalmente en `http://app.fermenta.test:8083` y navegar por las pantallas empresariales; el Dashboard actualizado está en `http://localhost:8080` → Aplicaciones → `Fermenta QA Interactiva` y refresca cada 2 s. No se ejecutaron aquí escrituras de negocio. PUT/PATCH/DELETE nativos y borrado físico permanecen no soportados por las rutas revisadas.
+
+**Dictamen:** la integración permite inferencia sobre GET/HEAD completos y proyecciones Livewire parciales, contabilizando exclusiones y scopes por identidad sin exportar sesiones/snapshots/requests completos. El snapshot contiene cuatro clasificaciones completas no atribuibles por ruta y once exclusiones; todavía no hay clasificación `partial` Livewire demostrada. Crear/modificar producto está soportado por perfil y pruebas, pero falta vincularlo a una acción manual de navegador. **OE6.02 permanece abierto; no se declara E5 ni cobertura completa.**

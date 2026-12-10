@@ -150,7 +150,7 @@ class Oe6ApplicationController extends Controller
         }
 
         $states = [];
-        foreach (['queued', 'processing', 'succeeded', 'inference_failed', 'invalid_response', 'discarded'] as $state) {
+        foreach (['queued', 'processing', 'succeeded', 'inference_failed', 'invalid_response', 'discarded', 'excluded'] as $state) {
             $states[$state] = max(0, (int) ($summary['states'][$state] ?? 0));
         }
         $predictions = [];
@@ -160,6 +160,17 @@ class Oe6ApplicationController extends Controller
         $errorCodes = [];
         foreach (['queue_full', 'queue_unavailable', 'inference_unavailable', 'inference_rejected', 'invalid_inference_response'] as $code) {
             $errorCodes[$code] = max(0, (int) ($summary['error_codes'][$code] ?? 0));
+        }
+        $exclusionReasons = [];
+        foreach (is_array($summary['exclusion_reasons'] ?? null) ? $summary['exclusion_reasons'] : [] as $reason => $count) {
+            if (is_string($reason) && preg_match('/^[a-z_]{1,64}$/D', $reason)) {
+                $exclusionReasons[$reason] = max(0, (int) $count);
+            }
+        }
+        $representationScopes = [];
+        $scopeData = is_array($summary['representation_scopes'] ?? null) ? $summary['representation_scopes'] : [];
+        foreach (['complete', 'partial', 'non_classifiable', 'unknown'] as $scope) {
+            $representationScopes[$scope] = max(0, (int) ($scopeData[$scope] ?? 0));
         }
         $latencies = [];
         foreach (['inference_ms', 'queue_ms', 'processing_ms', 'worker_ms', 'observation_ms'] as $metric) {
@@ -181,6 +192,8 @@ class Oe6ApplicationController extends Controller
                 'occurred_at' => is_string($row['occurred_at'] ?? null) ? $row['occurred_at'] : null,
                 'completed_at' => is_string($row['completed_at'] ?? null) ? $row['completed_at'] : null,
                 'status' => is_string($row['status'] ?? null) ? $row['status'] : 'unknown',
+                'representation_scope' => in_array($row['representation_scope'] ?? null, ['complete', 'partial', 'non_classifiable', 'unknown'], true)
+                    ? $row['representation_scope'] : 'unknown',
                 'prediction' => in_array($row['prediction'] ?? null, ['benign', 'sqli', 'xss'], true) ? $row['prediction'] : null,
                 'candidate_id' => is_string($row['candidate_id'] ?? null) ? $row['candidate_id'] : null,
                 'model_id' => is_string($row['model_id'] ?? null) ? $row['model_id'] : null,
@@ -206,9 +219,13 @@ class Oe6ApplicationController extends Controller
                 'observations' => max(0, (int) ($summary['observations'] ?? 0)),
                 'classifications' => max(0, (int) ($summary['classifications'] ?? 0)),
                 'errors' => max(0, (int) ($summary['errors'] ?? 0)),
+                'excluded' => max(0, (int) ($summary['excluded'] ?? $states['excluded'])),
+                'pending' => max(0, (int) ($summary['pending'] ?? ($states['queued'] + $states['processing']))),
                 'states' => $states,
                 'predictions' => $predictions,
                 'error_codes' => $errorCodes,
+                'exclusion_reasons' => $exclusionReasons,
+                'representation_scopes' => $representationScopes,
                 'latency_ms' => $latencies,
             ],
             'history' => $history,

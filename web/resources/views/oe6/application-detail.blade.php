@@ -60,11 +60,33 @@
                  data-page="{{ $detail['pagination']['page'] }}">
             <section class="space-y-3" aria-labelledby="summary-title">
                 <h2 id="summary-title" class="text-lg font-semibold">Resumen del periodo</h2>
-                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    <x-ui.stat-card label="Observaciones persistidas" :value="number_format($detail['summary']['observations'], 0, ',', ' ')" />
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                    <x-ui.stat-card label="Solicitudes observadas" :value="number_format($detail['summary']['observations'], 0, ',', ' ')" />
                     <x-ui.stat-card label="Clasificaciones F03 satisfactorias" :value="number_format($detail['summary']['classifications'], 0, ',', ' ')" />
-                    <x-ui.stat-card label="Estados de error/descarte" :value="number_format($detail['summary']['errors'], 0, ',', ' ')" />
+                    <x-ui.stat-card label="Excluidas / no clasificables" :value="number_format($detail['summary']['excluded'], 0, ',', ' ')" />
+                    <x-ui.stat-card label="Fallidas" :value="number_format($detail['summary']['errors'], 0, ',', ' ')" />
+                    <x-ui.stat-card label="Pendientes" :value="number_format($detail['summary']['pending'], 0, ',', ' ')" />
                 </div>
+                <p class="text-xs text-ui-muted">Observadas = clasificables admitidas + excluidas persistidas. Fallidas y pendientes son subconjuntos de las admitidas.</p>
+            </section>
+
+            <section class="space-y-3" aria-labelledby="representation-title">
+                <h2 id="representation-title" class="text-lg font-semibold">Alcance de representación</h2>
+                <dl class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    @foreach (['complete' => 'Completa', 'partial' => 'Parcial', 'non_classifiable' => 'No clasificable', 'unknown' => 'No establecido'] as $scope => $label)
+                        <x-ui.stat-card :label="$label" :value="number_format($detail['summary']['representation_scopes'][$scope], 0, ',', ' ')" />
+                    @endforeach
+                </dl>
+                @if (count($detail['summary']['exclusion_reasons']) > 0)
+                    <div class="rounded-xl border border-ui-divider bg-ui-surface p-4">
+                        <h3 class="mb-2 text-sm font-semibold">Motivos de exclusión</h3>
+                        <ul class="grid gap-1 text-sm sm:grid-cols-2">
+                            @foreach ($detail['summary']['exclusion_reasons'] as $reason => $count)
+                                <li class="flex justify-between gap-3"><code class="text-xs">{{ $reason }}</code><span class="tabular-nums">{{ number_format($count, 0, ',', ' ') }}</span></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             </section>
 
             <div class="grid min-w-0 gap-5 xl:grid-cols-2">
@@ -80,7 +102,7 @@
 
                 <section class="min-w-0 space-y-4 rounded-xl border border-ui-divider bg-ui-surface p-4 sm:p-5" aria-labelledby="states-title">
                     <h2 id="states-title" class="text-lg font-semibold">Estados de procesamiento</h2>
-                    @php($stateLabels = ['queued' => 'En cola', 'processing' => 'Procesando', 'succeeded' => 'Completado', 'inference_failed' => 'Fallo de inferencia', 'invalid_response' => 'Respuesta inválida', 'discarded' => 'Descartado'])
+                    @php($stateLabels = ['queued' => 'En cola', 'processing' => 'Procesando', 'succeeded' => 'Completado', 'inference_failed' => 'Fallo de inferencia', 'invalid_response' => 'Respuesta inválida', 'discarded' => 'Descartado', 'excluded' => 'Excluida'])
                     <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         @foreach ($stateLabels as $state => $label)
                             <x-ui.stat-card :label="$label" :value="number_format($detail['summary']['states'][$state], 0, ',', ' ')" />
@@ -146,12 +168,13 @@
                     <div class="overflow-x-auto rounded-xl border border-ui-divider bg-ui-surface">
                         <table class="w-full min-w-[70rem] text-left text-sm">
                             <caption class="sr-only">Historial minimizado de resultados de observación</caption>
-                            <thead><tr class="border-b border-ui-divider text-xs text-ui-muted"><th scope="col" class="p-3">Fecha UTC</th><th scope="col" class="p-3">Estado</th><th scope="col" class="p-3">Predicción</th><th scope="col" class="p-3">Modelo</th><th scope="col" class="p-3">Inferencia ms</th><th scope="col" class="p-3">Cola ms</th><th scope="col" class="p-3">Worker ms</th><th scope="col" class="p-3">Error</th></tr></thead>
+                            <thead><tr class="border-b border-ui-divider text-xs text-ui-muted"><th scope="col" class="p-3">Fecha UTC</th><th scope="col" class="p-3">Estado</th><th scope="col" class="p-3">Representación</th><th scope="col" class="p-3">Predicción</th><th scope="col" class="p-3">Modelo</th><th scope="col" class="p-3">Inferencia ms</th><th scope="col" class="p-3">Cola ms</th><th scope="col" class="p-3">Worker ms</th><th scope="col" class="p-3">Causa / error</th></tr></thead>
                             <tbody>
                                 @foreach ($detail['history'] as $record)
                                     <tr class="border-b border-ui-divider last:border-0">
                                         <td class="p-3 tabular-nums">{{ $record['occurred_at'] ?? '—' }}</td>
                                         <td class="p-3">{{ $stateLabels[$record['status']] ?? 'Otro' }}</td>
+                                        <td class="p-3">{{ ['complete' => 'Completa', 'partial' => 'Parcial', 'non_classifiable' => 'No clasificable', 'unknown' => 'No establecido'][$record['representation_scope']] ?? 'No establecido' }}</td>
                                         <td class="p-3">{{ $record['prediction'] === null ? '—' : 'Predicción '.$record['prediction'] }}</td>
                                         <td class="p-3">{{ $record['candidate_id'] && $record['bundle_version'] ? $record['candidate_id'].' '.$record['bundle_version'] : '—' }}</td>
                                         <td class="p-3 tabular-nums">{{ $record['inference_ms'] === null ? '—' : number_format($record['inference_ms'], 4, ',', ' ') }}</td>

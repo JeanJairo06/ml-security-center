@@ -120,6 +120,7 @@ services:
       OE6_REDIS_URL: redis://:${OE6_REDIS_PASSWORD:?Generate OE6_REDIS_PASSWORD locally}@observation-redis:6379/0
       OE6_DATABASE: /var/lib/oe6-observation/observations.sqlite
       OE6_QUEUE_CAPACITY: ${OE6_QUEUE_CAPACITY:-128}
+      OE6_FERMENTA_QA_INTEGRATION_ID: ${OE6_FERMENTA_QA_INTEGRATION_ID:-}
     volumes:
       - observation-history:/var/lib/oe6-observation
     depends_on:

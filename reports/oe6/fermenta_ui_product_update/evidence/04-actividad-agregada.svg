@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="265" viewBox="0 0 720 265" role="img" aria-label="Resumen agregado del navegador">
+  <rect width="720" height="265" fill="#f4f7fa"/>
+  <g fill="#172c40" font-family="system-ui,sans-serif">
+    <text x="28" y="39" font-size="23" font-weight="bold">Actividad Fetch/XHR · OE6.02</text>
+    <text x="28" y="76" font-size="17">6 solicitudes · 6 POST · 6 HTTP 200</text>
+    <text x="28" y="105" font-size="17">0 errores HTTP · 0 fallos de transporte</text>
+    <text x="28" y="144" font-size="16" font-weight="bold">Latencia de solicitud a fin de carga (ms)</text>
+    <text x="28" y="173" font-size="16">Mín. 100,272 · Media 158,783 · Mediana 136,975 · Máx. 240,463</text>
+    <text x="28" y="208" font-size="16">Ventana operativa observada · 29,513 s</text>
+    <text x="28" y="240" font-size="13">Visualización derivada de los agregados de DevTools Protocol</text>
+  </g>
+</svg>

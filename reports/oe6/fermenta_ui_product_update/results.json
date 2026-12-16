@@ -1,0 +1,262 @@
+{
+  "test": "OE6.02",
+  "model": "F03 v1.2",
+  "integration": "Fermenta QA Interactiva",
+  "reference_commits": {
+    "fermenta": "e5f6f41",
+    "ml_security_center": "c66637e",
+    "verified": true,
+    "scope": "HEAD de ambos repositorios WSL; identificación del despliegue no verificada"
+  },
+  "operation": {
+    "product": "Azúcar Rubia 1kg",
+    "sku": "PSP-0018",
+    "field": "precio de venta",
+    "currency": "PEN",
+    "before": 5,
+    "after": 5.1,
+    "purchase_price": 3.5,
+    "start_utc": "2026-12-15T04:14:03.878Z",
+    "save_utc": "2026-12-15T04:14:29.092Z",
+    "end_utc": "2026-12-15T04:14:33.391Z",
+    "start_lima": "2026-12-14T23:14:03.878-05:00",
+    "end_lima": "2026-12-14T23:14:33.391-05:00",
+    "duration_ms": 29513,
+    "save_to_visible_ms": 4299,
+    "confirmation": "Modal cerrado y fila actualizada",
+    "success_toast_observed": false,
+    "persisted_after_reload": true,
+    "persistence_check_utc": "2026-12-15T04:15:09.762Z"
+  },
+  "browser": {
+    "count": 6,
+    "methods": {
+      "POST": 6
+    },
+    "statuses": {
+      "200": 6
+    },
+    "http_errors": 0,
+    "transport_failures": 0,
+    "truncated": false,
+    "latency_ms": {
+      "n": 6,
+      "min": 100.27199999967706,
+      "mean": 158.78250000006724,
+      "median": 136.97450000017852,
+      "max": 240.4630000000907
+    }
+  },
+  "central": {
+    "period": "Últimos 7 días",
+    "before_refresh_utc": "2026-12-15T04:14:02Z",
+    "after_refresh_utc": "2026-12-15T04:14:44Z",
+    "automatic_refresh_confirmed": true,
+    "counters": {
+      "observed": {
+        "before": 89,
+        "after": 95,
+        "delta": 6
+      },
+      "classified": {
+        "before": 34,
+        "after": 35,
+        "delta": 1
+      },
+      "excluded": {
+        "before": 55,
+        "after": 60,
+        "delta": 5
+      },
+      "failed": {
+        "before": 0,
+        "after": 0,
+        "delta": 0
+      },
+      "pending": {
+        "before": 0,
+        "after": 0,
+        "delta": 0
+      },
+      "benign": {
+        "before": 34,
+        "after": 35,
+        "delta": 1
+      },
+      "SQLi": {
+        "before": 0,
+        "after": 0,
+        "delta": 0
+      },
+      "XSS": {
+        "before": 0,
+        "after": 0,
+        "delta": 0
+      },
+      "complete": {
+        "before": 12,
+        "after": 12,
+        "delta": 0
+      },
+      "partial": {
+        "before": 3,
+        "after": 4,
+        "delta": 1
+      },
+      "non_classifiable": {
+        "before": 55,
+        "after": 60,
+        "delta": 5
+      },
+      "unknown": {
+        "before": 19,
+        "after": 19,
+        "delta": 0
+      },
+      "query_key_excluded": {
+        "before": 1,
+        "after": 1,
+        "delta": 0
+      },
+      "unsupported_livewire_component": {
+        "before": 17,
+        "after": 22,
+        "delta": 5
+      },
+      "unsupported_path": {
+        "before": 26,
+        "after": 26,
+        "delta": 0
+      },
+      "unsupported_route_or_method": {
+        "before": 11,
+        "after": 11,
+        "delta": 0
+      }
+    },
+    "latency_ms": {
+      "Inferencia F03": {
+        "before": {
+          "n": 34,
+          "mean": 9.6161,
+          "min": 1.5114,
+          "max": 32.8484
+        },
+        "after": {
+          "n": 35,
+          "mean": 9.4988,
+          "min": 1.5114,
+          "max": 32.8484
+        },
+        "delta": {
+          "n": 1,
+          "mean": -0.1173,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "Espera en cola": {
+        "before": {
+          "n": 34,
+          "mean": 22.9337,
+          "min": 15.587,
+          "max": 40.48
+        },
+        "after": {
+          "n": 35,
+          "mean": 22.8097,
+          "min": 15.587,
+          "max": 40.48
+        },
+        "delta": {
+          "n": 1,
+          "mean": -0.124,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "Procesamiento informado por F03": {
+        "before": {
+          "n": 34,
+          "mean": 10.1274,
+          "min": 1.5775,
+          "max": 34.9042
+        },
+        "after": {
+          "n": 35,
+          "mean": 10.0009,
+          "min": 1.5775,
+          "max": 34.9042
+        },
+        "delta": {
+          "n": 1,
+          "mean": -0.1265,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "Tiempo del worker": {
+        "before": {
+          "n": 34,
+          "mean": 59.296,
+          "min": 25.8276,
+          "max": 105.182
+        },
+        "after": {
+          "n": 35,
+          "mean": 58.8494,
+          "min": 25.8276,
+          "max": 105.182
+        },
+        "delta": {
+          "n": 1,
+          "mean": -0.4466,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "Demora de observación": {
+        "before": {
+          "n": 34,
+          "mean": 81.795,
+          "min": 49.655,
+          "max": 144.265
+        },
+        "after": {
+          "n": 35,
+          "mean": 81.2344,
+          "min": 49.655,
+          "max": 144.265
+        },
+        "delta": {
+          "n": 1,
+          "mean": -0.5606,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "window_latency_ms": {
+      "inference": 5.5102,
+      "queue": 18.595,
+      "worker": 43.6668,
+      "observation_delay_direct": null,
+      "observation_delay_estimated_from_rounded_means": 62.174
+    },
+    "history_rows": [
+      "\"2026-12-15T04:14:33.059264+00:00 Excluida No clasificable — — — — — unsupported_livewire_component",
+      "\"2026-12-15T04:14:32.670472+00:00 Excluida No clasificable — — — — — unsupported_livewire_component",
+      "\"2026-12-15T04:14:30.390123+00:00 Excluida No clasificable — — — — — unsupported_livewire_component",
+      "\"2026-12-15T04:14:30.326431+00:00 Excluida No clasificable — — — — — unsupported_livewire_component",
+      "\"2026-12-15T04:14:29.811553+00:00 Completado Parcial Predicción benign F03 1.2 5,5102 18,5950 43,6668 —",
+      "\"2026-12-15T04:14:17.801929+00:00 Excluida No clasificable — — — — — unsupported_livewire_component"
+    ]
+  },
+  "reconciliation": {
+    "browser_minus_observed_delta": 0,
+    "classification_fraction": 0.16666666666666666,
+    "exclusion_fraction": 0.8333333333333334,
+    "individual_attribution_verified": false,
+    "independent_adapter_counters": null
+  }
+}
